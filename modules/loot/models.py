@@ -1,0 +1,41 @@
+"""Estruturas de dados usadas na detecção e coleta de loot."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from modules.screen_capture import Point, Region
+
+
+@dataclass(frozen=True)
+class LootPanel:
+    """Retângulo do painel em coordenadas globais da tela."""
+
+    x: int
+    y: int
+    w: int
+    h: int
+
+    def region(self) -> Region:
+        return (self.x, self.y, self.w, self.h)
+
+    def contains(self, point: Point) -> bool:
+        x, y = point
+        return self.x <= x < self.x + self.w and self.y <= y < self.y + self.h
+
+
+@dataclass(frozen=True)
+class LootCell:
+    """Uma posição da grade, numerada na ordem de reorganização."""
+
+    index: int
+    x: int
+    y: int
+    w: int
+    h: int
+
+    def region(self) -> Region:
+        return (self.x, self.y, self.w, self.h)
+
+    def center(self) -> Point:
+        return (self.x + self.w // 2, self.y + self.h // 2)

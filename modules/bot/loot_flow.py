@@ -7,9 +7,9 @@ import time
 import pyautogui
 
 import config as cfg
-from modules.bot_base import BotBase
-from modules.bot_states import State
-from modules.loot_detector import LootPanel
+from modules.bot.base import BotBase
+from modules.bot.states import State
+from modules.loot.detector import LootPanel
 from modules.screen_capture import Point
 
 

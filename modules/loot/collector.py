@@ -14,7 +14,7 @@ from typing import Callable
 import cv2
 import numpy as np
 
-from modules.loot_detector import LootCell, LootDetector, LootPanel
+from modules.loot.detector import LootCell, LootDetector, LootPanel
 from modules.screen_capture import Point, ScreenCapture
 
 

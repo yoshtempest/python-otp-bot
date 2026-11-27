@@ -9,8 +9,8 @@ import pyautogui
 from pynput import mouse as pynput_mouse
 
 import config as cfg
-from modules.bot_base import BotBase
-from modules.bot_states import State
+from modules.bot.base import BotBase
+from modules.bot.states import State
 from modules.screen_capture import Point
 
 

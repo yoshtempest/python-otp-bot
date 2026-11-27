@@ -7,8 +7,8 @@ import time
 from pynput import keyboard as pynput_keyboard
 
 import config as cfg
-from modules.bot_base import BotBase
-from modules.bot_states import State
+from modules.bot.base import BotBase
+from modules.bot.states import State
 
 
 class LifecycleMixin(BotBase):

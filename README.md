@@ -22,6 +22,12 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 | `bot_state_machine.py` | transições combate → loot → coleta → fechar |
 | `bot_loot_flow.py` | abertura do cadáver e retorno ao combate |
 | `bot_lifecycle.py` | listeners, console e loop principal |
+| `loot_models.py` | `LootPanel` e `LootCell` |
+| `loot_detector_base.py` | contrato compartilhado pelos mixins do detector |
+| `loot_templates.py` | casamento por imagens salvas (modo legado) |
+| `loot_ocr.py` | âncora pelo título "Loot:" (opcional) |
+| `loot_geometry.py` | moldura por bordas, Hough e grade de células |
+| `loot_detector.py` | composição fina das estratégias de detecção |
 
 ## Instalação (Windows)
 

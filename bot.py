@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import threading
 
-from modules.bot_base import BotBase
-from modules.bot_components import ComponentBuilderMixin
-from modules.bot_input import InputMixin
-from modules.bot_lifecycle import LifecycleMixin
-from modules.bot_loot_flow import LootFlowMixin
-from modules.bot_state_machine import StateMachineMixin
-from modules.bot_states import State
+from modules.bot.base import BotBase
+from modules.bot.components import ComponentBuilderMixin
+from modules.bot.input import InputMixin
+from modules.bot.lifecycle import LifecycleMixin
+from modules.bot.loot_flow import LootFlowMixin
+from modules.bot.state_machine import StateMachineMixin
+from modules.bot.states import State
 
 
 class Bot(

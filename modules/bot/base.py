@@ -10,11 +10,11 @@ import threading
 
 from pynput import keyboard as pynput_keyboard
 
-from modules.bot_states import State
+from modules.bot.states import State
 from modules.combat import CombatController
 from modules.death_detector import DeathDetector
-from modules.loot_collector import LootCollector
-from modules.loot_detector import LootDetector, LootPanel
+from modules.loot.collector import LootCollector
+from modules.loot.detector import LootDetector, LootPanel
 from modules.mouse_tracker import MouseTracker
 from modules.screen_capture import Point, ScreenCapture
 

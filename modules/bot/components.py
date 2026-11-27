@@ -5,11 +5,11 @@ from __future__ import annotations
 import pyautogui
 
 import config as cfg
-from modules.bot_base import BotBase
+from modules.bot.base import BotBase
 from modules.combat import CombatController
 from modules.death_detector import DeathDetector
-from modules.loot_collector import LootCollector
-from modules.loot_detector import LootDetector
+from modules.loot.collector import LootCollector
+from modules.loot.detector import LootDetector
 from modules.mouse_tracker import MouseTracker
 from modules.screen_capture import ScreenCapture
 
