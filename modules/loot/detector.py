@@ -14,7 +14,7 @@ from modules.loot.geometry import GeometryMixin
 from modules.loot.models import LootCell, LootPanel
 from modules.loot.ocr import OcrMixin
 from modules.loot.templates import TemplateMixin
-from modules.screen_capture import Point, Region, ScreenCapture
+from modules.capture.capture import Point, Region, ScreenCapture
 
 __all__ = ["LootCell", "LootDetector", "LootPanel"]
 

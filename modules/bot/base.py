@@ -16,7 +16,7 @@ from modules.death.detector import DeathDetector
 from modules.loot.collector import LootCollector
 from modules.loot.detector import LootDetector, LootPanel
 from modules.tracker.tracker import MouseTracker
-from modules.screen_capture import Point, ScreenCapture
+from modules.capture.capture import Point, ScreenCapture
 
 
 class BotBase:

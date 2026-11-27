@@ -16,7 +16,7 @@ from modules.death.detector_base import DeathDetectorBase
 from modules.death.ocr import LootMessageMixin
 from modules.death.state import ArmingMixin
 from modules.tracker.tracker import MouseTracker
-from modules.screen_capture import Region, ScreenCapture
+from modules.capture.capture import Region, ScreenCapture
 
 __all__ = ["DeathDetector"]
 

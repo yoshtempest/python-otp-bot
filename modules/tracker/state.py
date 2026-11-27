@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from modules.screen_capture import Region
+from modules.capture.capture import Region
 from modules.tracker.tracker_base import MouseTrackerBase
 
 

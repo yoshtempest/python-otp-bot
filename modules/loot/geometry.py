@@ -11,7 +11,7 @@ import numpy as np
 
 from modules.loot.detector_base import LootDetectorBase
 from modules.loot.models import LootCell, LootPanel
-from modules.screen_capture import Point, Region
+from modules.capture.capture import Point, Region
 
 
 class GeometryMixin(LootDetectorBase):

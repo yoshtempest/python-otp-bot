@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from modules.tracker.tracker import MouseTracker
-from modules.screen_capture import Point, Region, ScreenCapture
+from modules.capture.capture import Point, Region, ScreenCapture
 
 
 class DeathDetectorBase:

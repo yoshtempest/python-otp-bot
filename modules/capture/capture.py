@@ -1,0 +1,51 @@
+"""Captura de tela — composição fina das operações de imagem.
+
+Cada parte mora em ``modules/capture/``: desktop, templates, visão e debug.
+Aqui só há configuração do backend e montagem dos mixins.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from modules.capture.capture_base import ScreenCaptureBase
+from modules.capture.debug import DebugMixin
+from modules.capture.desktop import DesktopMixin
+from modules.capture.models import ColorRange, ColorRanges, Point, Region
+from modules.capture.templates import TemplateMixin
+from modules.capture.vision import VisionMixin
+from modules.dpi import make_dpi_aware
+
+__all__ = [
+    "ColorRange",
+    "ColorRanges",
+    "Point",
+    "Region",
+    "ScreenCapture",
+]
+
+make_dpi_aware()
+
+
+class ScreenCapture(
+    DesktopMixin,
+    TemplateMixin,
+    VisionMixin,
+    DebugMixin,
+    ScreenCaptureBase,
+):
+    """Captura a tela (ou uma região) como imagem BGR do OpenCV.
+
+    Usa mss quando disponível (rápido); cai para pyautogui.screenshot se
+    necessário. Nunca guarda a tela inteira desnecessariamente entre chamadas.
+    """
+
+    def __init__(self, prefer_mss: bool = True) -> None:
+        self._sct: Any = None
+        if prefer_mss:
+            try:
+                import mss
+
+                self._sct = mss.mss()
+            except Exception:
+                self._sct = None

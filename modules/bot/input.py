@@ -11,7 +11,7 @@ from pynput import mouse as pynput_mouse
 import config as cfg
 from modules.bot.base import BotBase
 from modules.bot.states import State
-from modules.screen_capture import Point
+from modules.capture.capture import Point
 
 
 class InputMixin(BotBase):

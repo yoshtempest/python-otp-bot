@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modules.screen_capture import Point, Region
+from modules.capture.capture import Point, Region
 
 
 @dataclass(frozen=True)

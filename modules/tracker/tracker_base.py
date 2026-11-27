@@ -8,7 +8,7 @@ from typing import Callable
 
 from pynput import mouse
 
-from modules.screen_capture import Point, Region
+from modules.capture.capture import Point, Region
 
 
 class MouseTrackerBase:

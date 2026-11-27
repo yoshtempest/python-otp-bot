@@ -20,7 +20,7 @@ from modules.loot.debug import DebugMixin
 from modules.loot.detector import LootDetector
 from modules.loot.models import CollectResult, LootPanel
 from modules.loot.occupancy import OccupancyMixin
-from modules.screen_capture import Point, ScreenCapture
+from modules.capture.capture import Point, ScreenCapture
 
 __all__ = ["CollectResult", "LootCollector"]
 

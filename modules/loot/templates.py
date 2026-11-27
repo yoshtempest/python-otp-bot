@@ -12,7 +12,7 @@ import numpy as np
 
 from modules.loot.detector_base import LootDetectorBase
 from modules.loot.models import LootPanel
-from modules.screen_capture import Point, Region
+from modules.capture.capture import Point, Region
 
 
 class TemplateMixin(LootDetectorBase):

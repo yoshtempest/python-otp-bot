@@ -5,7 +5,7 @@ from __future__ import annotations
 import cv2
 
 from modules.death.detector_base import DeathDetectorBase
-from modules.screen_capture import Point
+from modules.capture.capture import Point
 
 
 class HealthBarMixin(DeathDetectorBase):

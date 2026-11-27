@@ -16,7 +16,7 @@ from pathlib import Path
 import cv2
 
 from modules.dpi import make_dpi_aware
-from modules.screen_capture import Region, ScreenCapture
+from modules.capture.capture import Region, ScreenCapture
 
 
 def select_region(image) -> Region | None:

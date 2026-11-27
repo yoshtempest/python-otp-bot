@@ -10,7 +10,7 @@ import threading
 
 from pynput import mouse
 
-from modules.screen_capture import Point, Region
+from modules.capture.capture import Point, Region
 from modules.tracker.geometry import GeometryMixin
 from modules.tracker.listener import ListenerMixin
 from modules.tracker.movement import MovementMixin

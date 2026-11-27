@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from modules.screen_capture import Point
+from modules.capture.capture import Point
 from modules.tracker.tracker_base import MouseTrackerBase
 
 

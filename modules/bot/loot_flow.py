@@ -10,7 +10,7 @@ import config as cfg
 from modules.bot.base import BotBase
 from modules.bot.states import State
 from modules.loot.detector import LootPanel
-from modules.screen_capture import Point
+from modules.capture.capture import Point
 
 
 class LootFlowMixin(BotBase):

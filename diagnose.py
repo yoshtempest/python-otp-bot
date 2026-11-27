@@ -9,7 +9,7 @@ import pytesseract
 
 import config
 from modules.combat import CombatController
-from modules.screen_capture import ScreenCapture
+from modules.capture.capture import ScreenCapture
 
 
 def main() -> None:

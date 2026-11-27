@@ -49,6 +49,13 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 | `modules/tracker/selection.py` | confirmação pela barra de vida |
 | `modules/tracker/movement.py` | correção pelo deslocamento da barra |
 | `modules/tracker/tracker.py` | composição fina do `MouseTracker` |
+| `modules/capture/models.py` | `Point`, `Region` e faixas de cor |
+| `modules/capture/capture_base.py` | contrato compartilhado pelos mixins da captura |
+| `modules/capture/desktop.py` | captura com mss ou pyautogui e desktop virtual |
+| `modules/capture/templates.py` | carregamento e casamento de templates |
+| `modules/capture/vision.py` | máscara de cor, bordas e similaridade |
+| `modules/capture/debug.py` | salvamento e desenho de imagens de diagnóstico |
+| `modules/capture/capture.py` | composição fina do `ScreenCapture` |
 
 ## Instalação (Windows)
 
@@ -223,7 +230,7 @@ modules/combat.py           teclas U/I/O/P
 modules/tracker/            seleção válida do inimigo
 modules/death/              OCR + barra de vida + decisão
 modules/loot/               painel, botão X e grade
-modules/screen_capture.py   captura e visão computacional
+modules/capture/            captura e visão computacional
 modules/dpi.py              correção de DPI no Windows
 modules/calibration.py      calibration.json → config.py
 ```

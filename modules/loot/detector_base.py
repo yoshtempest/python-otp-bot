@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from modules.loot.models import LootCell, LootPanel
-from modules.screen_capture import Point, Region, ScreenCapture
+from modules.capture.capture import Point, Region, ScreenCapture
 
 
 class LootDetectorBase:

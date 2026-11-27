@@ -9,7 +9,7 @@ import numpy as np
 
 from modules.loot.detector import LootDetector
 from modules.loot.models import CollectResult, LootCell, LootPanel
-from modules.screen_capture import Point, ScreenCapture
+from modules.capture.capture import Point, ScreenCapture
 
 
 class LootCollectorBase:
