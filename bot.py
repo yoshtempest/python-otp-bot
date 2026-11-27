@@ -16,6 +16,7 @@ make_dpi_aware()
 import keyboard as keyboard_lib
 import pyautogui
 from pynput import keyboard as pynput_keyboard
+from pynput import mouse as pynput_mouse
 
 import config as cfg
 from modules.combat import CombatController
@@ -141,13 +142,32 @@ class Bot:
 
     def click(self, point: Point, button: str) -> None:
         """Clique sintético; o tracker ignora o evento gerado por ele."""
+        if cfg.VERBOSE_CLICKS:
+            print(f"Clique {button} em ({point[0]}, {point[1]}) via {cfg.MOUSE_BACKEND}.")
         try:
             with self.tracker.ignore_synthetic_clicks(point, button):
-                pyautogui.click(point[0], point[1], button=button)
+                if cfg.MOUSE_BACKEND == "pynput":
+                    self._click_pynput(point, button)
+                else:
+                    pyautogui.click(point[0], point[1], button=button)
         except pyautogui.FailSafeException:
             self.running.clear()
             self.tracker.set_enabled(False)
             print("\nClique abortado pelo fail-safe do PyAutoGUI.")
+        except Exception as exc:
+            print(f"\nErro ao enviar clique: {exc}")
+        else:
+            if cfg.VERBOSE_CLICKS:
+                print("Clique enviado.")
+
+    def _click_pynput(self, point: Point, button: str) -> None:
+        controller = pynput_mouse.Controller()
+        target = pynput_mouse.Button.left if button == "left" else pynput_mouse.Button.right
+        controller.move(int(point[0]), int(point[1]))
+        time.sleep(0.03)
+        controller.press(target)
+        time.sleep(cfg.MOUSE_HOLD_SECONDS)
+        controller.release(target)
 
     def press_escape_safely(self) -> None:
         """ESC do jogo não pode encerrar o bot (é o hotkey global de saída)."""
@@ -170,7 +190,22 @@ class Bot:
         self.death.arm()
 
     # ----------------------------------------------------------- máquina de estados
+    def _warn_calibration(self) -> None:
+        pw, ph = cfg.PANEL_SIZE_FROM_TEMPLATE
+        ox, oy = cfg.LOOT_GRID_OFFSET
+        cw, ch = cfg.LOOT_CELL_SIZE
+        gx, gy = cfg.LOOT_CELL_GAP
+        needed_w = ox + cfg.LOOT_GRID_COLS * cw + (cfg.LOOT_GRID_COLS - 1) * gx
+        needed_h = oy + cfg.LOOT_GRID_ROWS * ch + (cfg.LOOT_GRID_ROWS - 1) * gy
+        if needed_w > pw or needed_h > ph:
+            print(
+                f"AVISO: a grade precisa de {needed_w}x{needed_h} px, "
+                f"mas o painel calibrado tem {pw}x{ph} px. "
+                "Refaça a calibração do painel/células na interface."
+            )
+
     def run(self) -> None:
+        self._warn_calibration()
         self.tracker.start()
         self._hotkeys = pynput_keyboard.GlobalHotKeys(
             {cfg.TOGGLE_HOTKEY: self.toggle, cfg.EXIT_HOTKEY: self._request_exit}
@@ -252,8 +287,11 @@ class Bot:
         # Durante o loot nenhum clique do usuário pode virar "inimigo".
         self.tracker.set_enabled(False)
         if cfg.RESTORE_MOUSE_AFTER_LOOT:
-            self._mouse_before_loot = tuple(pyautogui.position())
+            position_before = pyautogui.position()
+            self._mouse_before_loot = (int(position_before[0]), int(position_before[1]))
 
+        if cfg.LOOT_OPEN_DELAY > 0:
+            time.sleep(cfg.LOOT_OPEN_DELAY)
         print(f"Abrindo loot em {position}.")
         self.click(position, cfg.LOOT_OPEN_BUTTON)
 

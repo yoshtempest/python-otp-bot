@@ -115,7 +115,8 @@ class ScreenCapture:
         hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
         mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
         for low, high in ranges:
-            mask |= cv2.inRange(hsv, np.array(low), np.array(high))
+            region = cv2.inRange(hsv, np.array(low), np.array(high))
+            mask = np.asarray(cv2.bitwise_or(mask, region), dtype=np.uint8)
         return int(cv2.countNonZero(mask))
 
     @staticmethod

@@ -33,6 +33,13 @@ PYAUTOGUI_FAILSAFE = True    # mouse no canto superior esquerdo aborta/pausa
 
 VERBOSE_COMBAT = True        # mostra no console quando U/I/O/P são enviados
 VERBOSE_DEATH = False        # mostra detalhes das checagens de morte
+VERBOSE_CLICKS = True        # mostra cada clique sintético enviado
+
+# Injeção do mouse: "pynput" costuma ser aceita por clientes que ignoram
+# pyautogui (foi o que aconteceu com as teclas). Troque para "pyautogui" se quiser.
+MOUSE_BACKEND = "pynput"     # "pynput" ou "pyautogui"
+MOUSE_HOLD_SECONDS = 0.08    # tempo entre press/release do botão
+LOOT_OPEN_DELAY = 0.35       # espera após a morte antes do clique direito
 
 # ---------------------------------------------------------------------------
 # Etapa 2 — rastreamento do inimigo e morte

@@ -103,11 +103,12 @@ class LootDetector:
         if image is None:
             image = self.capture.grab()
         bounds = self.capture.bounds
-        screen_w, screen_h = bounds[2], bounds[3]
 
         # 1) Template de uma parte característica do painel.
         for path in self.panel_templates:
             template = self.capture.load_template(path)
+            if template is None:
+                continue
             match = self.capture.find_template(image, template, self.template_threshold)
             if match is None:
                 continue
@@ -155,7 +156,7 @@ class LootDetector:
 
         return None
 
-    def find_close_button(self, panel: LootPanel, image: np.ndarray | None = None) -> Point | None:
+    def find_close_button(self, panel: LootPanel, image: np.ndarray | None = None) -> Point:
         """Ponto central do X. O template é casado somente dentro do painel."""
         if image is None:
             image = self.capture.grab()

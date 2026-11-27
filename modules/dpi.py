@@ -8,22 +8,26 @@ import platform
 def make_dpi_aware() -> None:
     if platform.system() != "Windows":
         return
-    try:
-        import ctypes
 
-        # Por monitor é a opção correta quando o jogo está em outro monitor.
-        ctypes.windll.shcore.SetProcessDpiAwarenessContext(-4)
+    import ctypes
+
+    # getattr evita erro de tipo/atributo em ambientes não Windows (Pylance/WSL).
+    windll = getattr(ctypes, "windll", None)
+    if windll is None:
+        return
+
+    # Por monitor é a opção correta quando o jogo está em outro monitor.
+    try:
+        windll.shcore.SetProcessDpiAwarenessContext(-4)
         return
     except Exception:
         pass
     try:
-        import ctypes
-
-        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        windll.shcore.SetProcessDpiAwareness(1)
+        return
     except Exception:
-        try:
-            import ctypes
-
-            ctypes.windll.user32.SetProcessDPIAware()
-        except Exception:
-            pass
+        pass
+    try:
+        windll.user32.SetProcessDPIAware()
+    except Exception:
+        pass
