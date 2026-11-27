@@ -17,15 +17,22 @@ DEBUG_DIR = ROOT / "debug"
 # Etapa 1 — combate e controle global
 # ---------------------------------------------------------------------------
 
-ATTACK_KEYS = ("u", "i", "o", "p")
+ATTACK_KEYS = ("1", "2", "3", "4")
 ATTACK_INTERVAL = 3.0        # segundos entre o início de cada ciclo
-KEY_HOLD_SECONDS = 0.06      # tempo em que as quatro teclas ficam pressionadas
+KEY_HOLD_SECONDS = 0.06      # tempo em que as teclas ficam pressionadas
+ATTACK_SEQUENTIAL = False    # False = como na versão inicial que funcionava
+KEY_GAP_SECONDS = 0.05       # usado apenas se ATTACK_SEQUENTIAL = True
+ESCAPE_BEFORE_ATTACK = True  # fecha campo de texto/chat antes de atacar
+GAME_WINDOW_TITLE = ""       # ex.: "Tibia" — foca a janela antes das teclas
 TOGGLE_HOTKEY = "<f6>"       # sintaxe de GlobalHotKeys do pynput
 EXIT_HOTKEY = "<esc>"
 LOOP_TICK = 0.05             # granularidade do loop principal
 
 PYAUTOGUI_PAUSE = 0.02       # pausa padrão do PyAutoGUI
 PYAUTOGUI_FAILSAFE = True    # mouse no canto superior esquerdo aborta/pausa
+
+VERBOSE_COMBAT = True        # mostra no console quando U/I/O/P são enviados
+VERBOSE_DEATH = False        # mostra detalhes das checagens de morte
 
 # ---------------------------------------------------------------------------
 # Etapa 2 — rastreamento do inimigo e morte
@@ -143,8 +150,19 @@ RETRY_OPEN_LOOT = False
 # aplicados automaticamente. Edite este arquivo só se quiser ajustes manuais.
 # ---------------------------------------------------------------------------
 
+import platform
 import sys
 
 from modules.calibration import apply_to_config
 
 apply_to_config(sys.modules[__name__])
+
+# Procura o Tesseract nos locais padrão do Windows quando não está no PATH.
+if not TESSERACT_CMD and platform.system() == "Windows":
+    for candidate in (
+        Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe"),
+        Path(r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"),
+    ):
+        if candidate.is_file():
+            TESSERACT_CMD = str(candidate)
+            break

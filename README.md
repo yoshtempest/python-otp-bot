@@ -15,8 +15,20 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 python -m pip install -r requirements.txt
 ```
 
-O OCR usa Tesseract: instale o binário (por exemplo, `tesseract-ocr-w64-setup.exe`)
-e, se não estiver no PATH, defina `TESSERACT_CMD` em `config.py`.
+O OCR usa **Tesseract**. Instale no Windows pelo instalador da
+[UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki) (marque “Add to PATH”
+durante a instalação). O `config.py` também procura automaticamente em
+`C:\Program Files\Tesseract-OCR\tesseract.exe`.
+
+Teste no PowerShell:
+
+```powershell
+tesseract --version
+```
+
+Se preferir WSL: `sudo apt install tesseract-ocr tesseract-ocr-eng`.
+Caso o binário esteja em outro lugar, defina `TESSERACT_CMD` em `config.py`
+com o caminho completo (use `r"C:\..."` no Windows).
 
 Se o projeto estiver no WSL, acesse-o por `\\wsl$\Ubuntu\home\Marcelo\projects\python-otp-bot`
 (o nome da distribuição pode variar: `wsl -l -q`).
@@ -91,6 +103,26 @@ python bot.py
    clica repetidamente na **primeira posição ocupada**, espera a reorganização e fecha com o X.
    Não há fallback por ESC: ESC encerra o bot.
 4. O combate é retomado na hora.
+
+### As teclas não funcionam no jogo
+
+Se aparece `Combate: u, i, o, p` no console, o bot **está enviando** as teclas.
+Nesse caso o problema está entre o Windows e o cliente do jogo:
+
+1. Teste U/I/O/P manualmente no jogo. Se não fizerem nada, configure essas hotkeys
+   no cliente ou troque `ATTACK_KEYS` no `config.py`.
+2. Execute o PowerShell **como Administrador** se o jogo também rodar como administrador;
+   o Windows bloqueia entrada injetada de um processo com privilégio menor.
+3. Clique dentro do jogo antes de apertar F6, para garantir que ele tenha foco.
+4. Se necessário, preencha `GAME_WINDOW_TITLE` no `config.py` com parte do título
+   da janela (ex.: `"Tibia"`). O bot focará a janela antes de cada ciclo.
+5. Aumente `KEY_HOLD_SECONDS` para `0.25` se o cliente ignorar pressões curtas.
+6. Confira se não há campo de texto do jogo aberto (chat). O bot envia ESC antes
+   de cada ciclo (`ESCAPE_BEFORE_ATTACK = True`) para fechar esse campo; esse ESC
+   é ignorado pelo atalho global de saída, então não encerra o bot.
+
+As teclas voltaram ao modo simultâneo da versão inicial (`ATTACK_SEQUENTIAL = False`).
+Se quiser uma por vez, mude para `True`.
 
 O rastreamento ignora cliques fora da área do jogo, cliques na interface, cliques no
 painel de loot, cliques do próprio bot e seleções cuja barra de vida não apareceu

@@ -36,6 +36,7 @@ class DeathDetector:
         check_interval: float = 0.15,
         require_both: bool = True,
         ocr_interval: float = 0.6,
+        verbose: bool = False,
     ) -> None:
         self.capture = capture
         self.tracker = tracker
@@ -52,7 +53,9 @@ class DeathDetector:
         self.check_interval = check_interval
         self.require_both = require_both
         self.ocr_interval = ocr_interval
+        self.verbose = verbose
 
+        self._ocr_reported = False
         self.armed = not require_armed
         self._hits = 0
         self._last_check = 0.0
@@ -101,6 +104,8 @@ class DeathDetector:
         else:
             dead = ocr is True or bar is False
 
+        if self.verbose:
+            print(f"[morte] OCR={ocr}, barra={bar}, morto={dead}, acertos={self._hits}")
         self._hits = self._hits + 1 if dead else 0
         if self._hits >= self.confirmations:
             self._hits = 0
@@ -135,6 +140,11 @@ class DeathDetector:
             return None
 
         self._cached_ocr = any(pattern.search(text) for pattern in self.patterns)
+        if self._cached_ocr and not self._ocr_reported:
+            self._ocr_reported = True
+            print("OCR encontrou mensagem 'Loot of'.")
+        elif not self._cached_ocr:
+            self._ocr_reported = False
         return self._cached_ocr
 
     def target_bar_visible(self) -> bool | None:

@@ -38,6 +38,7 @@ class Bot:
         self._panel: LootPanel | None = None
         self._mouse_before_loot: Point | None = None
         self._hotkeys: keyboard.GlobalHotKeys | None = None
+        self._suppress_exit_until = 0.0
 
         self.capture = ScreenCapture()
         self.tracker = MouseTracker(
@@ -67,6 +68,7 @@ class Bot:
             check_interval=cfg.DEATH_CHECK_INTERVAL,
             require_both=cfg.DEATH_REQUIRE_BOTH,
             ocr_interval=cfg.OCR_INTERVAL,
+            verbose=cfg.VERBOSE_DEATH,
         )
         self.detector = LootDetector(
             self.capture,
@@ -92,7 +94,17 @@ class Bot:
             use_ocr_anchor=cfg.USE_OCR_PANEL_ANCHOR,
             panel_require_frame=cfg.PANEL_REQUIRE_FRAME,
         )
-        self.combat = CombatController(cfg.ATTACK_KEYS, cfg.ATTACK_INTERVAL, cfg.KEY_HOLD_SECONDS)
+        self.combat = CombatController(
+            cfg.ATTACK_KEYS,
+            cfg.ATTACK_INTERVAL,
+            cfg.KEY_HOLD_SECONDS,
+            verbose=cfg.VERBOSE_COMBAT,
+            sequential=cfg.ATTACK_SEQUENTIAL,
+            gap_seconds=cfg.KEY_GAP_SECONDS,
+            window_title=cfg.GAME_WINDOW_TITLE,
+            escape_before_attack=cfg.ESCAPE_BEFORE_ATTACK,
+            escape_callback=self.press_escape_safely,
+        )
         self.collector = LootCollector(
             self.capture,
             self.detector,
@@ -136,6 +148,19 @@ class Bot:
             self.tracker.set_enabled(False)
             print("\nClique abortado pelo fail-safe do PyAutoGUI.")
 
+    def press_escape_safely(self) -> None:
+        """ESC do jogo não pode encerrar o bot (é o hotkey global de saída)."""
+        self._suppress_exit_until = time.monotonic() + 0.4
+        try:
+            pyautogui.press("esc")
+        except Exception as exc:
+            print(f"Falha ao enviar ESC para o jogo: {exc}")
+
+    def _request_exit(self) -> None:
+        if time.monotonic() < self._suppress_exit_until:
+            return
+        self.shutdown.set()
+
     def _can_work(self) -> bool:
         return self.running.is_set() and not self.shutdown.is_set()
 
@@ -147,7 +172,7 @@ class Bot:
     def run(self) -> None:
         self.tracker.start()
         self._hotkeys = keyboard.GlobalHotKeys(
-            {cfg.TOGGLE_HOTKEY: self.toggle, cfg.EXIT_HOTKEY: self.shutdown.set}
+            {cfg.TOGGLE_HOTKEY: self.toggle, cfg.EXIT_HOTKEY: self._request_exit}
         )
         self._hotkeys.start()
 
