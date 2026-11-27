@@ -1,0 +1,73 @@
+"""Inicialização, loop principal e encerramento do bot."""
+
+from __future__ import annotations
+
+import time
+
+from pynput import keyboard as pynput_keyboard
+
+import config as cfg
+from modules.bot_base import BotBase
+from modules.bot_states import State
+
+
+class LifecycleMixin(BotBase):
+    """Controla listeners, console e o laço de execução."""
+
+    def run(self) -> None:
+        self._warn_calibration()
+        self._start_listeners()
+        self._print_instructions()
+        try:
+            self._main_loop()
+        finally:
+            self.running.clear()
+            self.shutdown.set()
+            self._stop_listeners()
+            print("Bot encerrado.")
+
+    def _start_listeners(self) -> None:
+        self.tracker.start()
+        self._hotkeys = pynput_keyboard.GlobalHotKeys(
+            {cfg.TOGGLE_HOTKEY: self.toggle, cfg.EXIT_HOTKEY: self._request_exit}
+        )
+        self._hotkeys.start()
+
+    def _stop_listeners(self) -> None:
+        self.tracker.stop()
+        if self._hotkeys is not None:
+            self._hotkeys.stop()
+            self._hotkeys = None
+
+    def _print_instructions(self) -> None:
+        print("Bot pronto.")
+        print("F6: ligar/desligar | ESC: encerrar")
+        print("1) Selecione o inimigo com clique dentro da área do jogo.")
+        print("2) Ao morrer, o bot abre o loot, coleta, fecha e volta a atacar.")
+        print("PyAutoGUI: mouse no canto superior esquerdo pausa o bot.")
+
+    def _warn_calibration(self) -> None:
+        pw, ph = cfg.PANEL_SIZE_FROM_TEMPLATE
+        ox, oy = cfg.LOOT_GRID_OFFSET
+        cw, ch = cfg.LOOT_CELL_SIZE
+        gx, gy = cfg.LOOT_CELL_GAP
+        needed_w = ox + cfg.LOOT_GRID_COLS * cw + (cfg.LOOT_GRID_COLS - 1) * gx
+        needed_h = oy + cfg.LOOT_GRID_ROWS * ch + (cfg.LOOT_GRID_ROWS - 1) * gy
+        if needed_w > pw or needed_h > ph:
+            print(
+                f"AVISO: a grade precisa de {needed_w}x{needed_h} px, "
+                f"mas o painel calibrado tem {pw}x{ph} px. "
+                "Refaça a calibração do painel/células na interface."
+            )
+
+    def _main_loop(self) -> None:
+        while not self.shutdown.is_set():
+            if self.running.is_set():
+                try:
+                    self._step()
+                except Exception as exc:
+                    print(f"\nErro no ciclo ({exc}); bot pausado.")
+                    if self.state is not State.COMBAT:
+                        self._finish_loot()
+                    self._pause()
+            time.sleep(cfg.LOOP_TICK)

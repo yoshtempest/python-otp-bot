@@ -1,0 +1,121 @@
+"""Construção dos componentes usados pelo bot."""
+
+from __future__ import annotations
+
+import pyautogui
+
+import config as cfg
+from modules.bot_base import BotBase
+from modules.combat import CombatController
+from modules.death_detector import DeathDetector
+from modules.loot_collector import LootCollector
+from modules.loot_detector import LootDetector
+from modules.mouse_tracker import MouseTracker
+from modules.screen_capture import ScreenCapture
+
+
+class ComponentBuilderMixin(BotBase):
+    """Monta captura, rastreador, detectores, combate e coletor."""
+
+    def _configure_pyautogui(self) -> None:
+        pyautogui.PAUSE = cfg.PYAUTOGUI_PAUSE
+        pyautogui.FAILSAFE = cfg.PYAUTOGUI_FAILSAFE
+
+    def _build_all(self) -> None:
+        self._configure_pyautogui()
+        self.capture = ScreenCapture()
+        self.tracker = self._build_tracker()
+        self.tracker.on_enemy_selected = self._on_enemy_selected
+        self.death = self._build_death_detector()
+        self.detector = self._build_loot_detector()
+        self.combat = self._build_combat_controller()
+        self.collector = self._build_collector()
+
+    def _build_tracker(self) -> MouseTracker:
+        return MouseTracker(
+            select_button=cfg.ENEMY_SELECT_BUTTON,
+            game_region=cfg.GAME_VIEW_REGION,
+            ignored_regions=tuple(cfg.IGNORED_CLICK_REGIONS),
+            require_confirmation=cfg.REQUIRE_BAR_CONFIRMATION,
+            confirm_timeout=cfg.SELECTION_CONFIRM_TIMEOUT,
+            suppression_seconds=cfg.SELF_CLICK_SUPPRESSION,
+        )
+
+    def _build_death_detector(self) -> DeathDetector:
+        return DeathDetector(
+            self.capture,
+            self.tracker,
+            ocr_enabled=cfg.OCR_ENABLED,
+            ocr_language=cfg.OCR_LANGUAGE,
+            tesseract_cmd=cfg.TESSERACT_CMD,
+            log_region=cfg.LOG_REGION,
+            loot_patterns=cfg.LOOT_TEXT_PATTERNS,
+            health_check_enabled=cfg.HEALTH_BAR_CHECK_ENABLED,
+            bar_search_offset=cfg.TARGET_BAR_SEARCH_OFFSET,
+            bar_color_ranges=cfg.TARGET_BAR_COLOR_RANGES,
+            bar_min_pixels=cfg.TARGET_BAR_MIN_PIXELS,
+            require_armed=cfg.DEATH_REQUIRE_ARMED,
+            confirmations=cfg.DEATH_CONFIRMATIONS,
+            check_interval=cfg.DEATH_CHECK_INTERVAL,
+            require_both=cfg.DEATH_REQUIRE_BOTH,
+            ocr_interval=cfg.OCR_INTERVAL,
+            verbose=cfg.VERBOSE_DEATH,
+        )
+
+    def _build_loot_detector(self) -> LootDetector:
+        return LootDetector(
+            self.capture,
+            panel_templates=cfg.LOOT_PANEL_TEMPLATES,
+            close_template=cfg.CLOSE_BUTTON_TEMPLATE,
+            template_threshold=cfg.TEMPLATE_THRESHOLD,
+            ocr_language=cfg.OCR_LANGUAGE,
+            ocr_anchor_offset=cfg.OCR_ANCHOR_OFFSET,
+            panel_size_from_ocr=cfg.PANEL_SIZE_FROM_OCR,
+            panel_size_from_template=cfg.PANEL_SIZE_FROM_TEMPLATE,
+            panel_min_size=cfg.PANEL_MIN_SIZE,
+            panel_max_size=cfg.PANEL_MAX_SIZE,
+            close_offset=cfg.CLOSE_BUTTON_OFFSET,
+            close_size=cfg.CLOSE_BUTTON_SIZE,
+            grid_cols=cfg.LOOT_GRID_COLS,
+            grid_rows=cfg.LOOT_GRID_ROWS,
+            cell_size=cfg.LOOT_CELL_SIZE,
+            cell_gap=cfg.LOOT_CELL_GAP,
+            grid_offset=cfg.LOOT_GRID_OFFSET,
+            use_contour_fallback=cfg.USE_CONTOUR_FALLBACK,
+            tesseract_cmd=cfg.TESSERACT_CMD,
+            log_region=cfg.LOG_REGION,
+            use_ocr_anchor=cfg.USE_OCR_PANEL_ANCHOR,
+            panel_require_frame=cfg.PANEL_REQUIRE_FRAME,
+        )
+
+    def _build_combat_controller(self) -> CombatController:
+        return CombatController(
+            cfg.ATTACK_KEYS,
+            cfg.ATTACK_INTERVAL,
+            cfg.KEY_HOLD_SECONDS,
+            verbose=cfg.VERBOSE_COMBAT,
+            sequential=cfg.ATTACK_SEQUENTIAL,
+            gap_seconds=cfg.KEY_GAP_SECONDS,
+            window_title=cfg.GAME_WINDOW_TITLE,
+            escape_before_attack=cfg.ESCAPE_BEFORE_ATTACK,
+            escape_callback=self.press_escape_safely,
+        )
+
+    def _build_collector(self) -> LootCollector:
+        return LootCollector(
+            self.capture,
+            self.detector,
+            click=self.click,
+            empty_template_path=cfg.EMPTY_SLOT_TEMPLATE,
+            empty_threshold=cfg.EMPTY_SLOT_THRESHOLD,
+            edge_threshold=cfg.OCCUPIED_EDGE_THRESHOLD,
+            variance_threshold=cfg.OCCUPIED_VARIANCE_THRESHOLD,
+            refresh_delay=cfg.LOOT_REFRESH_DELAY,
+            max_clicks=cfg.MAX_LOOT_CLICKS,
+            max_unchanged_attempts=cfg.MAX_UNCHANGED_ATTEMPTS,
+            relocate_panel=cfg.RELOCATE_PANEL_EACH_CLICK,
+            close_timeout=cfg.PANEL_CLOSE_TIMEOUT,
+            search_interval=cfg.PANEL_SEARCH_INTERVAL,
+            save_debug=cfg.SAVE_DEBUG_IMAGES,
+            debug_dir=cfg.DEBUG_DIR,
+        )

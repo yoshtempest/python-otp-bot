@@ -1,0 +1,12 @@
+"""Estados da máquina de loop do bot."""
+
+from __future__ import annotations
+
+from enum import Enum
+
+
+class State(str, Enum):
+    COMBAT = "combate"
+    OPEN_LOOT = "abrir loot"
+    COLLECT = "coletar"
+    CLOSE = "fechar painel"

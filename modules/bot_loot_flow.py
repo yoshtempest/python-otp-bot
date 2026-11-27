@@ -1,0 +1,116 @@
+"""Abertura do cadáver, localização do painel e retorno ao combate."""
+
+from __future__ import annotations
+
+import time
+
+import pyautogui
+
+import config as cfg
+from modules.bot_base import BotBase
+from modules.bot_states import State
+from modules.loot_detector import LootPanel
+from modules.screen_capture import Point
+
+
+class LootFlowMixin(BotBase):
+    """Isola tudo que acontece entre a morte e a retomada do combate."""
+
+    def _open_loot(self) -> None:
+        position = self.tracker.last_enemy_position
+        if position is None:
+            print("Sem posição de inimigo; voltando ao combate.")
+            self._return_to_combat()
+            return
+
+        self._prepare_loot()
+        if cfg.LOOT_OPEN_DELAY > 0:
+            time.sleep(cfg.LOOT_OPEN_DELAY)
+
+        print(f"Abrindo loot em {position}.")
+        panel = self._open_panel(position)
+        if panel is None:
+            print("Painel de loot não apareceu; voltando ao combate.")
+            self._return_to_combat()
+            return
+
+        self._panel = panel
+        self.tracker.block_regions((panel.region(),))
+        print(f"Painel localizado: {panel}")
+        self.state = State.COLLECT
+
+    def _prepare_loot(self) -> None:
+        # Cliques do usuário não podem virar "inimigo" durante o loot.
+        self.tracker.set_enabled(False)
+        if cfg.RESTORE_MOUSE_AFTER_LOOT:
+            current = pyautogui.position()
+            self._mouse_before_loot = (int(current[0]), int(current[1]))
+
+    def _open_panel(self, position: Point) -> LootPanel | None:
+        """Clica no cadáver e procura o painel, tentando pontos ao redor."""
+        self.click(position, cfg.LOOT_OPEN_BUTTON)
+
+        offsets = tuple(cfg.LOOT_OPEN_SEARCH_OFFSETS)
+        next_offset = 0
+        last_click = time.monotonic()
+        deadline = time.monotonic() + cfg.PANEL_OPEN_TIMEOUT
+
+        while time.monotonic() < deadline and self._can_work():
+            now = time.monotonic()
+            if (
+                next_offset < len(offsets)
+                and cfg.LOOT_OPEN_RETRY_INTERVAL > 0
+                and now - last_click >= cfg.LOOT_OPEN_RETRY_INTERVAL
+            ):
+                retry = self._retry_point(position, offsets[next_offset])
+                self.click(retry, cfg.LOOT_OPEN_BUTTON)
+                next_offset += 1
+                last_click = now
+
+            time.sleep(cfg.PANEL_SEARCH_INTERVAL)
+            panel = self.detector.find()
+            if panel is not None:
+                return panel
+        return None
+
+    def _retry_point(self, position: Point, offset: tuple[int, int]) -> Point:
+        left, top, width, height = self.capture.bounds
+        return (
+            min(max(position[0] + offset[0], left), left + width - 1),
+            min(max(position[1] + offset[1], top), top + height - 1),
+        )
+
+    def _finish_loot(self) -> None:
+        self._return_to_combat(
+            "Coleta finalizada — combate retomado.",
+            clear_position=cfg.RESET_AFTER_LOOT,
+        )
+
+    def _return_to_combat(
+        self, message: str | None = None, *, clear_position: bool = True
+    ) -> None:
+        self._restore_mouse()
+        self.tracker.block_regions(())
+        if clear_position:
+            self.tracker.clear_position()
+        self.death.disarm()
+        self._panel = None
+        self.state = State.COMBAT
+        if self.running.is_set():
+            self.tracker.set_enabled(True)
+        self.combat.resume()
+        if message is not None:
+            print(message)
+
+    def _restore_mouse(self) -> None:
+        if not (cfg.RESTORE_MOUSE_AFTER_LOOT and self._mouse_before_loot is not None):
+            return
+        try:
+            pyautogui.moveTo(*self._mouse_before_loot)
+        except pyautogui.FailSafeException:
+            self._pause()
+            print("\nRestauração do mouse abortada pelo fail-safe.")
+        except Exception as exc:
+            print(f"Não foi possível restaurar o mouse: {exc}")
+        finally:
+            self._mouse_before_loot = None

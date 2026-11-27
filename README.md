@@ -9,6 +9,20 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 
 > Use apenas em servidor/ambiente onde automação é permitida.
 
+## Estrutura do código
+
+`bot.py` só monta o objeto e inicia o loop. A orquestração está em `modules/`:
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `bot_base.py` | contrato de atributos/métodos compartilhado |
+| `bot_components.py` | cria captura, tracker, detectores, combate e coletor |
+| `bot_input.py` | F6/ESC, cliques sintéticos e ESC seguro |
+| `bot_states.py` | enum dos estados |
+| `bot_state_machine.py` | transições combate → loot → coleta → fechar |
+| `bot_loot_flow.py` | abertura do cadáver e retorno ao combate |
+| `bot_lifecycle.py` | listeners, console e loop principal |
+
 ## Instalação (Windows)
 
 ```powershell
