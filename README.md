@@ -11,23 +11,31 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 
 ## Estrutura do código
 
-`bot.py` só monta o objeto e inicia o loop. A orquestração está em `modules/`:
+`bot.py` só monta o objeto e inicia o loop. A lógica está em pacotes dentro de
+`modules/`:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `bot_base.py` | contrato de atributos/métodos compartilhado |
-| `bot_components.py` | cria captura, tracker, detectores, combate e coletor |
-| `bot_input.py` | F6/ESC, cliques sintéticos e ESC seguro |
-| `bot_states.py` | enum dos estados |
-| `bot_state_machine.py` | transições combate → loot → coleta → fechar |
-| `bot_loot_flow.py` | abertura do cadáver e retorno ao combate |
-| `bot_lifecycle.py` | listeners, console e loop principal |
-| `loot_models.py` | `LootPanel` e `LootCell` |
-| `loot_detector_base.py` | contrato compartilhado pelos mixins do detector |
-| `loot_templates.py` | casamento por imagens salvas (modo legado) |
-| `loot_ocr.py` | âncora pelo título "Loot:" (opcional) |
-| `loot_geometry.py` | moldura por bordas, Hough e grade de células |
-| `loot_detector.py` | composição fina das estratégias de detecção |
+| `modules/bot/base.py` | contrato de atributos/métodos compartilhado |
+| `modules/bot/components.py` | cria captura, tracker, detectores, combate e coletor |
+| `modules/bot/input.py` | F6/ESC, cliques sintéticos e ESC seguro |
+| `modules/bot/states.py` | enum dos estados |
+| `modules/bot/state_machine.py` | transições combate → loot → coleta → fechar |
+| `modules/bot/loot_flow.py` | abertura do cadáver e retorno ao combate |
+| `modules/bot/lifecycle.py` | listeners, console e loop principal |
+| `modules/loot/models.py` | `LootPanel` e `LootCell` |
+| `modules/loot/detector_base.py` | contrato compartilhado pelos mixins do detector |
+| `modules/loot/templates.py` | casamento por imagens salvas (modo legado) |
+| `modules/loot/ocr.py` | âncora pelo título "Loot:" (opcional) |
+| `modules/loot/geometry.py` | bordas retas, Hough e grade de células |
+| `modules/loot/detector.py` | composição fina das estratégias de detecção |
+| `modules/loot/collector.py` | clique na 1ª célula, espera, repete, fecha |
+| `modules/death/detector_base.py` | contrato compartilhado pelos mixins da morte |
+| `modules/death/state.py` | armar/desarmar e contagem de acertos |
+| `modules/death/ocr.py` | mensagem "Loot of" no chat |
+| `modules/death/bar.py` | barra de vida: presença, ausência e posição |
+| `modules/death/decision.py` | combina as pistas e confirma a morte |
+| `modules/death/detector.py` | composição fina da detecção de morte |
 
 ## Instalação (Windows)
 
@@ -195,13 +203,14 @@ Mover o mouse para o canto superior esquerdo aciona o fail-safe do PyAutoGUI e p
 ## Estrutura
 
 ```
-bot.py                  máquina de estados e F6/ESC
-config.py               todos os parâmetros ajustáveis
-calibrate.py            captura de templates
-modules/combat.py       teclas U/I/O/P
-modules/mouse_tracker.py seleção válida do inimigo
-modules/death_detector.py OCR + barra de vida
-modules/loot_detector.py  painel, botão X e grade
-modules/loot_collector.py clique na 1ª célula, espera, repete, fecha
-modules/screen_capture.py captura e visão computacional
+bot.py                      montagem e F6/ESC
+config.py                   todos os parâmetros ajustáveis
+calibrate.py                captura de templates
+modules/combat.py           teclas U/I/O/P
+modules/mouse_tracker.py    seleção válida do inimigo
+modules/death/              OCR + barra de vida + decisão
+modules/loot/               painel, botão X e grade
+modules/screen_capture.py   captura e visão computacional
+modules/dpi.py              correção de DPI no Windows
+modules/calibration.py      calibration.json → config.py
 ```

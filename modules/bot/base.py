@@ -12,7 +12,7 @@ from pynput import keyboard as pynput_keyboard
 
 from modules.bot.states import State
 from modules.combat import CombatController
-from modules.death_detector import DeathDetector
+from modules.death.detector import DeathDetector
 from modules.loot.collector import LootCollector
 from modules.loot.detector import LootDetector, LootPanel
 from modules.mouse_tracker import MouseTracker
