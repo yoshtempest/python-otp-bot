@@ -1,0 +1,61 @@
+{
+  "GAME_VIEW_REGION": [
+    0,
+    0,
+    1365,
+    767
+  ],
+  "PANEL_REGION": [
+    1172,
+    238,
+    190,
+    56
+  ],
+  "PANEL_TEMPLATE_REGION": [
+    1173,
+    240,
+    186,
+    19
+  ],
+  "CLOSE_BUTTON_REGION": [
+    1343,
+    243,
+    15,
+    15
+  ],
+  "EMPTY_SLOT_REGION": [
+    1173,
+    260,
+    35,
+    35
+  ],
+  "SECOND_SLOT_REGION": [
+    1172,
+    239,
+    191,
+    57
+  ],
+  "TARGET_BAR_REGION": [
+    603,
+    257,
+    30,
+    7
+  ],
+  "ENEMY_CLICK_POINT": [
+    524,
+    265,
+    1,
+    1
+  ],
+  "LOG_REGION": [
+    576,
+    321,
+    210,
+    34
+  ],
+  "LOOT_GRID_COLS": 5,
+  "LOOT_GRID_ROWS": 4,
+  "REQUIRE_BAR_CONFIRMATION": false,
+  "HEALTH_BAR_CHECK_ENABLED": false,
+  "DEATH_REQUIRE_BOTH": false
+}
