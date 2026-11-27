@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from modules.mouse_tracker import MouseTracker
+from modules.tracker.tracker import MouseTracker
 from modules.screen_capture import Point, Region, ScreenCapture
 
 

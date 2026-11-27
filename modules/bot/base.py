@@ -15,7 +15,7 @@ from modules.combat import CombatController
 from modules.death.detector import DeathDetector
 from modules.loot.collector import LootCollector
 from modules.loot.detector import LootDetector, LootPanel
-from modules.mouse_tracker import MouseTracker
+from modules.tracker.tracker import MouseTracker
 from modules.screen_capture import Point, ScreenCapture
 
 

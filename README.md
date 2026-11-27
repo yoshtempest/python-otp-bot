@@ -36,6 +36,14 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 | `modules/death/bar.py` | barra de vida: presença, ausência e posição |
 | `modules/death/decision.py` | combina as pistas e confirma a morte |
 | `modules/death/detector.py` | composição fina da detecção de morte |
+| `modules/tracker/tracker_base.py` | contrato compartilhado pelos mixins do tracker |
+| `modules/tracker/state.py` | ativação, regiões bloqueadas e limpeza |
+| `modules/tracker/geometry.py` | filtro dentro do jogo e fora da interface |
+| `modules/tracker/synthetic.py` | supressão dos cliques gerados pelo bot |
+| `modules/tracker/listener.py` | listener global e candidato a inimigo |
+| `modules/tracker/selection.py` | confirmação pela barra de vida |
+| `modules/tracker/movement.py` | correção pelo deslocamento da barra |
+| `modules/tracker/tracker.py` | composição fina do `MouseTracker` |
 
 ## Instalação (Windows)
 
@@ -207,7 +215,7 @@ bot.py                      montagem e F6/ESC
 config.py                   todos os parâmetros ajustáveis
 calibrate.py                captura de templates
 modules/combat.py           teclas U/I/O/P
-modules/mouse_tracker.py    seleção válida do inimigo
+modules/tracker/            seleção válida do inimigo
 modules/death/              OCR + barra de vida + decisão
 modules/loot/               painel, botão X e grade
 modules/screen_capture.py   captura e visão computacional
