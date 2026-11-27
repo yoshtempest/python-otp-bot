@@ -88,7 +88,6 @@ class Bot:
             grid_offset=cfg.LOOT_GRID_OFFSET,
             use_contour_fallback=cfg.USE_CONTOUR_FALLBACK,
             tesseract_cmd=cfg.TESSERACT_CMD,
-            ocr_interval=cfg.OCR_INTERVAL,
             log_region=cfg.LOG_REGION,
             use_ocr_anchor=cfg.USE_OCR_PANEL_ANCHOR,
             panel_require_frame=cfg.PANEL_REQUIRE_FRAME,

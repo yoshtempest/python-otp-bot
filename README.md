@@ -21,9 +21,35 @@ e, se não estiver no PATH, defina `TESSERACT_CMD` em `config.py`.
 Se o projeto estiver no WSL, acesse-o por `\\wsl$\Ubuntu\home\Marcelo\projects\python-otp-bot`
 (o nome da distribuição pode variar: `wsl -l -q`).
 
-## Calibração
+## Calibração pela interface (recomendado)
 
-Abra o jogo, deixe o painel de loot visível e capture os templates:
+Abra o jogo com um baú/painel de loot visível e rode:
+
+```powershell
+python interface.py
+```
+
+Na janela:
+
+1. Clique em **Selecionar** ao lado de cada item e arraste sobre o elemento na tela.
+   - ESC cancela a seleção; **Limpar** apaga uma medida.
+2. Preencha **Colunas** e **Linhas** da grade.
+3. Deixe as caixas da barra de vida desmarcadas no primeiro teste (o bot usa só o OCR).
+4. Clique em **Salvar tudo**.
+
+A interface grava `calibration.json` e os templates em `assets/`. O `config.py`
+lê esse arquivo automaticamente — **você não precisa editar código**. Depois rode:
+
+```powershell
+python bot.py
+```
+
+Se `python interface.py` reclamar de Tkinter: no Windows reinstale o Python
+marcando “tcl/tk and IDLE”; no WSL rode `sudo apt install python3-tk` (com WSLg).
+
+### Calibração manual (opcional)
+
+Se preferir o terminal, `calibrate.py` ainda funciona:
 
 ```powershell
 python calibrate.py loot_panel_top
@@ -31,13 +57,13 @@ python calibrate.py close_button
 python calibrate.py empty_slot
 ```
 
-Arraste sobre o elemento, ENTER confirma, ESC cancela. Veja `assets/README.md`.
-Sem os templates o painel não é localizado de forma confiável. O fallback por OCR
+Nesse caso você precisa preencher os offsets no `config.py` com os valores impressos.
+Sem templates o painel não é localizado de forma confiável. O fallback por OCR
 (`USE_OCR_PANEL_ANCHOR`) vem desligado porque a mensagem de morte no chat também
 contém "Loot of"; ative-o apenas depois de definir `LOG_REGION` e conferir a
 borda da janela (`PANEL_REQUIRE_FRAME`).
 
-Depois ajuste em `config.py` os deslocamentos e tamanhos informados no console:
+Referência rápida do que a interface calcula por você:
 
 | Config | O que ajustar |
 | --- | --- |

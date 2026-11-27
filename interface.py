@@ -1,0 +1,289 @@
+"""Interface visual de calibração.
+
+Clique em "Selecionar" e arraste na tela. Os valores são salvos em
+calibration.json e os templates em assets/. O config.py lê isso sozinho.
+"""
+
+from __future__ import annotations
+
+try:
+    import tkinter as tk
+    from tkinter import messagebox, ttk
+except ImportError as exc:  # WSL costuma vir sem Tkinter
+    raise SystemExit(
+        "Tkinter não está instalado neste Python.\n"
+        "Windows: reinstale o Python marcando 'tcl/tk and IDLE'.\n"
+        "WSL: sudo apt install python3-tk (e use WSLg para abrir a janela)."
+    ) from exc
+from pathlib import Path
+
+import cv2
+
+from modules.calibration import (
+    BOOL_KEYS,
+    CALIBRATION_FILE,
+    ROOT,
+    derive_overrides,
+    load_calibration,
+    save_calibration,
+)
+from modules.dpi import make_dpi_aware
+from modules.screen_capture import Region, ScreenCapture
+
+make_dpi_aware()
+
+FIELDS: tuple[dict, ...] = (
+    {"key": "GAME_VIEW_REGION", "label": "Área do jogo (mapa)", "mode": "region"},
+    {"key": "PANEL_REGION", "label": "Painel de loot inteiro", "mode": "region"},
+    {"key": "PANEL_TEMPLATE_REGION", "label": "Topo/borda do painel", "mode": "region", "template": "loot_panel_top.png"},
+    {"key": "CLOSE_BUTTON_REGION", "label": "Botão X", "mode": "region", "template": "close_button.png"},
+    {"key": "EMPTY_SLOT_REGION", "label": "1ª célula vazia", "mode": "region", "template": "empty_slot.png"},
+    {"key": "SECOND_SLOT_REGION", "label": "2ª célula (espaçamento)", "mode": "region"},
+    {"key": "ENEMY_CLICK_POINT", "label": "Ponto do clique no inimigo", "mode": "point"},
+    {"key": "TARGET_BAR_REGION", "label": "Barra de vida do alvo", "mode": "region"},
+    {"key": "LOG_REGION", "label": "Chat / log", "mode": "region"},
+)
+
+
+class RegionPicker:
+    """Janela transparente para arrastar um retângulo na tela."""
+
+    def __init__(self, parent: tk.Tk, bounds: Region, mode: str) -> None:
+        self.result: Region | None = None
+        self.mode = mode
+        left, top, width, height = bounds
+        self.origin = (left, top)
+        self.start: tuple[int, int] | None = None
+        self.rect = None
+
+        self.window = tk.Toplevel(parent)
+        self.window.overrideredirect(True)
+        self.window.attributes("-topmost", True)
+        self.window.attributes("-alpha", 0.35)
+        self.window.geometry(f"{width}x{height}+{left}+{top}")
+
+        self.canvas = tk.Canvas(
+            self.window,
+            width=width,
+            height=height,
+            highlightthickness=0,
+            bg="#202020",
+        )
+        self.canvas.pack()
+        self.canvas.bind("<ButtonPress-1>", self.on_press)
+        self.canvas.bind("<B1-Motion>", self.on_drag)
+        self.canvas.bind("<ButtonRelease-1>", self.on_release)
+        self.window.bind("<Escape>", self.on_cancel)
+        self.canvas.focus_set()
+
+    def on_press(self, event) -> None:
+        self.start = (event.x, event.y)
+        if self.rect is not None:
+            self.canvas.delete(self.rect)
+        self.rect = self.canvas.create_rectangle(
+            event.x, event.y, event.x, event.y, outline="#ff3333", width=3
+        )
+
+    def on_drag(self, event) -> None:
+        if self.start is None or self.rect is None:
+            return
+        self.canvas.coords(self.rect, self.start[0], self.start[1], event.x, event.y)
+
+    def on_release(self, event) -> None:
+        if self.start is None:
+            return
+        x1, y1 = self.start
+        ox, oy = self.origin
+        if self.mode == "point":
+            self.result = (x1 + ox, y1 + oy, 1, 1)
+        else:
+            self.result = (
+                min(x1, event.x) + ox,
+                min(y1, event.y) + oy,
+                abs(event.x - x1),
+                abs(event.y - y1),
+            )
+        self.window.destroy()
+
+    def on_cancel(self, event=None) -> None:
+        self.result = None
+        self.window.destroy()
+
+
+class CalibratorApp:
+    def __init__(self) -> None:
+        self.capture = ScreenCapture()
+        self.data = load_calibration()
+        self.pending_images: dict[str, "cv2.typing.MatLike"] = {}
+        self.value_labels: dict[str, ttk.Label] = {}
+
+        self.root = tk.Tk()
+        self.root.title("Calibração visual — bot OTP")
+        self.root.geometry("820x780")
+        self.root.resizable(True, True)
+
+        self.bool_vars = {
+            key: tk.BooleanVar(value=bool(self.data.get(key, False))) for key in BOOL_KEYS
+        }
+        self.cols_var = tk.StringVar(value=str(self.data.get("LOOT_GRID_COLS", 5)))
+        self.rows_var = tk.StringVar(value=str(self.data.get("LOOT_GRID_ROWS", 4)))
+
+        self._build()
+
+    # --------------------------------------------------------------- interface
+    def _build(self) -> None:
+        main = ttk.Frame(self.root, padding=12)
+        main.pack(fill="both", expand=True)
+
+        ttk.Label(
+            main,
+            text=(
+                "1) Abra o jogo com o baú/painel de loot visível.\n"
+                "2) Clique em 'Selecionar' e arraste sobre o elemento; ESC cancela.\n"
+                "3) Salve e rode bot.py. Você não precisa editar o config.py."
+            ),
+            justify="left",
+        ).pack(anchor="w", pady=(0, 10))
+
+        rows = ttk.Frame(main)
+        rows.pack(fill="x")
+
+        for index, field in enumerate(FIELDS):
+            key = field["key"]
+            ttk.Label(rows, text=field["label"], width=28).grid(row=index, column=0, sticky="w", pady=2)
+            label = ttk.Label(rows, text="não medido", foreground="#888888")
+            label.grid(row=index, column=1, sticky="w", padx=8)
+            self.value_labels[key] = label
+            ttk.Button(
+                rows,
+                text="Selecionar",
+                command=lambda f=field: self._select(f),
+            ).grid(row=index, column=2, padx=4)
+            ttk.Button(
+                rows,
+                text="Limpar",
+                command=lambda k=key: self._clear(k),
+            ).grid(row=index, column=3)
+
+        options = ttk.LabelFrame(main, text="Opções", padding=8)
+        options.pack(fill="x", pady=10)
+        ttk.Label(options, text="Colunas:").grid(row=0, column=0, sticky="w")
+        ttk.Spinbox(options, from_=1, to=20, width=5, textvariable=self.cols_var).grid(row=0, column=1, padx=(4, 16))
+        ttk.Label(options, text="Linhas:").grid(row=0, column=2, sticky="w")
+        ttk.Spinbox(options, from_=1, to=20, width=5, textvariable=self.rows_var).grid(row=0, column=3, padx=4)
+
+        texts = {
+            "REQUIRE_BAR_CONFIRMATION": "Exigir barra para confirmar inimigo",
+            "HEALTH_BAR_CHECK_ENABLED": "Usar barra de vida na detecção de morte",
+            "DEATH_REQUIRE_BOTH": "Exigir OCR + barra para detectar morte",
+        }
+        for column, key in enumerate(BOOL_KEYS):
+            ttk.Checkbutton(
+                options, text=texts[key], variable=self.bool_vars[key]
+            ).grid(row=1, column=column, sticky="w", pady=(6, 0))
+
+        preview = ttk.LabelFrame(main, text="Valores que serão usados", padding=8)
+        preview.pack(fill="both", expand=True)
+        self.preview_text = tk.Text(preview, height=10, wrap="none")
+        self.preview_text.pack(fill="both", expand=True)
+        self.preview_text.configure(state="disabled")
+
+        buttons = ttk.Frame(main)
+        buttons.pack(fill="x", pady=10)
+        ttk.Button(buttons, text="Salvar tudo", command=self._save).pack(side="left", padx=(0, 8))
+        ttk.Button(buttons, text="Sair", command=self.root.destroy).pack(side="left")
+        ttk.Label(buttons, text=f"Arquivo: {CALIBRATION_FILE.name}").pack(side="right")
+
+        self._refresh()
+
+    def _refresh(self) -> None:
+        for field in FIELDS:
+            key = field["key"]
+            value = self.data.get(key)
+            label = self.value_labels[key]
+            if isinstance(value, (list, tuple)) and len(value) >= 2:
+                label.configure(text=str(tuple(value)), foreground="#006600")
+            else:
+                label.configure(text="não medido", foreground="#888888")
+
+        preview_data = dict(self.data)
+        preview_data["LOOT_GRID_COLS"] = self.cols_var.get()
+        preview_data["LOOT_GRID_ROWS"] = self.rows_var.get()
+        for key, var in self.bool_vars.items():
+            preview_data[key] = var.get()
+
+        lines = [f"{key} = {value}" for key, value in sorted(derive_overrides(preview_data).items())]
+        self.preview_text.configure(state="normal")
+        self.preview_text.delete("1.0", "end")
+        self.preview_text.insert("1.0", "\n".join(lines) or "Nada calibrado ainda.")
+        self.preview_text.configure(state="disabled")
+
+    # ------------------------------------------------------------------ ações
+    def _select(self, field: dict) -> None:
+        # Captura limpa, sem a janela de seleção por cima.
+        screenshot = self.capture.grab()
+        self.root.withdraw()
+        picker = RegionPicker(self.root, self.capture.bounds, field["mode"])
+        self.root.wait_window(picker.window)
+        self.root.deiconify()
+
+        if picker.result is None:
+            return
+        self.data[field["key"]] = list(picker.result)
+
+        template = field.get("template")
+        if template is not None:
+            left, top, _, _ = self.capture.bounds
+            x, y, w, h = picker.result
+            crop = screenshot[y - top : y - top + h, x - left : x - left + w]
+            if crop.size:
+                self.pending_images[template] = crop.copy()
+        self._refresh()
+
+    def _clear(self, key: str) -> None:
+        self.data.pop(key, None)
+        for field in FIELDS:
+            if field.get("template") and key == field["key"]:
+                self.pending_images.pop(field["template"], None)
+        self._refresh()
+
+    def _save(self) -> None:
+        required = ("GAME_VIEW_REGION", "PANEL_REGION", "PANEL_TEMPLATE_REGION",
+                    "CLOSE_BUTTON_REGION", "EMPTY_SLOT_REGION")
+        missing = [key for key in required if key not in self.data]
+        if missing and not messagebox.askyesno(
+            "Continuar?", "Faltam medidas: " + ", ".join(missing) + "\nSalvar mesmo assim?"
+        ):
+            return
+
+        try:
+            self.data["LOOT_GRID_COLS"] = int(self.cols_var.get())
+            self.data["LOOT_GRID_ROWS"] = int(self.rows_var.get())
+        except ValueError:
+            messagebox.showerror("Erro", "Colunas e linhas devem ser números.")
+            return
+        for key, var in self.bool_vars.items():
+            self.data[key] = var.get()
+
+        save_calibration(self.data, CALIBRATION_FILE)
+        assets = ROOT / "assets"
+        assets.mkdir(parents=True, exist_ok=True)
+        for name, image in self.pending_images.items():
+            cv2.imwrite(str(assets / name), image)
+
+        messagebox.showinfo(
+            "Salvo",
+            f"Medidas salvas em {CALIBRATION_FILE}\nTemplates salvos em {assets}\n\n"
+            "Agora é só rodar: python bot.py",
+        )
+
+    def run(self) -> None:
+        self.root.mainloop()
+
+
+def main() -> None:
+    CalibratorApp().run()
+
+
+if __name__ == "__main__":
+    main()

@@ -137,3 +137,14 @@ SAVE_DEBUG_IMAGES = False
 RESTORE_MOUSE_AFTER_LOOT = True
 RESET_AFTER_LOOT = True
 RETRY_OPEN_LOOT = False
+
+# ---------------------------------------------------------------------------
+# Calibração visual: interface.py grava calibration.json e estes valores são
+# aplicados automaticamente. Edite este arquivo só se quiser ajustes manuais.
+# ---------------------------------------------------------------------------
+
+import sys
+
+from modules.calibration import apply_to_config
+
+apply_to_config(sys.modules[__name__])
