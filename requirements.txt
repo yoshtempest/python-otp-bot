@@ -1,5 +1,6 @@
 pyautogui
 pynput
+keyboard
 mss
 numpy
 opencv-python

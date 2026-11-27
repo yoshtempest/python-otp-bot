@@ -106,8 +106,9 @@ python bot.py
 
 ### As teclas não funcionam no jogo
 
-Se aparece `Combate: u, i, o, p` no console, o bot **está enviando** as teclas.
-Nesse caso o problema está entre o Windows e o cliente do jogo:
+O bot usa a biblioteca `keyboard` (`keyboard.press`), a mesma do código de
+referência que funcionou. Se aparece `Combate: u, i, o, p` no console, o bot
+**está enviando** as teclas. Nesse caso, verifique:
 
 1. Teste U/I/O/P manualmente no jogo. Se não fizerem nada, configure essas hotkeys
    no cliente ou troque `ATTACK_KEYS` no `config.py`.
@@ -121,8 +122,8 @@ Nesse caso o problema está entre o Windows e o cliente do jogo:
    de cada ciclo (`ESCAPE_BEFORE_ATTACK = True`) para fechar esse campo; esse ESC
    é ignorado pelo atalho global de saída, então não encerra o bot.
 
-As teclas voltaram ao modo simultâneo da versão inicial (`ATTACK_SEQUENTIAL = False`).
-Se quiser uma por vez, mude para `True`.
+Por padrão as teclas são enviadas uma por vez (`ATTACK_SEQUENTIAL = True`),
+como no código de referência. Para pressionar todas juntas, mude para `False`.
 
 O rastreamento ignora cliques fora da área do jogo, cliques na interface, cliques no
 painel de loot, cliques do próprio bot e seleções cuja barra de vida não apareceu

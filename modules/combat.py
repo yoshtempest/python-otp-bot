@@ -1,13 +1,19 @@
-"""Ciclo de combate: U, I, O e P a cada 3 segundos."""
+"""Ciclo de combate: U, I, O e P a cada 3 segundos.
+
+Usa a biblioteca ``keyboard`` (como na versão funcional de referência):
+o cliente do jogo aceita melhor esses eventos do que os do PyAutoGUI.
+"""
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from typing import Protocol, cast
 
-import time
+import keyboard as keyboard_lib
 
 import pyautogui
+
 
 class GameWindow(Protocol):
     @property
@@ -23,15 +29,15 @@ class CombatController:
 
     def __init__(
         self,
-        keys: tuple[str, ...] = ("1", "2", "3", "4"),
+        keys: tuple[str, ...] = ("u", "i", "o", "p"),
         interval: float = 3.0,
         hold_seconds: float = 0.15,
         verbose: bool = True,
-        sequential: bool = False,
+        sequential: bool = True,
         gap_seconds: float = 0.05,
         window_title: str = "",
         escape_before_attack: bool = True,
-        escape_callback=None,
+        escape_callback: Callable[[], None] | None = None,
     ) -> None:
         self.keys = tuple(keys)
         self.interval = interval
@@ -70,66 +76,49 @@ class CombatController:
     def press_once(self) -> None:
         self._focus_game_window()
         if self.escape_before_attack and self.escape_callback is not None:
-            # Fecha o campo de texto do jogo, se algum estiver aberto.
             self.escape_callback()
             time.sleep(0.05)
+
         if self.sequential:
+            # Mesmo padrão do código funcional de referência:
+            # keyboard.press() já faz pressionar + soltar.
             for key in self.keys:
-                pyautogui.keyDown(key)
-                try:
-                    time.sleep(self.hold_seconds)
-                finally:
-                    pyautogui.keyUp(key)
-                time.sleep(self.gap_seconds)
+                keyboard_lib.press(key)
+                if self.gap_seconds > 0:
+                    time.sleep(self.gap_seconds)
             return
 
-        # Modo simultâneo (comportamento original).
-        pressed: list[str] = []
+        # Modo simultâneo com a mesma biblioteca.
+        # Modo simultâneo.
+        pressed_keys: list[str] = []
+
         try:
             for key in self.keys:
-                pyautogui.keyDown(key)
-                pressed.append(key)
+                keyboard_lib.press(key)
+                pressed_keys.append(key)
+
             time.sleep(self.hold_seconds)
         finally:
-            for key in reversed(pressed):
-                try:
-                    pyautogui.keyUp(key)
-                except Exception:
-                    pass
+            for key in reversed(pressed_keys):
+                keyboard_lib.release(key)
 
     def _focus_game_window(self) -> None:
         if not self.window_title:
             return
-
         try:
             import pygetwindow as gw
 
             get_windows = getattr(gw, "getWindowsWithTitle", None)
-
             if not callable(get_windows):
-                print("PyGetWindow não disponibiliza getWindowsWithTitle.")
                 return
-
-            get_windows_typed = cast(
-                Callable[[str], list[GameWindow]],
-                get_windows,
-            )
-
+            get_windows_typed = cast(Callable[[str], list[GameWindow]], get_windows)
             windows = get_windows_typed(self.window_title)
-
             if not windows:
                 return
-
             window = windows[0]
-
             if window.isMinimized:
                 window.restore()
-
             window.activate()
             time.sleep(0.05)
-
         except Exception as exc:
-            print(
-                f"Não foi possível focar a janela "
-                f"'{self.window_title}': {exc}"
-            )
+            print(f"Não foi possível focar a janela '{self.window_title}': {exc}")

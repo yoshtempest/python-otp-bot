@@ -13,8 +13,9 @@ from modules.dpi import make_dpi_aware
 
 make_dpi_aware()
 
+import keyboard as keyboard_lib
 import pyautogui
-from pynput import keyboard
+from pynput import keyboard as pynput_keyboard
 
 import config as cfg
 from modules.combat import CombatController
@@ -37,7 +38,7 @@ class Bot:
         self.state = COMBAT
         self._panel: LootPanel | None = None
         self._mouse_before_loot: Point | None = None
-        self._hotkeys: keyboard.GlobalHotKeys | None = None
+        self._hotkeys: pynput_keyboard.GlobalHotKeys | None = None
         self._suppress_exit_until = 0.0
 
         self.capture = ScreenCapture()
@@ -152,7 +153,7 @@ class Bot:
         """ESC do jogo não pode encerrar o bot (é o hotkey global de saída)."""
         self._suppress_exit_until = time.monotonic() + 0.4
         try:
-            pyautogui.press("esc")
+            keyboard_lib.press("esc")
         except Exception as exc:
             print(f"Falha ao enviar ESC para o jogo: {exc}")
 
@@ -171,7 +172,7 @@ class Bot:
     # ----------------------------------------------------------- máquina de estados
     def run(self) -> None:
         self.tracker.start()
-        self._hotkeys = keyboard.GlobalHotKeys(
+        self._hotkeys = pynput_keyboard.GlobalHotKeys(
             {cfg.TOGGLE_HOTKEY: self.toggle, cfg.EXIT_HOTKEY: self._request_exit}
         )
         self._hotkeys.start()

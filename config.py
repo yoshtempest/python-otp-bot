@@ -17,11 +17,11 @@ DEBUG_DIR = ROOT / "debug"
 # Etapa 1 — combate e controle global
 # ---------------------------------------------------------------------------
 
-ATTACK_KEYS = ("1", "2", "3", "4")
+ATTACK_KEYS = ("u", "i", "o", "p")
 ATTACK_INTERVAL = 3.0        # segundos entre o início de cada ciclo
-KEY_HOLD_SECONDS = 0.06      # tempo em que as teclas ficam pressionadas
-ATTACK_SEQUENTIAL = False    # False = como na versão inicial que funcionava
-KEY_GAP_SECONDS = 0.05       # usado apenas se ATTACK_SEQUENTIAL = True
+KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
+ATTACK_SEQUENTIAL = True     # keyboard.press() uma por vez (código de referência)
+KEY_GAP_SECONDS = 0.05       # pausa entre as teclas no modo sequencial
 ESCAPE_BEFORE_ATTACK = True  # fecha campo de texto/chat antes de atacar
 GAME_WINDOW_TITLE = ""       # ex.: "Tibia" — foca a janela antes das teclas
 TOGGLE_HOTKEY = "<f6>"       # sintaxe de GlobalHotKeys do pynput
