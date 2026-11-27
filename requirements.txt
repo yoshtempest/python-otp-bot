@@ -1,0 +1,7 @@
+pyautogui
+pynput
+mss
+numpy
+opencv-python
+pytesseract
+pillow

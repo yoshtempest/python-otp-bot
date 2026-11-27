@@ -1,0 +1,139 @@
+"""Configuração central do bot.
+
+Todas as coordenadas são em pixels "lógicos" da tela, no formato
+(x, y, largura, altura). Ajuste os valores depois de capturar uma imagem
+do seu cliente com ``python calibrate.py``.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+ASSETS_DIR = ROOT / "assets"
+DEBUG_DIR = ROOT / "debug"
+
+# ---------------------------------------------------------------------------
+# Etapa 1 — combate e controle global
+# ---------------------------------------------------------------------------
+
+ATTACK_KEYS = ("u", "i", "o", "p")
+ATTACK_INTERVAL = 3.0        # segundos entre o início de cada ciclo
+KEY_HOLD_SECONDS = 0.06      # tempo em que as quatro teclas ficam pressionadas
+TOGGLE_HOTKEY = "<f6>"       # sintaxe de GlobalHotKeys do pynput
+EXIT_HOTKEY = "<esc>"
+LOOP_TICK = 0.05             # granularidade do loop principal
+
+PYAUTOGUI_PAUSE = 0.02       # pausa padrão do PyAutoGUI
+PYAUTOGUI_FAILSAFE = True    # mouse no canto superior esquerdo aborta/pausa
+
+# ---------------------------------------------------------------------------
+# Etapa 2 — rastreamento do inimigo e morte
+# ---------------------------------------------------------------------------
+
+# Botão usado por você para selecionar/atacar o inimigo ("left" ou "right").
+ENEMY_SELECT_BUTTON = "left"
+# Botão usado para abrir o cadáver.
+LOOT_OPEN_BUTTON = "right"
+
+# Restrinja a seleção à área do jogo, por exemplo (300, 100, 1024, 768).
+# None aceita cliques em qualquer lugar da tela.
+GAME_VIEW_REGION = None
+
+# Regiões da interface que nunca devem ser interpretadas como inimigo.
+# Exemplo: [(0, 700, 400, 200), (1100, 0, 220, 1080)]
+IGNORED_CLICK_REGIONS: list[tuple[int, int, int, int]] = []
+
+# Cliques sintéticos são descartados apenas se ocorrerem nestas coordenadas.
+SELF_CLICK_SUPPRESSION = 0.25
+
+# A posição só é promovida a "última posição conhecida" quando a barra de
+# vida do alvo aparece perto do clique. Desative se ainda não calibrar a barra.
+REQUIRE_BAR_CONFIRMATION = True
+SELECTION_CONFIRM_TIMEOUT = 2.0
+
+# Detecção da barra de vida: faixa HSV (OpenCV, H 0-179) e área mínima.
+HEALTH_BAR_CHECK_ENABLED = True
+TARGET_BAR_SEARCH_OFFSET = (-45, -65, 90, 55)  # (dx, dy, largura, altura)
+TARGET_BAR_COLOR_RANGES = (
+    ((0, 110, 90), (10, 255, 255)),     # vermelho
+    ((35, 110, 90), (85, 255, 255)),    # verde
+)
+TARGET_BAR_MIN_PIXELS = 25
+
+# OCR da mensagem de morte ("Loot of ..."). None usa o caminho do sistema.
+TESSERACT_CMD = None
+OCR_LANGUAGE = "eng"
+OCR_ENABLED = True
+OCR_INTERVAL = 0.6          # segundos entre execuções do OCR (evita travar o loop)
+LOG_REGION = None  # area do chat/log; None = tela inteira (mais lento)
+LOOT_TEXT_PATTERNS = (
+    r"\bLoot\s+(?:of|de)\b",
+    r"\bloot\s+of\b",
+)
+
+# Um único "Loot of" antigo no chat não pode disparar a coleta duas vezes:
+# a detecção só fica armada depois que um novo inimigo é selecionado.
+DEATH_REQUIRE_ARMED = True
+DEATH_CONFIRMATIONS = 2       # checagens consecutivas necessárias
+DEATH_CHECK_INTERVAL = 0.15
+DEATH_REQUIRE_BOTH = True     # OCR + ausência da barra
+
+# ---------------------------------------------------------------------------
+# Etapa 3 — painel de loot e coleta
+# ---------------------------------------------------------------------------
+
+# Templates opcionais (recortes salvos em assets/). O primeiro encontrado
+# na tela define o painel. Deixe vazio para usar apenas OCR/contornos.
+LOOT_PANEL_TEMPLATES = (
+    ASSETS_DIR / "loot_panel_top.png",
+    ASSETS_DIR / "loot_panel_corner.png",
+)
+CLOSE_BUTTON_TEMPLATE = ASSETS_DIR / "close_button.png"
+TEMPLATE_THRESHOLD = 0.82
+
+# Fallback por OCR (desligado por padrão): a mensagem "Loot of ..." do chat
+# também pode ser confundida com o título do painel. Ative só depois de definir
+# LOG_REGION e validar a borda da janela.
+USE_OCR_PANEL_ANCHOR = False
+PANEL_REQUIRE_FRAME = True
+OCR_ANCHOR_OFFSET = (-14, -30)   # deslocamento da palavra até o canto do painel
+PANEL_SIZE_FROM_OCR = (360, 280)
+PANEL_SIZE_FROM_TEMPLATE = (360, 280)
+PANEL_MIN_SIZE = (140, 100)
+PANEL_MAX_SIZE = (900, 700)
+USE_CONTOUR_FALLBACK = False     # alternativa quando não há template nem OCR
+
+# Fechar pelo "X": deslocamento do canto superior esquerdo do painel.
+CLOSE_BUTTON_OFFSET = (330, 12)
+CLOSE_BUTTON_SIZE = (18, 18)
+PANEL_OPEN_TIMEOUT = 6.0
+PANEL_CLOSE_TIMEOUT = 3.0
+PANEL_SEARCH_INTERVAL = 0.15
+
+# Grade de itens dentro do painel (medidas a partir do canto do painel).
+LOOT_GRID_COLS = 5
+LOOT_GRID_ROWS = 4
+LOOT_CELL_SIZE = (32, 32)
+LOOT_CELL_GAP = (2, 2)
+LOOT_GRID_OFFSET = (12, 42)
+
+# Detecção de espaço ocupado. Se existir assets/empty_slot.png, a comparação
+# com esse template tem prioridade. Caso contrário, usa textura/edge density.
+EMPTY_SLOT_TEMPLATE = ASSETS_DIR / "empty_slot.png"
+EMPTY_SLOT_THRESHOLD = 0.90      # similaridade acima disso = vazio
+OCCUPIED_EDGE_THRESHOLD = 0.06   # fração de pixels de borda
+OCCUPIED_VARIANCE_THRESHOLD = 90.0
+LOOT_REFRESH_DELAY = 0.30       # espera após cada clique direito
+MAX_LOOT_CLICKS = 80
+MAX_UNCHANGED_ATTEMPTS = 2      # trava um slot que não responde ao clique
+RELOCATE_PANEL_EACH_CLICK = True
+SAVE_DEBUG_IMAGES = False
+
+# ---------------------------------------------------------------------------
+# Etapa 4 — integração
+# ---------------------------------------------------------------------------
+
+RESTORE_MOUSE_AFTER_LOOT = True
+RESET_AFTER_LOOT = True
+RETRY_OPEN_LOOT = False
