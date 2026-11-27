@@ -75,6 +75,11 @@ TARGET_BAR_COLOR_RANGES = (
 )
 TARGET_BAR_MIN_PIXELS = 25
 
+# A barra se move com o inimigo: usamos ela para corrigir a última posição.
+TRACK_BAR_MOVEMENT = True    # funciona mesmo com HEALTH_BAR_CHECK_ENABLED = False
+BAR_MOVE_MIN_DELTA = 3       # ignora ruído menor que isso (px)
+BAR_MOVE_MAX_DELTA = 120     # ignora saltos grandes (provavelmente outra barra)
+
 # OCR da mensagem de morte ("Loot of ..."). None usa o caminho do sistema.
 TESSERACT_CMD = None
 OCR_LANGUAGE = "eng"
@@ -124,6 +129,10 @@ CLOSE_BUTTON_SIZE = (18, 18)
 PANEL_OPEN_TIMEOUT = 6.0
 PANEL_CLOSE_TIMEOUT = 3.0
 PANEL_SEARCH_INTERVAL = 0.15
+
+# Se o cadáver estiver um pouco fora da última posição, tenta esses deslocamentos.
+LOOT_OPEN_RETRY_INTERVAL = 0.6
+LOOT_OPEN_SEARCH_OFFSETS = ((-18, -18), (18, -18), (-18, 18), (18, 18), (0, -32))
 
 # Grade de itens dentro do painel (medidas a partir do canto do painel).
 LOOT_GRID_COLS = 5

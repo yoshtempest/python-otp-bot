@@ -104,6 +104,24 @@ python bot.py
    Não há fallback por ESC: ESC encerra o bot.
 4. O combate é retomado na hora.
 
+### O inimigo se move e o loot não abre
+
+O bot guarda o ponto onde você clicou para selecionar o inimigo. Se ele andar
+antes de morrer, esse ponto fica desatualizado. Por isso ele agora acompanha a
+barra de vida (`TRACK_BAR_MOVEMENT = True`) e corrige a posição enquanto o alvo
+está vivo.
+
+Se ainda errar, depois da morte ele tenta cliques ao redor do último ponto
+(`LOOT_OPEN_SEARCH_OFFSETS`) a cada `LOOT_OPEN_RETRY_INTERVAL` segundos.
+
+Para o rastreamento pela barra funcionar, meça na interface, no mesmo instante:
+
+- **Ponto do clique no inimigo**;
+- **Barra de vida do alvo**.
+
+Se a barra pertencer a outro alvo, desligue `TRACK_BAR_MOVEMENT` e deixe só os
+cliques ao redor.
+
 ### As teclas não funcionam no jogo
 
 O bot usa a biblioteca `keyboard` (`keyboard.press`), a mesma do código de

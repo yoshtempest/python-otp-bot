@@ -105,6 +105,19 @@ class ScreenCapture:
         return (int(max_location[0]), int(max_location[1])), score
 
     @staticmethod
+    def color_mask(
+        image: np.ndarray,
+        ranges: tuple[tuple[tuple[int, int, int], tuple[int, int, int]], ...],
+    ) -> np.ndarray:
+        """Máscara dos pixels cujo HSV está dentro de uma das faixas informadas."""
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
+        for low, high in ranges:
+            region = cv2.inRange(hsv, np.array(low), np.array(high))
+            mask = np.asarray(cv2.bitwise_or(mask, region), dtype=np.uint8)
+        return mask
+
+    @staticmethod
     def count_color_pixels(
         image: np.ndarray,
         ranges: tuple[tuple[tuple[int, int, int], tuple[int, int, int]], ...],
@@ -112,12 +125,7 @@ class ScreenCapture:
         """Conta pixels cujo HSV está dentro de uma das faixas informadas."""
         if image is None or image.size == 0:
             return 0
-        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-        mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
-        for low, high in ranges:
-            region = cv2.inRange(hsv, np.array(low), np.array(high))
-            mask = np.asarray(cv2.bitwise_or(mask, region), dtype=np.uint8)
-        return int(cv2.countNonZero(mask))
+        return int(cv2.countNonZero(ScreenCapture.color_mask(image, ranges)))
 
     @staticmethod
     def edge_fraction(gray: np.ndarray) -> float:

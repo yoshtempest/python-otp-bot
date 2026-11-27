@@ -244,6 +244,17 @@ class Bot:
                 self.running.clear()
                 self.tracker.set_enabled(False)
                 return
+            # O inimigo pode andar depois do clique: a barra corrige a posição.
+            if cfg.TRACK_BAR_MOVEMENT:
+                detected = self.death.bar_position()
+                expected = self.death.expected_bar_center()
+                if detected is not None and expected is not None:
+                    self.tracker.shift_position(
+                        detected,
+                        expected,
+                        cfg.BAR_MOVE_MIN_DELTA,
+                        cfg.BAR_MOVE_MAX_DELTA,
+                    )
             # Confirma a seleção quando a barra de vida aparece perto do clique.
             self.tracker.update(self.death.target_bar_visible())
             if self.death.check():
@@ -295,8 +306,28 @@ class Bot:
         print(f"Abrindo loot em {position}.")
         self.click(position, cfg.LOOT_OPEN_BUTTON)
 
+        offsets = tuple(cfg.LOOT_OPEN_SEARCH_OFFSETS)
+        next_offset = 0
+        last_click = time.monotonic()
+        left, top, screen_w, screen_h = self.capture.bounds
+
         deadline = time.monotonic() + cfg.PANEL_OPEN_TIMEOUT
         while time.monotonic() < deadline and self._can_work():
+            now = time.monotonic()
+            if (
+                next_offset < len(offsets)
+                and cfg.LOOT_OPEN_RETRY_INTERVAL > 0
+                and now - last_click >= cfg.LOOT_OPEN_RETRY_INTERVAL
+            ):
+                ox, oy = offsets[next_offset]
+                retry = (
+                    min(max(position[0] + ox, left), left + screen_w - 1),
+                    min(max(position[1] + oy, top), top + screen_h - 1),
+                )
+                self.click(retry, cfg.LOOT_OPEN_BUTTON)
+                next_offset += 1
+                last_click = now
+
             time.sleep(cfg.PANEL_SEARCH_INTERVAL)
             panel = self.detector.find()
             if panel is not None:
