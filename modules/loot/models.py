@@ -39,3 +39,13 @@ class LootCell:
 
     def center(self) -> Point:
         return (self.x + self.w // 2, self.y + self.h // 2)
+
+
+@dataclass(frozen=True)
+class CollectResult:
+    """Resultado de uma passada de coleta pelo painel de loot."""
+
+    success: bool
+    reason: str
+    clicks: int = 0
+    panel: LootPanel | None = None

@@ -23,13 +23,18 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 | `modules/bot/state_machine.py` | transições combate → loot → coleta → fechar |
 | `modules/bot/loot_flow.py` | abertura do cadáver e retorno ao combate |
 | `modules/bot/lifecycle.py` | listeners, console e loop principal |
-| `modules/loot/models.py` | `LootPanel` e `LootCell` |
+| `modules/loot/models.py` | `LootPanel`, `LootCell` e `CollectResult` |
 | `modules/loot/detector_base.py` | contrato compartilhado pelos mixins do detector |
 | `modules/loot/templates.py` | casamento por imagens salvas (modo legado) |
 | `modules/loot/ocr.py` | âncora pelo título "Loot:" (opcional) |
 | `modules/loot/geometry.py` | bordas retas, Hough e grade de células |
 | `modules/loot/detector.py` | composição fina das estratégias de detecção |
-| `modules/loot/collector.py` | clique na 1ª célula, espera, repete, fecha |
+| `modules/loot/collector_base.py` | contrato compartilhado pelos mixins do coletor |
+| `modules/loot/occupancy.py` | células ocupadas por comparação relativa |
+| `modules/loot/collection.py` | clique na 1ª célula, espera, repete |
+| `modules/loot/closing.py` | clique no X e confirmação do fechamento |
+| `modules/loot/debug.py` | imagens de diagnóstico da grade |
+| `modules/loot/collector.py` | composição fina da coleta |
 | `modules/death/detector_base.py` | contrato compartilhado pelos mixins da morte |
 | `modules/death/state.py` | armar/desarmar e contagem de acertos |
 | `modules/death/ocr.py` | mensagem "Loot of" no chat |
