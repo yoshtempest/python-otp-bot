@@ -1,7 +1,9 @@
 """Interface visual de calibração.
 
 Clique em "Selecionar" e arraste na tela. Os valores são salvos em
-calibration.json e os templates em assets/. O config.py lê isso sozinho.
+calibration.json e, opcionalmente, recortes em assets/. O config.py lê isso
+sozinho. No modo genérico, meça o painel inteiro (com a grade): é o tamanho
+da moldura que o bot procura, não uma imagem idêntica à do recorte.
 """
 
 from __future__ import annotations

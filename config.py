@@ -102,14 +102,17 @@ DEATH_REQUIRE_BOTH = True     # OCR + ausência da barra
 # Etapa 3 — painel de loot e coleta
 # ---------------------------------------------------------------------------
 
-# Templates opcionais (recortes salvos em assets/). O primeiro encontrado
-# na tela define o painel. Deixe vazio para usar apenas OCR/contornos.
-LOOT_PANEL_TEMPLATES = (
-    ASSETS_DIR / "loot_panel_top.png",
-    ASSETS_DIR / "loot_panel_corner.png",
-)
-CLOSE_BUTTON_TEMPLATE = ASSETS_DIR / "close_button.png"
+# Modo genérico (padrão): nada de pixels fixos. O painel é encontrado pelas
+# bordas retas e pelo tamanho calibrado; o X usa offset geométrico; células
+# vazias são comparadas entre si. Cores, nomes e fundo podem mudar à vontade.
+# Para voltar ao modo antigo, coloque os caminhos dos templates de volta.
+LOOT_PANEL_TEMPLATES = ()
+CLOSE_BUTTON_TEMPLATE = None
+EMPTY_SLOT_TEMPLATE = None
 TEMPLATE_THRESHOLD = 0.82
+PANEL_SIZE_TOLERANCE = 0.25   # margem em cima do tamanho calibrado
+GENERIC_RELATIVE_MIN_GAP = 0.05
+GENERIC_RELATIVE_FRACTION = 0.35
 
 # Fallback por OCR (desligado por padrão): a mensagem "Loot of ..." do chat
 # também pode ser confundida com o título do painel. Ative só depois de definir
@@ -119,9 +122,9 @@ PANEL_REQUIRE_FRAME = True
 OCR_ANCHOR_OFFSET = (-14, -30)   # deslocamento da palavra até o canto do painel
 PANEL_SIZE_FROM_OCR = (360, 280)
 PANEL_SIZE_FROM_TEMPLATE = (360, 280)
-PANEL_MIN_SIZE = (140, 100)
+PANEL_MIN_SIZE = (60, 40)
 PANEL_MAX_SIZE = (900, 700)
-USE_CONTOUR_FALLBACK = False     # alternativa quando não há template nem OCR
+USE_CONTOUR_FALLBACK = True      # detecta o retângulo do painel pelas bordas
 
 # Fechar pelo "X": deslocamento do canto superior esquerdo do painel.
 CLOSE_BUTTON_OFFSET = (330, 12)
@@ -141,10 +144,9 @@ LOOT_CELL_SIZE = (32, 32)
 LOOT_CELL_GAP = (2, 2)
 LOOT_GRID_OFFSET = (12, 42)
 
-# Detecção de espaço ocupado. Se existir assets/empty_slot.png, a comparação
-# com esse template tem prioridade. Caso contrário, usa textura/edge density.
-EMPTY_SLOT_TEMPLATE = ASSETS_DIR / "empty_slot.png"
-EMPTY_SLOT_THRESHOLD = 0.90      # similaridade acima disso = vazio
+# Detecção de espaço ocupado no modo genérico: comparação relativa entre as
+# células da mesma grade. O template fixo só é usado se você configurar um.
+EMPTY_SLOT_THRESHOLD = 0.90      # usado apenas no modo template
 OCCUPIED_EDGE_THRESHOLD = 0.06   # fração de pixels de borda
 OCCUPIED_VARIANCE_THRESHOLD = 90.0
 LOOT_REFRESH_DELAY = 0.30       # espera após cada clique direito

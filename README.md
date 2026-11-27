@@ -63,12 +63,18 @@ Na janela:
 3. Deixe as caixas da barra de vida desmarcadas no primeiro teste (o bot usa só o OCR).
 4. Clique em **Salvar tudo**.
 
-A interface grava `calibration.json` e os templates em `assets/`. O `config.py`
-lê esse arquivo automaticamente — **você não precisa editar código**. Depois rode:
+A interface grava `calibration.json` (e, se você medir, os recortes em `assets/`).
+O `config.py` lê esse arquivo automaticamente — **você não precisa editar código**.
+Os recortes em `assets/` são opcionais: no modo genérico eles **não são usados**.
+Depois rode:
 
 ```powershell
 python bot.py
 ```
+
+**Importante:** em **Painel de loot inteiro**, marque a janela toda (incluindo a
+grade), não só a faixa do título. O tamanho calibrado é usado para encontrar a
+moldura na tela. Se a grade não couber, o bot avisa no console.
 
 Se `python interface.py` reclamar de Tkinter: no Windows reinstale o Python
 marcando “tcl/tk and IDLE”; no WSL rode `sudo apt install python3-tk` (com WSLg).
@@ -84,10 +90,26 @@ python calibrate.py empty_slot
 ```
 
 Nesse caso você precisa preencher os offsets no `config.py` com os valores impressos.
-Sem templates o painel não é localizado de forma confiável. O fallback por OCR
-(`USE_OCR_PANEL_ANCHOR`) vem desligado porque a mensagem de morte no chat também
-contém "Loot of"; ative-o apenas depois de definir `LOG_REGION` e conferir a
-borda da janela (`PANEL_REQUIRE_FRAME`).
+
+## Modo genérico (padrão)
+
+O bot **não procura mais uma imagem idêntica** à que você enviou. Isso resolve o
+problema de fundo, cores, posição e nome do inimigo mudarem toda vez:
+
+- **Painel**: encontrado pelas bordas retas e pelo tamanho calibrado
+  (`USE_CONTOUR_FALLBACK = True`, `PANEL_SIZE_TOLERANCE = 0.25`);
+- **Botão X**: clicado por offset geométrico a partir do canto do painel
+  (`CLOSE_BUTTON_OFFSET`), sem template;
+- **Células ocupadas**: comparadas entre si na mesma grade, não com um ícone
+  fixo (`GENERIC_RELATIVE_MIN_GAP`, `GENERIC_RELATIVE_FRACTION`);
+- **Morte**: continua usando o texto estável `Loot of` via OCR.
+
+Para voltar ao modo antigo, coloque os caminhos em `LOOT_PANEL_TEMPLATES`,
+`CLOSE_BUTTON_TEMPLATE` e `EMPTY_SLOT_TEMPLATE` no `config.py`.
+
+O fallback por OCR (`USE_OCR_PANEL_ANCHOR`) vem desligado porque a mensagem de
+morte no chat também contém "Loot of"; ative-o apenas depois de definir
+`LOG_REGION` e conferir a borda da janela (`PANEL_REQUIRE_FRAME`).
 
 Referência rápida do que a interface calcula por você:
 
