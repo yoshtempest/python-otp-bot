@@ -21,7 +21,11 @@ class GeometryMixin(LootDetectorBase):
         left, top, width, height = bounds
         min_w, min_h = self.panel_min_size
         max_w, max_h = self.panel_max_size
+        max_h = min(max_h, self.panel_max_height)
         if not (min_w <= panel.w <= max_w and min_h <= panel.h <= max_h):
+            return False
+        # Janela alta (chat, mapa, lista) não é painel de loot.
+        if panel.h > panel.w * self.panel_max_aspect:
             return False
         return (
             panel.x >= left
@@ -71,7 +75,7 @@ class GeometryMixin(LootDetectorBase):
         """Confere bordas retas: evita confundir texto do chat com janela."""
         if not self.panel_require_frame:
             return True
-        return self._frame_score(image, panel) >= 3
+        return self._frame_score(image, panel) >= self.panel_min_frame_score
 
     def _by_contours(self, image: np.ndarray, bounds: Region) -> LootPanel | None:
         """Encontra a janela pelas bordas retas do retângulo calibrado."""

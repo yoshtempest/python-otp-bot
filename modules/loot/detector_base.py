@@ -36,6 +36,10 @@ class LootDetectorBase:
     panel_size_tolerance: float
     panel_min_size: tuple[int, int]
     panel_max_size: tuple[int, int]
+    panel_max_height: int
+    panel_max_aspect: float
+    panel_min_frame_score: int
+    use_close_panel_anchor: bool
 
     close_offset: tuple[int, int]
     close_size: tuple[int, int]
@@ -47,6 +51,7 @@ class LootDetectorBase:
     grid_offset: tuple[int, int]
 
     use_contour_fallback: bool
+    _last_panel_log: str | None
 
     # ------------------------------------------------------------- API pública
     def find(self, image: np.ndarray | None = None) -> LootPanel | None:
@@ -96,6 +101,9 @@ class LootDetectorBase:
         raise NotImplementedError
 
     def _close_button_fallback(self, panel: LootPanel) -> Point:
+        raise NotImplementedError
+
+    def _log_panel(self, origin: str, panel: LootPanel, score: float | None = None) -> None:
         raise NotImplementedError
 
     @staticmethod

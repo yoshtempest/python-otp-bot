@@ -13,6 +13,7 @@ referência: o bot procura a imagem na tela inteira, não as usa como âncora.
 from __future__ import annotations
 
 import argparse
+import time
 from pathlib import Path
 
 import cv2
@@ -87,6 +88,8 @@ def main() -> None:
     args = parser.parse_args()
 
     capture = ScreenCapture()
+    print("Foque a janela do jogo em 2 segundos; o terminal não pode estar por cima.")
+    time.sleep(2.0)
     image = capture.grab()
     region = select_region(image)
     if region is None:
@@ -95,6 +98,10 @@ def main() -> None:
 
     x, y, w, h = region
     crop = image[y : y + h, x : x + w]
+    if not crop.size or float(crop.std()) < 1.0:
+        print("Recorte vazio (imagem uniforme). Nada foi salvo.")
+        print("Foque o jogo antes de capturar e selecione uma área com detalhes.")
+        return
     output = Path("assets") / f"{args.name}.png"
     output.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(output), crop)

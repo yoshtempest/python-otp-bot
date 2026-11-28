@@ -38,7 +38,8 @@ class TemplateMixin(LootDetectorBase):
         edges = cv2.Canny(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), 40, 120)
         x0, x1 = max(0, x), min(image.shape[1], x + panel.w)
         min_y = min(image.shape[0], y + max(20, panel.w // 5))
-        max_y = min(image.shape[0], y + self.panel_max_size[1])
+        max_height = min(self.panel_max_size[1], self.panel_max_height)
+        max_y = min(image.shape[0], y + max_height)
         for yy in range(max_y - 1, min_y, -1):
             row = edges[yy, x0:x1]
             if row.size == 0 or np.count_nonzero(row) / row.size < 0.30:
@@ -77,7 +78,7 @@ class TemplateMixin(LootDetectorBase):
                 )
                 if not self._valid(panel, bounds) or not self._has_frame(image, panel):
                     continue
-                print(f"Painel por template {Path(path).name}: {panel} (score={score:.2f})")
+                self._log_panel(f"template {Path(path).name}", panel, score)
                 return panel
         return None
 
@@ -97,13 +98,18 @@ class TemplateMixin(LootDetectorBase):
             return None
 
         pw, ph = self.panel_size_from_template
+        ox, oy = self.close_offset
+        # Um offset maior que o próprio painel não pode estar certo. Isso
+        # acontecia quando o X e o painel eram medidos em posições diferentes.
+        if not (0 <= ox <= pw and 0 <= oy <= max(4, ph // 2)):
+            return None
         for match, score in matches:
             cx, cy = self._top_left(match, template, bounds)
-            panel = LootPanel(cx - self.close_offset[0], cy - self.close_offset[1], pw, ph)
+            panel = LootPanel(cx - ox, cy - oy, pw, ph)
             panel = LootPanel(panel.x, panel.y, panel.w, self._panel_height(image, panel))
             if not self._valid(panel, bounds) or not self._has_frame(image, panel):
                 continue
-            print(f"Painel pelo botão X: {panel} (score={score:.2f})")
+            self._log_panel("botão X", panel, score)
             return panel
         return None
 

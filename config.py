@@ -132,7 +132,15 @@ PANEL_SIZE_FROM_OCR = (360, 280)
 PANEL_SIZE_FROM_TEMPLATE = (360, 280)
 PANEL_MIN_SIZE = (60, 40)
 PANEL_MAX_SIZE = (900, 700)
-USE_CONTOUR_FALLBACK = True      # detecta o retângulo do painel pelas bordas
+# Um painel de loot é largo e baixo. Sem isto, uma janela alta (chat, mapa,
+# lista de habilidades) é aceita como painel só porque tem quatro bordas.
+PANEL_MAX_HEIGHT = 400
+PANEL_MAX_ASPECT = 2.0           # altura nunca passa de 2x a largura
+PANEL_MIN_FRAME_SCORE = 4        # exige as 4 bordas, não só 3
+# O X é usado para clicar, não para reconstruir o painel. Um X genérico na
+# interface já gerou painéis falsos. Só ligue se mediu o offset novamente.
+USE_CLOSE_TEMPLATE_AS_PANEL_ANCHOR = False
+USE_CONTOUR_FALLBACK = False     # fallback evidente; ligue só se o template falhar
 
 # Fechar pelo "X": deslocamento do canto superior esquerdo do painel.
 CLOSE_BUTTON_OFFSET = (330, 12)

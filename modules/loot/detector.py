@@ -45,6 +45,10 @@ class LootDetector(
         panel_size_tolerance: float = 0.25,
         panel_min_size: tuple[int, int] = (140, 100),
         panel_max_size: tuple[int, int] = (900, 700),
+        panel_max_height: int = 400,
+        panel_max_aspect: float = 2.0,
+        panel_min_frame_score: int = 4,
+        use_close_panel_anchor: bool = False,
         close_offset: tuple[int, int] = (330, 12),
         close_size: tuple[int, int] = (18, 18),
         grid_cols: int = 5,
@@ -70,6 +74,11 @@ class LootDetector(
         self.panel_size_tolerance = panel_size_tolerance
         self.panel_min_size = panel_min_size
         self.panel_max_size = panel_max_size
+        self.panel_max_height = panel_max_height
+        self.panel_max_aspect = panel_max_aspect
+        self.panel_min_frame_score = panel_min_frame_score
+        self.use_close_panel_anchor = use_close_panel_anchor
+        self._last_panel_log = None
         self.close_offset = close_offset
         self.close_size = close_size
         self.grid_cols = grid_cols
@@ -95,10 +104,11 @@ class LootDetector(
             self._sync_grid_from_template(image, panel)
             return panel
 
-        panel = self._panel_from_close_template(image, bounds)
-        if panel is not None:
-            self._sync_grid_from_template(image, panel)
-            return panel
+        if self.use_close_panel_anchor:
+            panel = self._panel_from_close_template(image, bounds)
+            if panel is not None:
+                self._sync_grid_from_template(image, panel)
+                return panel
 
         # OCR é opcional: o chat também contém "Loot of ...".
         if self.use_ocr_anchor:
@@ -112,10 +122,21 @@ class LootDetector(
             panel = self._by_contours(image, bounds)
             if panel is not None:
                 self._sync_grid_from_template(image, panel)
-                print(f"Painel por contornos: {panel}")
+                self._log_panel("contornos", panel)
                 return panel
 
         return None
+
+    def _log_panel(
+        self, origin: str, panel: LootPanel, score: float | None = None
+    ) -> None:
+        """Evita dezenas de linhas iguais enquanto o painel não muda."""
+        key = str(panel)
+        if key == self._last_panel_log:
+            return
+        self._last_panel_log = key
+        suffix = f" (score={score:.2f})" if score is not None else ""
+        print(f"Painel por {origin}: {panel}{suffix}")
 
     def find_close_button(
         self, panel: LootPanel, image: np.ndarray | None = None

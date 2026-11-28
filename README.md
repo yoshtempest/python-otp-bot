@@ -155,6 +155,19 @@ Se o painel mudar de tamanho, atualize só os exemplos; não meça offsets. Para
 depurar, ligue `SAVE_DEBUG_IMAGES = True`: as imagens anotadas vão para `debug/`
 (verde = vazio, vermelho = ocupado).
 
+### Por que apareceu "Painel pelo botão X"
+
+Isso significa que `loot_panel_top.png` **não casou** e o bot usou o X como
+último recurso. Um X genérico na interface pode reconstruir um retângulo alto
+(chat, mapa etc.) e gerar cliques em lugares errados. Por padrão esse caminho
+está desligado (`USE_CLOSE_TEMPLATE_AS_PANEL_ANCHOR = False`), o fallback por
+contornos também (`USE_CONTOUR_FALLBACK = False`) e o painel precisa ser largo
+e baixo (`PANEL_MAX_HEIGHT`, `PANEL_MAX_ASPECT`, `PANEL_MIN_FRAME_SCORE = 4`).
+
+Se aparecer essa mensagem, recapture **Topo/borda do painel** na interface.
+O X continua servindo para **clicar** em `close_button.png`, mas não deve ser
+usado para localizar o painel.
+
 ## Uso
 
 ```powershell

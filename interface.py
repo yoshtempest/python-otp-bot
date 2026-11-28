@@ -17,9 +17,11 @@ except ImportError as exc:  # WSL costuma vir sem Tkinter
         "Windows: reinstale o Python marcando 'tcl/tk and IDLE'.\n"
         "WSL: sudo apt install python3-tk (e use WSLg para abrir a janela)."
     ) from exc
+import time
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 from modules.calibration import (
     BOOL_KEYS,
@@ -222,24 +224,56 @@ class CalibratorApp:
 
     # ------------------------------------------------------------------ ações
     def _select(self, field: dict) -> None:
-        # Captura limpa, sem a janela de seleção por cima.
-        screenshot = self.capture.grab()
+        # A janela da interface tem fundo #F0F0F0 (240). Se ela estiver visível
+        # na captura, o recorte sai todo branco. Esconde, deixa o Windows
+        # redesenhar e só então captura o jogo.
         self.root.withdraw()
+        self.root.update_idletasks()
+        self.root.update()
+        time.sleep(0.25)
+
         picker = RegionPicker(self.root, self.capture.bounds, field["mode"])
         self.root.wait_window(picker.window)
+
+        # Captura DEPOIS do arraste: a interface já está escondida há alguns
+        # segundos e a janela transparente de seleção já foi destruída.
+        screenshot = self.capture.grab()
         self.root.deiconify()
 
         if picker.result is None:
             return
-        self.data[field["key"]] = list(picker.result)
+
+        key = field["key"]
+        previous = self.data.get(key)
+        self.data[key] = list(picker.result)
 
         template = field.get("template")
         if template is not None:
             left, top, _, _ = self.capture.bounds
             x, y, w, h = picker.result
             crop = screenshot[y - top : y - top + h, x - left : x - left + w]
-            if crop.size:
-                self.pending_images[template] = crop.copy()
+            cores = len(np.unique(crop.reshape(-1, 3), axis=0)) if crop.size else 0
+            claro_e_simples = cores < 12 and float(crop.mean()) > 180
+            if not crop.size or float(crop.std()) < 1.0 or claro_e_simples:
+                # Imagem uniforme (ou fundo claro quase sem cor) casa com
+                # qualquer lugar da tela. É típico da janela do Tkinter.
+                # Não salva; devolve a medida anterior e explica.
+                if previous is None:
+                    self.data.pop(key, None)
+                else:
+                    self.data[key] = previous
+                self.pending_images.pop(template, None)
+                messagebox.showerror(
+                    "Recorte vazio",
+                    "A imagem ficou branca/quase sem cor — parece a própria "
+                    "janela de calibração.\n\n"
+                    "Abra o painel de loot no jogo, clique em 'Selecionar' "
+                    "de novo e arraste sobre a borda ou o título do painel, "
+                    "não sobre esta janela.",
+                )
+                self._refresh()
+                return
+            self.pending_images[template] = crop.copy()
         self._refresh()
 
     def _clear(self, key: str) -> None:

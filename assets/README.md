@@ -14,6 +14,10 @@ Arraste o retângulo sobre o elemento e confirme com ENTER. As coordenadas
 mostradas no terminal servem só para conferir o recorte; não copie para o
 `config.py`.
 
+> Se o PNG sair todo branco/cinza claro, a janela de calibração entrou na
+> captura. A `interface.py` agora esconde a janela antes de capturar e recusa
+> imagens uniformes. Recapture o exemplo; um arquivo branco é ignorado pelo bot.
+
 ## loot_panel_top.png
 
 Parte estável do painel: título, borda superior ou canto. Evite texto que muda
