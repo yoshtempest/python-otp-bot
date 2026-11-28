@@ -9,6 +9,40 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 
 > Use apenas em servidor/ambiente onde automação é permitida.
 
+## Como iniciar
+
+Para escolher o tipo de bot numa janela:
+
+```powershell
+python bot_gui.py
+# ou
+python bot.py --gui
+```
+
+Há dois modos:
+
+| Modo | O que faz |
+| --- | --- |
+| **Teclado + mouse (atual)** | U/I/O/P, detecta morte, abre o loot, coleta e fecha. |
+| **Apenas teclado** | Só U/I/O/P. Não envia cliques e não mexe com loot. |
+
+F6 liga/desliga e ESC encerra em ambos. O log aparece na própria janela.
+
+Se preferir o terminal, o comando antigo continua igual:
+
+```powershell
+python bot.py
+```
+
+Ele usa o modo **Teclado + mouse**. Para usar outro modo pelo código:
+
+```python
+from bot import Bot
+from modules.bot.modes import BotMode
+
+Bot(mode=BotMode.KEYBOARD_ONLY).run()
+```
+
 ## Estrutura do código
 
 `bot.py` só monta o objeto e inicia o loop. A lógica está em pacotes dentro de
@@ -19,6 +53,8 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 | `modules/bot/base.py` | contrato de atributos/métodos compartilhado |
 | `modules/bot/components.py` | cria captura, tracker, detectores, combate e coletor |
 | `modules/bot/input.py` | F6/ESC, cliques sintéticos e ESC seguro |
+| `modules/bot/modes.py` | tipos de bot e capacidades de cada modo |
+| `bot_gui.py` | janela para escolher o modo, iniciar/parar e ver o log |
 | `modules/bot/states.py` | enum dos estados |
 | `modules/bot/state_machine.py` | transições combate → loot → coleta → fechar |
 | `modules/bot/loot_flow.py` | abertura do cadáver e retorno ao combate |

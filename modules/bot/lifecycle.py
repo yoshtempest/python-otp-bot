@@ -27,7 +27,8 @@ class LifecycleMixin(BotBase):
             print("Bot encerrado.")
 
     def _start_listeners(self) -> None:
-        self.tracker.start()
+        if self.mode_config.uses_mouse:
+            self.tracker.start()
         self._hotkeys = pynput_keyboard.GlobalHotKeys(
             {cfg.TOGGLE_HOTKEY: self.toggle, cfg.EXIT_HOTKEY: self._request_exit}
         )
@@ -40,13 +41,18 @@ class LifecycleMixin(BotBase):
             self._hotkeys = None
 
     def _print_instructions(self) -> None:
-        print("Bot pronto.")
+        print(f"Bot pronto. Modo: {self.mode_config.label}")
         print("F6: ligar/desligar | ESC: encerrar")
-        print("1) Selecione o inimigo com clique dentro da área do jogo.")
-        print("2) Ao morrer, o bot abre o loot, coleta, fecha e volta a atacar.")
+        if self.mode_config.uses_loot:
+            print("1) Selecione o inimigo com clique dentro da área do jogo.")
+            print("2) Ao morrer, o bot abre o loot, coleta, fecha e volta a atacar.")
+        else:
+            print("Modo apenas teclado: nenhum clique será enviado pelo bot.")
         print("PyAutoGUI: mouse no canto superior esquerdo pausa o bot.")
 
     def _warn_calibration(self) -> None:
+        if not self.mode_config.uses_loot:
+            return
         pw, ph = cfg.PANEL_SIZE_FROM_TEMPLATE
         ox, oy = cfg.LOOT_GRID_OFFSET
         cw, ch = cfg.LOOT_CELL_SIZE

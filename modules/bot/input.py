@@ -37,6 +37,8 @@ class InputMixin(BotBase):
 
     def click(self, point: Point, button: str) -> None:
         """Clique sintético; o tracker ignora o evento gerado por ele."""
+        if not self.mode_config.uses_mouse:
+            return
         if cfg.VERBOSE_CLICKS:
             print(f"Clique {button} em ({point[0]}, {point[1]}) via {cfg.MOUSE_BACKEND}.")
         try:

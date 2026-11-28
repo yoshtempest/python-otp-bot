@@ -6,6 +6,7 @@ objeto e delegamos a execução para o ciclo de vida.
 
 from __future__ import annotations
 
+import sys
 import threading
 
 from modules.bot.base import BotBase
@@ -13,6 +14,7 @@ from modules.bot.components import ComponentBuilderMixin
 from modules.bot.input import InputMixin
 from modules.bot.lifecycle import LifecycleMixin
 from modules.bot.loot_flow import LootFlowMixin
+from modules.bot.modes import DEFAULT_MODE, BotMode, mode_config
 from modules.bot.state_machine import StateMachineMixin
 from modules.bot.states import State
 
@@ -27,10 +29,12 @@ class Bot(
 ):
     """Composição fina: estado + componentes + entrada + estados + loot + loop."""
 
-    def __init__(self) -> None:
+    def __init__(self, mode: BotMode | str = DEFAULT_MODE) -> None:
         self.running = threading.Event()
         self.shutdown = threading.Event()
         self.state = State.COMBAT
+        self.mode_config = mode_config(mode)
+        self.mode = self.mode_config.key
 
         self._panel = None
         self._mouse_before_loot = None
@@ -41,6 +45,11 @@ class Bot(
 
 
 def main() -> None:
+    if "--gui" in sys.argv[1:]:
+        from bot_gui import main as gui_main
+
+        gui_main()
+        return
     Bot().run()
 
 

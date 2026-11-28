@@ -26,6 +26,9 @@ class StateMachineMixin(BotBase):
             self._pause()
             return
 
+        if not self.mode_config.uses_loot:
+            return
+
         bar_visible = self.death.target_bar_visible()
         self._track_enemy_movement(bar_visible)
         self.tracker.update(bar_visible)

@@ -10,6 +10,7 @@ import threading
 
 from pynput import keyboard as pynput_keyboard
 
+from modules.bot.modes import BotMode, ModeConfig
 from modules.bot.states import State
 from modules.combat import CombatController
 from modules.death.detector import DeathDetector
@@ -25,6 +26,8 @@ class BotBase:
     running: threading.Event
     shutdown: threading.Event
     state: State
+    mode: BotMode
+    mode_config: ModeConfig
 
     _panel: LootPanel | None
     _mouse_before_loot: Point | None
