@@ -100,9 +100,12 @@ Na janela:
 2. Preencha **Colunas** e **Linhas** da grade.
 3. Clique em **Salvar tudo**.
 
-O `calibration.json` guarda só preferências (linhas, colunas e caixas). As
-coordenadas X/Y antigas **não são mais usadas**: a janela pode mudar de lugar,
-então o bot procura os exemplos na tela inteira. Depois rode:
+O `calibration.json` guarda preferências (linhas, colunas e caixas) e duas
+regiões de segurança: **Área do jogo (mapa)** e **Chat / log**. Essas duas não
+viram imagem: elas só impedem que um clique seja aceito ou enviado fora do mapa
+ou em cima do chat. As demais coordenadas X/Y **não são usadas como âncora**:
+a janela pode mudar de lugar, então o bot procura os exemplos na tela inteira.
+Se você mover ou redimensionar o jogo, refaça essas duas marcações. Depois rode:
 
 ```powershell
 python bot.py

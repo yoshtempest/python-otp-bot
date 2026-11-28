@@ -149,9 +149,11 @@ PANEL_OPEN_TIMEOUT = 6.0
 PANEL_CLOSE_TIMEOUT = 3.0
 PANEL_SEARCH_INTERVAL = 0.15
 
-# Se o cadáver estiver um pouco fora da última posição, tenta esses deslocamentos.
+# Tentativas extras ao redor do cadáver. Desligadas por padrão: elas clicavam
+# em monstros/chat vizinhos e só atrapalhavam. Se o cadáver costuma aparecer
+# deslocado, coloque aqui no máximo um ou dois deslocamentos pequenos.
 LOOT_OPEN_RETRY_INTERVAL = 0.6
-LOOT_OPEN_SEARCH_OFFSETS = ((-18, -18), (18, -18), (-18, 18), (18, 18), (0, -32))
+LOOT_OPEN_SEARCH_OFFSETS = ()
 
 # Grade de itens dentro do painel (medidas a partir do canto do painel).
 LOOT_GRID_COLS = 5

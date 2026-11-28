@@ -144,7 +144,8 @@ class CalibratorApp:
             text=(
                 "1) Abra o jogo com o baú/painel de loot visível.\n"
                 "2) Clique em 'Selecionar' e arraste sobre o elemento; ESC cancela.\n"
-                "3) Salve e rode bot.py. Você não precisa editar o config.py."
+                "3) Mapa e chat só viram limites de clique; não viram PNG.\n"
+                "4) Salve e rode bot.py. Você não precisa editar o config.py."
             ),
             justify="left",
         ).pack(anchor="w", pady=(0, 10))

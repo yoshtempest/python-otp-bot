@@ -64,9 +64,18 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
     """Converte as regiões capturadas em valores usados pelo config.py."""
     overrides: dict[str, Any] = {}
 
-    # Nenhuma posição absoluta é aplicada. A janela pode mudar de lugar; um
-    # X/Y antigo só causaria cliques no chat ou deixaria de encontrar o painel.
-    # A interface continua servindo para capturar as imagens em assets/.
+    # Posições de elementos não são mais usadas como âncora: o painel, o X e
+    # a grade são encontrados por imagem. Duas regiões continuam úteis como
+    # *limite de clique*: a área do mapa e o chat. Elas impedem que um clique
+    # perdido vá para a interface. Se a janela mudar de lugar, recalibre.
+    game = _region(data, "GAME_VIEW_REGION")
+    if game is not None:
+        overrides["GAME_VIEW_REGION"] = game
+
+    log = _region(data, "LOG_REGION")
+    if log is not None:
+        overrides["IGNORED_CLICK_REGIONS"] = [log]
+
     for key in BOOL_KEYS:
         if key in data:
             overrides[key] = bool(data[key])
