@@ -26,24 +26,35 @@ class StateMachineMixin(BotBase):
             self._pause()
             return
 
-        self._track_enemy_movement()
-        self.tracker.update(self.death.target_bar_visible())
+        bar_visible = self.death.target_bar_visible()
+        self._track_enemy_movement(bar_visible)
+        self.tracker.update(bar_visible)
         if self.death.check():
             print("Morte detectada (Loot of + sem barra de vida).")
             self.state = State.OPEN_LOOT
 
-    def _track_enemy_movement(self) -> None:
-        if not cfg.TRACK_BAR_MOVEMENT:
+    def _track_enemy_movement(self, bar_visible: bool | None) -> None:
+        if not cfg.TRACK_BAR_MOVEMENT or bar_visible is False:
+            return
+        # Sem a imagem da barra, só corrige quando a cor confirmou localmente.
+        # Nunca deixa uma mancha qualquer na tela mover o alvo.
+        if not self.death.bar_uses_image() and bar_visible is not True:
             return
         detected = self.death.bar_position()
         expected = self.death.expected_bar_center()
-        if detected is not None and expected is not None:
-            self.tracker.shift_position(
-                detected,
-                expected,
-                cfg.BAR_MOVE_MIN_DELTA,
-                cfg.BAR_MOVE_MAX_DELTA,
-            )
+        if detected is None or expected is None:
+            return
+
+        before = self.tracker.last_enemy_position
+        self.tracker.shift_position(
+            detected,
+            expected,
+            cfg.BAR_MOVE_MIN_DELTA,
+            cfg.BAR_MOVE_MAX_DELTA,
+        )
+        after = self.tracker.last_enemy_position
+        if cfg.VERBOSE_DEATH and before != after:
+            print(f"[morte] inimigo corrigido pela barra: {before} -> {after}")
 
     def _handle_open_loot(self) -> None:
         self.combat.tick(False)

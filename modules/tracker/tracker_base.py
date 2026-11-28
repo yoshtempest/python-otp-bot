@@ -79,6 +79,9 @@ class MouseTrackerBase:
     def _is_synthetic(self, button: mouse.Button, position: Point) -> bool:
         raise NotImplementedError
 
+    def _allowed_position(self, position: Point) -> bool:
+        raise NotImplementedError
+
     @staticmethod
     def _inside(point: Point, region: Region | None) -> bool:
         """Utilitário comum: ponto dentro de região, ou False se não houver região."""

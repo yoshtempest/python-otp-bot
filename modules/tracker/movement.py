@@ -25,12 +25,24 @@ class MovementMixin(MouseTrackerBase):
             return
         with self._lock:
             if self.last_enemy_position is not None:
-                self.last_enemy_position = (
+                moved = (
                     int(self.last_enemy_position[0] + dx),
                     int(self.last_enemy_position[1] + dy),
                 )
+                # Nunca deixa a correção sair da área do jogo ou entrar na
+                # interface (chat, inventário etc.). O clique de loot usa
+                # exatamente esta posição.
+                if self._allowed_position(moved):
+                    self.last_enemy_position = moved
             if self.pending_position is not None:
-                self.pending_position = (
+                moved = (
                     int(self.pending_position[0] + dx),
                     int(self.pending_position[1] + dy),
                 )
+                if self._allowed_position(moved):
+                    self.pending_position = moved
+
+    def _allowed_position(self, position: Point) -> bool:
+        if self.game_region is not None and not self._inside(position, self.game_region):
+            return False
+        return not any(self._inside(position, region) for region in self.ignored_regions)

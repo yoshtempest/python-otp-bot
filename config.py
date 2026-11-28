@@ -102,13 +102,21 @@ DEATH_REQUIRE_BOTH = True     # OCR + ausência da barra
 # Etapa 3 — painel de loot e coleta
 # ---------------------------------------------------------------------------
 
-# Modo genérico (padrão): nada de pixels fixos. O painel é encontrado pelas
-# bordas retas e pelo tamanho calibrado; o X usa offset geométrico; células
-# vazias são comparadas entre si. Cores, nomes e fundo podem mudar à vontade.
-# Para voltar ao modo antigo, coloque os caminhos dos templates de volta.
-LOOT_PANEL_TEMPLATES = ()
-CLOSE_BUTTON_TEMPLATE = None
-EMPTY_SLOT_TEMPLATE = None
+# Modo padrão: o bot procura as imagens na tela inteira. As posições mudam,
+# então nada é ancorado em X/Y fixo: o topo do painel, o X e uma célula vazia
+# são exemplos salvos em assets/ e casados por similaridade. As cores, os nomes
+# e o fundo podem mudar à vontade.
+LOOT_PANEL_TEMPLATES = (str(ASSETS_DIR / "loot_panel_top.png"),)
+CLOSE_BUTTON_TEMPLATE = str(ASSETS_DIR / "close_button.png")
+EMPTY_SLOT_TEMPLATE = str(ASSETS_DIR / "empty_slot.png")
+# Exemplo da barra de vida do alvo. Capture na interface (campo específico) ou
+# com `python calibrate.py target_bar`. Se o arquivo não existir, o bot usa a
+# última posição confirmada pelo seu clique.
+TARGET_BAR_TEMPLATE = str(ASSETS_DIR / "target_bar.png")
+BAR_TEMPLATE_THRESHOLD = 0.80
+# Só aceita a barra encontrada perto do alvo; distâncias maiores provavelmente
+# são a barra de outro monstro ou um objeto da interface.
+BAR_MATCH_MAX_DISTANCE = 160
 TEMPLATE_THRESHOLD = 0.82
 PANEL_SIZE_TOLERANCE = 0.25   # margem em cima do tamanho calibrado
 GENERIC_RELATIVE_MIN_GAP = 0.05
@@ -164,8 +172,10 @@ RESET_AFTER_LOOT = True
 RETRY_OPEN_LOOT = False
 
 # ---------------------------------------------------------------------------
-# Calibração visual: interface.py grava calibration.json e estes valores são
-# aplicados automaticamente. Edite este arquivo só se quiser ajustes manuais.
+# Calibração visual: interface.py grava calibration.json e os recortes em assets/.
+# Posições absolutas antigas NÃO são aplicadas (a janela pode mudar de lugar);
+# só contagem da grade, tamanhos e preferências entram automaticamente.
+# Edite este arquivo só se quiser ajustes manuais.
 # ---------------------------------------------------------------------------
 
 import platform

@@ -42,7 +42,7 @@ FIELDS: tuple[dict, ...] = (
     {"key": "EMPTY_SLOT_REGION", "label": "1ª célula vazia", "mode": "region", "template": "empty_slot.png"},
     {"key": "SECOND_SLOT_REGION", "label": "2ª célula (espaçamento)", "mode": "region"},
     {"key": "ENEMY_CLICK_POINT", "label": "Ponto do clique no inimigo", "mode": "point"},
-    {"key": "TARGET_BAR_REGION", "label": "Barra de vida do alvo", "mode": "region"},
+    {"key": "TARGET_BAR_REGION", "label": "Barra de vida do alvo", "mode": "region", "template": "target_bar.png"},
     {"key": "LOG_REGION", "label": "Chat / log", "mode": "region"},
 )
 
@@ -250,11 +250,14 @@ class CalibratorApp:
         self._refresh()
 
     def _save(self) -> None:
-        required = ("GAME_VIEW_REGION", "PANEL_REGION", "PANEL_TEMPLATE_REGION",
-                    "CLOSE_BUTTON_REGION", "EMPTY_SLOT_REGION")
+        # O bot não usa mais X/Y fixo; estas medidas só servem para capturar
+        # os exemplos em assets/. A barra do alvo é opcional.
+        required = ("PANEL_TEMPLATE_REGION", "CLOSE_BUTTON_REGION",
+                    "EMPTY_SLOT_REGION")
         missing = [key for key in required if key not in self.data]
         if missing and not messagebox.askyesno(
-            "Continuar?", "Faltam medidas: " + ", ".join(missing) + "\nSalvar mesmo assim?"
+            "Continuar?",
+            "Faltam exemplos: " + ", ".join(missing) + "\nSalvar mesmo assim?",
         ):
             return
 
@@ -275,8 +278,10 @@ class CalibratorApp:
 
         messagebox.showinfo(
             "Salvo",
-            f"Medidas salvas em {CALIBRATION_FILE}\nTemplates salvos em {assets}\n\n"
-            "Agora é só rodar: python bot.py",
+            f"Preferências salvas em {CALIBRATION_FILE}\n"
+            f"Exemplos salvos em {assets}\n\n"
+            "O bot procura essas imagens na tela inteira; as posições antigas "
+            "não são usadas. Rode: python bot.py",
         )
 
     def run(self) -> None:

@@ -21,6 +21,7 @@ class LootDetectorBase:
 
     panel_templates: tuple
     close_template_path: Path | str | None
+    empty_template_path: Path | str | None
     template_threshold: float
 
     ocr_language: str
@@ -69,6 +70,9 @@ class LootDetectorBase:
     def _close_button_from_template(
         self, panel: LootPanel, image: np.ndarray
     ) -> Point | None:
+        raise NotImplementedError
+
+    def _sync_grid_from_template(self, image: np.ndarray, panel: LootPanel) -> None:
         raise NotImplementedError
 
     # ------------------------------------------------------------------ OCR

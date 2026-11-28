@@ -96,7 +96,7 @@ class BotBase:
     def _handle_combat(self) -> None:
         raise NotImplementedError
 
-    def _track_enemy_movement(self) -> None:
+    def _track_enemy_movement(self, bar_visible: bool | None) -> None:
         raise NotImplementedError
 
     def _handle_open_loot(self) -> None:
@@ -119,6 +119,9 @@ class BotBase:
         raise NotImplementedError
 
     def _retry_point(self, position: Point, offset: tuple[int, int]) -> Point:
+        raise NotImplementedError
+
+    def _clickable(self, point: Point) -> bool:
         raise NotImplementedError
 
     def _finish_loot(self) -> None:

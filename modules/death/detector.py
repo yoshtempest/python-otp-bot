@@ -44,6 +44,9 @@ class DeathDetector(
         bar_search_offset: tuple[int, int, int, int] = (-45, -65, 90, 55),
         bar_color_ranges: tuple = (),
         bar_min_pixels: int = 25,
+        bar_template: str | None = None,
+        bar_template_threshold: float = 0.80,
+        bar_match_max_distance: float = 160,
         require_armed: bool = True,
         confirmations: int = 2,
         check_interval: float = 0.15,
@@ -63,6 +66,12 @@ class DeathDetector(
         self.bar_search_offset = bar_search_offset
         self.bar_color_ranges = bar_color_ranges
         self.bar_min_pixels = bar_min_pixels
+        self.bar_template_path = bar_template
+        self.bar_template_threshold = bar_template_threshold
+        self.bar_match_max_distance = bar_match_max_distance
+        self._bar_cache = None
+        self._bar_template = None
+        self._bar_template_path = None
         self.require_armed = require_armed
         self.confirmations = max(1, confirmations)
         self.check_interval = check_interval

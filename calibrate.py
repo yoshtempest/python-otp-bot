@@ -1,11 +1,13 @@
 """Ajuda de calibração: arraste um retângulo sobre a tela e salve o recorte.
 
 Uso:
-    python calibrate.py empty_slot
     python calibrate.py loot_panel_top
     python calibrate.py close_button
+    python calibrate.py empty_slot
+    python calibrate.py target_bar
 
-O recorte é salvo em assets/<nome>.png e as coordenadas são exibidas.
+O recorte é salvo em assets/<nome>.png. As coordenadas aparecem apenas para
+referência: o bot procura a imagem na tela inteira, não as usa como âncora.
 """
 
 from __future__ import annotations

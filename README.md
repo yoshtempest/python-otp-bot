@@ -91,75 +91,69 @@ python interface.py
 
 Na janela:
 
-1. Clique em **Selecionar** ao lado de cada item e arraste sobre o elemento na tela.
-   - ESC cancela a seleção; **Limpar** apaga uma medida.
+1. Clique em **Selecionar** e arraste sobre cada exemplo:
+   - **Topo/borda do painel** → `assets/loot_panel_top.png`;
+   - **Botão X** → `assets/close_button.png`;
+   - **1ª célula vazia** → `assets/empty_slot.png`;
+   - **Barra de vida do alvo** → `assets/target_bar.png` (opcional, mas
+     recomendado para acompanhar o inimigo que se move).
 2. Preencha **Colunas** e **Linhas** da grade.
-3. Deixe as caixas da barra de vida desmarcadas no primeiro teste (o bot usa só o OCR).
-4. Clique em **Salvar tudo**.
+3. Clique em **Salvar tudo**.
 
-A interface grava `calibration.json` (e, se você medir, os recortes em `assets/`).
-O `config.py` lê esse arquivo automaticamente — **você não precisa editar código**.
-Os recortes em `assets/` são opcionais: no modo genérico eles **não são usados**.
-Depois rode:
+O `calibration.json` guarda só preferências (linhas, colunas e caixas). As
+coordenadas X/Y antigas **não são mais usadas**: a janela pode mudar de lugar,
+então o bot procura os exemplos na tela inteira. Depois rode:
 
 ```powershell
 python bot.py
 ```
-
-**Importante:** em **Painel de loot inteiro**, marque a janela toda (incluindo a
-grade), não só a faixa do título. O tamanho calibrado é usado para encontrar a
-moldura na tela. Se a grade não couber, o bot avisa no console.
 
 Se `python interface.py` reclamar de Tkinter: no Windows reinstale o Python
 marcando “tcl/tk and IDLE”; no WSL rode `sudo apt install python3-tk` (com WSLg).
 
 ### Calibração manual (opcional)
 
-Se preferir o terminal, `calibrate.py` ainda funciona:
+Se preferir o terminal:
 
 ```powershell
 python calibrate.py loot_panel_top
 python calibrate.py close_button
 python calibrate.py empty_slot
+python calibrate.py target_bar
 ```
 
-Nesse caso você precisa preencher os offsets no `config.py` com os valores impressos.
+As coordenadas impressas servem só para conferir o recorte; não precisa copiá-las
+para o `config.py`.
 
-## Modo genérico (padrão)
+## Detecção por imagem (padrão)
 
-O bot **não procura mais uma imagem idêntica** à que você enviou. Isso resolve o
-problema de fundo, cores, posição e nome do inimigo mudarem toda vez:
+| Arquivo em `assets/` | O que o bot faz com ele |
+| --- | --- |
+| `loot_panel_top.png` | Procura o topo do painel em qualquer posição da tela e mede a altura pela moldura. |
+| `close_button.png` | Localiza o X dentro do painel encontrado; nunca usa offset fixo. |
+| `empty_slot.png` | Mede tamanho e espaçamento da grade pelas células vazias encontradas no painel. |
+| `target_bar.png` | Confirma a barra do alvo perto do último clique; ignora barras distantes. |
 
-- **Painel**: encontrado pelas bordas retas e pelo tamanho calibrado
-  (`USE_CONTOUR_FALLBACK = True`, `PANEL_SIZE_TOLERANCE = 0.25`);
-- **Botão X**: clicado por offset geométrico a partir do canto do painel
-  (`CLOSE_BUTTON_OFFSET`), sem template;
-- **Células ocupadas**: comparadas entre si na mesma grade, não com um ícone
-  fixo (`GENERIC_RELATIVE_MIN_GAP`, `GENERIC_RELATIVE_FRACTION`);
+O que muda na prática:
+
+- **Painel**: encontrado pelo exemplo do topo; se falhar, usa bordas retas como
+  fallback (`USE_CONTOUR_FALLBACK`).
+- **Botão X**: casado por imagem dentro do painel; o fallback por offset só
+  serve para emergência.
+- **Células ocupadas**: a grade é medida pelo exemplo de célula vazia; se não
+  houver exemplo, as células são comparadas entre si
+  (`GENERIC_RELATIVE_MIN_GAP`, `GENERIC_RELATIVE_FRACTION`).
+- **Barra do alvo**: procurada por imagem perto do clique. Sem o arquivo, a cor
+  só é aceita dentro do recorte local e o rastreamento de movimento não parte
+  de uma mancha qualquer na tela.
 - **Morte**: continua usando o texto estável `Loot of` via OCR.
 
-Para voltar ao modo antigo, coloque os caminhos em `LOOT_PANEL_TEMPLATES`,
-`CLOSE_BUTTON_TEMPLATE` e `EMPTY_SLOT_TEMPLATE` no `config.py`.
-
 O fallback por OCR (`USE_OCR_PANEL_ANCHOR`) vem desligado porque a mensagem de
-morte no chat também contém "Loot of"; ative-o apenas depois de definir
-`LOG_REGION` e conferir a borda da janela (`PANEL_REQUIRE_FRAME`).
+morte no chat também contém "Loot of".
 
-Referência rápida do que a interface calcula por você:
-
-| Config | O que ajustar |
-| --- | --- |
-| `GAME_VIEW_REGION` | área onde cliques são aceitos como seleção de inimigo |
-| `IGNORED_CLICK_REGIONS` | chat, inventário, mapa, barra de hotkeys etc. |
-| `TARGET_BAR_SEARCH_OFFSET` | onde a barra do alvo aparece em relação ao clique |
-| `TARGET_BAR_COLOR_RANGES` | cores HSV da barra (verde/vermelho) |
-| `LOG_REGION` | região do chat onde aparece "Loot of" |
-| `PANEL_SIZE_FROM_TEMPLATE` / `OCR_ANCHOR_OFFSET` | retângulo do painel |
-| `CLOSE_BUTTON_OFFSET` | posição do X dentro do painel |
-| `LOOT_GRID_*` | origem, tamanho e espaçamento das células |
-
-Para depurar a detecção de itens, ligue `SAVE_DEBUG_IMAGES = True`; as imagens
-anotadas vão para `debug/` (verde = vazio, vermelho = ocupado).
+Se o painel mudar de tamanho, atualize só os exemplos; não meça offsets. Para
+depurar, ligue `SAVE_DEBUG_IMAGES = True`: as imagens anotadas vão para `debug/`
+(verde = vazio, vermelho = ocupado).
 
 ## Uso
 
@@ -184,13 +178,16 @@ está vivo.
 Se ainda errar, depois da morte ele tenta cliques ao redor do último ponto
 (`LOOT_OPEN_SEARCH_OFFSETS`) a cada `LOOT_OPEN_RETRY_INTERVAL` segundos.
 
-Para o rastreamento pela barra funcionar, meça na interface, no mesmo instante:
+Para o rastreamento funcionar, capture **Barra de vida do alvo** na interface
+enquanto o inimigo está selecionado. O bot procura essa imagem perto do clique,
+aceita apenas correspondências dentro de `BAR_MATCH_MAX_DISTANCE` e nunca deixa
+a correção sair da área do jogo ou entrar no chat. Sem o arquivo
+`assets/target_bar.png`, ele não "puxa" o alvo para objetos coloridos da tela.
 
-- **Ponto do clique no inimigo**;
-- **Barra de vida do alvo**.
-
-Se a barra pertencer a outro alvo, desligue `TRACK_BAR_MOVEMENT` e deixe só os
-cliques ao redor.
+Se a barra de outro monstro aparecer mais perto, desligue
+`TRACK_BAR_MOVEMENT` em `config.py` e deixe só os cliques ao redor
+(`LOOT_OPEN_SEARCH_OFFSETS`). Ative `VERBOSE_DEATH = True` para ver no console
+cada correção e o valor exato de `Abrindo loot em (x, y).`.
 
 ### As teclas não funcionam no jogo
 

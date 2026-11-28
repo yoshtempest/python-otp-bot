@@ -1,39 +1,44 @@
-# Templates de calibração
+# Exemplos de imagem
 
-O bot procura o painel na tela inteira, então **não depende de coordenadas fixas**.
-Ainda assim, ele precisa de pequenos recortes (templates) para reconhecer o painel,
-o botão X e os espaços vazios. Gere-os com:
+O bot procura estes recortes na tela inteira: **não usa X/Y fixo**. Gere-os com
+`python interface.py` (recomendado) ou no terminal:
 
 ```powershell
 python calibrate.py loot_panel_top
 python calibrate.py close_button
 python calibrate.py empty_slot
+python calibrate.py target_bar
 ```
 
-Arraste o retângulo sobre o elemento e confirme com ENTER.
+Arraste o retângulo sobre o elemento e confirme com ENTER. As coordenadas
+mostradas no terminal servem só para conferir o recorte; não copie para o
+`config.py`.
 
-## loot_panel_top.png (ou loot_panel_corner.png)
+## loot_panel_top.png
 
-Recorte de uma parte estável do painel: título, borda superior ou canto.
-Evite texto que muda e áreas com animação. Depois ajuste em `config.py`:
-
-- `PANEL_SIZE_FROM_TEMPLATE`: largura/altura totais do painel.
-- `OCR_ANCHOR_OFFSET`: deslocamento do canto do template até o canto do painel.
+Parte estável do painel: título, borda superior ou canto. Evite texto que muda
+e animações. O bot usa a posição encontrada para localizar o painel e mede a
+altura pela moldura.
 
 ## close_button.png
 
-Recorte apenas do ícone X. Ajuste `CLOSE_BUTTON_OFFSET` em `config.py` com as
-coordenadas exibidas pela calibração (distância do canto do painel até o X).
+Apenas o ícone X. O bot procura o X dentro do painel encontrado, sem offset
+fixo.
 
 ## empty_slot.png
 
-Recorte de **uma célula vazia**, preferencialmente com o mesmo tamanho definido
-em `LOOT_CELL_SIZE`. Se o recorte tiver outro tamanho, o código o redimensiona.
+Uma célula vazia. O bot mede o tamanho e o espaçamento da grade pelas células
+encontradas no painel. Se o recorte tiver outro tamanho, ele é redimensionado.
 
-## Sem templates
+## target_bar.png
 
-Sem `loot_panel_top.png`/`close_button.png`, o painel não é encontrado de forma
-confiável. O fallback por OCR existe, mas vem desligado (`USE_OCR_PANEL_ANCHOR = False`)
-porque a mensagem de morte no chat também diz "Loot of ...". Ative-o somente após
-definir `LOG_REGION` e validar a borda da janela (`PANEL_REQUIRE_FRAME`).
-Sem `empty_slot.png`, a coleta usa limiar de bordas/variância (`OCCUPIED_*`).
+Barra de vida do alvo, capturada enquanto o inimigo está selecionado. Sem ela,
+o bot não acompanha o movimento pela barra — ele usa só o ponto do seu clique e
+os cliques de retry ao redor.
+
+## Como a comparação funciona
+
+A busca usa cinza **e** bordas, então trocar cor/fundo do cliente não quebra o
+casamento. Se um exemplo ficar muito genérico (imagem sem variação), ele é
+ignorado e o bot cai para o fallback: bordas retas para o painel e comparação
+relativa entre células para o loot.

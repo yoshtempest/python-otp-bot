@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from modules.tracker.tracker import MouseTracker
 from modules.capture.capture import Point, Region, ScreenCapture
@@ -27,6 +28,12 @@ class DeathDetectorBase:
     bar_search_offset: tuple[int, int, int, int]
     bar_color_ranges: tuple
     bar_min_pixels: int
+    bar_template_path: Path | str | None
+    bar_template_threshold: float
+    bar_match_max_distance: float
+    _bar_cache: tuple[float, bool | None, Point | None] | None
+    _bar_template: object | None
+    _bar_template_path: str | None
 
     require_armed: bool
     confirmations: int
@@ -63,7 +70,16 @@ class DeathDetectorBase:
     def bar_position(self) -> Point | None:
         raise NotImplementedError
 
+    def bar_uses_image(self) -> bool:
+        raise NotImplementedError
+
     # ------------------------------------------------------------ interno
+    def _bar_from_template(self) -> Point | None:
+        raise NotImplementedError
+
+    def _observe_bar(self) -> tuple[bool | None, Point | None]:
+        raise NotImplementedError
+
     def _reset_hits(self) -> None:
         raise NotImplementedError
 

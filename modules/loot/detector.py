@@ -33,6 +33,7 @@ class LootDetector(
         *,
         panel_templates: tuple = (),
         close_template=None,
+        empty_template=None,
         template_threshold: float = 0.82,
         ocr_language: str = "eng",
         log_region: Region | None = None,
@@ -57,6 +58,7 @@ class LootDetector(
         self.capture = capture
         self.panel_templates = tuple(panel_templates)
         self.close_template_path = close_template
+        self.empty_template_path = empty_template
         self.template_threshold = template_threshold
         self.ocr_language = ocr_language
         self.log_region = log_region
@@ -90,22 +92,26 @@ class LootDetector(
 
         panel = self._panel_from_template(image, bounds)
         if panel is not None:
+            self._sync_grid_from_template(image, panel)
             return panel
 
         panel = self._panel_from_close_template(image, bounds)
         if panel is not None:
+            self._sync_grid_from_template(image, panel)
             return panel
 
         # OCR é opcional: o chat também contém "Loot of ...".
         if self.use_ocr_anchor:
             panel = self._panel_from_ocr(image, bounds)
             if panel is not None:
+                self._sync_grid_from_template(image, panel)
                 return panel
 
         # Caminho padrão: bordas retas + tamanho calibrado.
         if self.use_contour_fallback:
             panel = self._by_contours(image, bounds)
             if panel is not None:
+                self._sync_grid_from_template(image, panel)
                 print(f"Painel por contornos: {panel}")
                 return panel
 

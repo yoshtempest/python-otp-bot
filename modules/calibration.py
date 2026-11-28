@@ -64,11 +64,9 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
     """Converte as regiões capturadas em valores usados pelo config.py."""
     overrides: dict[str, Any] = {}
 
-    for key in ("GAME_VIEW_REGION", "LOG_REGION"):
-        region = _region(data, key)
-        if region is not None:
-            overrides[key] = region
-
+    # Nenhuma posição absoluta é aplicada. A janela pode mudar de lugar; um
+    # X/Y antigo só causaria cliques no chat ou deixaria de encontrar o painel.
+    # A interface continua servindo para capturar as imagens em assets/.
     for key in BOOL_KEYS:
         if key in data:
             overrides[key] = bool(data[key])
@@ -91,12 +89,12 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
 
         close = _region(data, "CLOSE_BUTTON_REGION")
         if close is not None:
-            overrides["CLOSE_BUTTON_OFFSET"] = (close[0] - panel[0], close[1] - panel[1])
+            # Só o tamanho é estável; a posição do X é achada pelo template.
             overrides["CLOSE_BUTTON_SIZE"] = (close[2], close[3])
 
         slot = _region(data, "EMPTY_SLOT_REGION")
         if slot is not None:
-            overrides["LOOT_GRID_OFFSET"] = (slot[0] - panel[0], slot[1] - panel[1])
+            # Só o tamanho é estável; a origem da grade é medida pelo template.
             overrides["LOOT_CELL_SIZE"] = (slot[2], slot[3])
 
             slot2 = _region(data, "SECOND_SLOT_REGION")
@@ -107,16 +105,6 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
                     gap_x if gap_x > 0 else 2,
                     gap_y if gap_y > 0 else 2,
                 )
-
-    click_point = _region(data, "ENEMY_CLICK_POINT")
-    bar = _region(data, "TARGET_BAR_REGION")
-    if click_point is not None and bar is not None:
-        overrides["TARGET_BAR_SEARCH_OFFSET"] = (
-            bar[0] - click_point[0],
-            bar[1] - click_point[1],
-            bar[2],
-            bar[3],
-        )
 
     return overrides
 

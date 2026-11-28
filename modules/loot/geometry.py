@@ -76,7 +76,9 @@ class GeometryMixin(LootDetectorBase):
     def _by_contours(self, image: np.ndarray, bounds: Region) -> LootPanel | None:
         """Encontra a janela pelas bordas retas do retângulo calibrado."""
         expected_w, expected_h = self.panel_size_from_template
-        min_len = max(20, min(expected_w, expected_h) // 3)
+        min_w, min_h = self.panel_min_size
+        max_w, max_h = self.panel_max_size
+        min_len = max(20, min(expected_w, min_h) // 3)
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         edges = cv2.Canny(gray, 40, 120)
         edges = cv2.dilate(edges, np.ones((2, 2), np.uint8), iterations=1)
@@ -101,34 +103,34 @@ class GeometryMixin(LootDetectorBase):
             elif abs(x2 - x1) <= 3:
                 vertical.append((min(y1, y2), max(y1, y2), (x1 + x2) // 2, length))
 
-        tol_w = max(10, int(expected_w * self.panel_size_tolerance))
-        tol_h = max(10, int(expected_h * self.panel_size_tolerance))
+        tol_w = max(20, int(expected_w * self.panel_size_tolerance))
         left, top, _, _ = bounds
         best: tuple[float, LootPanel] | None = None
 
         for top_line in horizontal:
             for bottom_line in horizontal:
                 height = bottom_line[2] - top_line[2]
-                if height <= 0 or abs(height - expected_h) > tol_h:
+                if not (min_h <= height <= max_h):
                     continue
 
                 x0 = max(top_line[0], bottom_line[0])
                 x1 = min(top_line[1], bottom_line[1])
                 width = x1 - x0
-                if width <= 0 or abs(width - expected_w) > tol_w:
+                if not (min_w <= width <= max_w):
                     continue
 
+                margin_y = max(10, height // 6)
                 left_ok = [
                     line for line in vertical
                     if abs(line[2] - x0) <= tol_w / 2
-                    and line[0] <= top_line[2] + tol_h
-                    and line[1] >= bottom_line[2] - tol_h
+                    and line[0] <= top_line[2] + margin_y
+                    and line[1] >= bottom_line[2] - margin_y
                 ]
                 right_ok = [
                     line for line in vertical
                     if abs(line[2] - x1) <= tol_w / 2
-                    and line[0] <= top_line[2] + tol_h
-                    and line[1] >= bottom_line[2] - tol_h
+                    and line[0] <= top_line[2] + margin_y
+                    and line[1] >= bottom_line[2] - margin_y
                 ]
                 if not left_ok or not right_ok:
                     continue

@@ -23,6 +23,14 @@ class LootFlowMixin(BotBase):
             self._return_to_combat()
             return
 
+        if not self._clickable(position):
+            print(
+                f"Posição {position} está fora da área do jogo; "
+                "clique de loot cancelado."
+            )
+            self._return_to_combat()
+            return
+
         self._prepare_loot()
         if cfg.LOOT_OPEN_DELAY > 0:
             time.sleep(cfg.LOOT_OPEN_DELAY)
@@ -63,7 +71,8 @@ class LootFlowMixin(BotBase):
                 and now - last_click >= cfg.LOOT_OPEN_RETRY_INTERVAL
             ):
                 retry = self._retry_point(position, offsets[next_offset])
-                self.click(retry, cfg.LOOT_OPEN_BUTTON)
+                if self._clickable(retry):
+                    self.click(retry, cfg.LOOT_OPEN_BUTTON)
                 next_offset += 1
                 last_click = now
 
@@ -79,6 +88,19 @@ class LootFlowMixin(BotBase):
             min(max(position[0] + offset[0], left), left + width - 1),
             min(max(position[1] + offset[1], top), top + height - 1),
         )
+
+    def _clickable(self, point: Point) -> bool:
+        """Última barreira antes de enviar um clique ao sistema."""
+        x, y = point
+        region = cfg.GAME_VIEW_REGION
+        if region is not None:
+            rx, ry, w, h = region
+            if not (rx <= x < rx + w and ry <= y < ry + h):
+                return False
+        for rx, ry, w, h in cfg.IGNORED_CLICK_REGIONS:
+            if rx <= x < rx + w and ry <= y < ry + h:
+                return False
+        return True
 
     def _finish_loot(self) -> None:
         self._return_to_combat(

@@ -43,6 +43,16 @@ class ScreenCaptureBase:
         raise NotImplementedError
 
     @staticmethod
+    def find_templates(
+        image: np.ndarray,
+        template: np.ndarray,
+        threshold: float = 0.8,
+        method: int = 0,
+        max_matches: int = 40,
+    ) -> list[tuple[Point, float]]:
+        raise NotImplementedError
+
+    @staticmethod
     def color_mask(image: np.ndarray, ranges: ColorRanges) -> np.ndarray:
         raise NotImplementedError
 
