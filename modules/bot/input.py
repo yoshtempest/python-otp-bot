@@ -98,7 +98,7 @@ class InputMixin(BotBase):
             time.sleep(0.05)
 
             # Vai 35px à direita e 30px acima.
-            controller.position = (x + 35, y - 30)
+            controller.position = (x + 30, y - 30)
             controller.click(Button.right, count=5)
             time.sleep(0.05)
 
