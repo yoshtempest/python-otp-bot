@@ -25,8 +25,14 @@ Há dois modos:
 | --- | --- |
 | **Teclado + mouse (atual)** | U/I/O/P, detecta morte, abre o loot, coleta e fecha. |
 | **Apenas teclado** | Só U/I/O/P. Não envia cliques e não mexe com loot. |
+| **Tester (marcar alvo)** | U/I/O/P, sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
 
-F6 liga/desliga e ESC encerra em ambos. O log aparece na própria janela.
+No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
+Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
+texto **ABATIDO** na posição usada pelo bot. Assim você confere se o ponto está
+sobre o cadáver. Nesse modo o bot não abre loot e não envia cliques.
+
+F6 liga/desliga e ESC encerra em todos. O log aparece na própria janela.
 
 Se preferir o terminal, o comando antigo continua igual:
 
@@ -92,6 +98,7 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/capture/vision.py` | máscara de cor, bordas e similaridade |
 | `modules/capture/debug.py` | salvamento e desenho de imagens de diagnóstico |
 | `modules/capture/capture.py` | composição fina do `ScreenCapture` |
+| `modules/ui/target_overlay.py` | marcador visual do alvo no modo tester |
 
 ## Instalação (Windows)
 

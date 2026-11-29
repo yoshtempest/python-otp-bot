@@ -46,6 +46,9 @@ class LifecycleMixin(BotBase):
         if self.mode_config.uses_loot:
             print("1) Selecione o inimigo com clique dentro da área do jogo.")
             print("2) Ao morrer, o bot abre o loot, coleta, fecha e volta a atacar.")
+        elif self.mode_config.detect_death:
+            print("Modo tester: ao abater, um quadrado vermelho marca o inimigo.")
+            print("Nenhum loot será aberto e nenhum clique será enviado.")
         else:
             print("Modo apenas teclado: nenhum clique será enviado pelo bot.")
         print("PyAutoGUI: mouse no canto superior esquerdo pausa o bot.")

@@ -28,6 +28,7 @@ import threading
 from bot import Bot
 from modules.bot.modes import DEFAULT_MODE, BotMode, available_modes
 from modules.dpi import make_dpi_aware
+from modules.ui.target_overlay import TargetOverlay
 
 
 class _QueueWriter(io.TextIOBase):
@@ -58,6 +59,8 @@ class BotApp:
         self.bot: Bot | None = None
         self.thread: threading.Thread | None = None
         self.messages: queue.Queue[str] = queue.Queue()
+        self.events: queue.Queue[tuple[str, object]] = queue.Queue()
+        self.overlay: TargetOverlay | None = None
         self.writer = _QueueWriter(self.messages)
         self._original_stdout = sys.stdout
         self._stdout_redirected = False
@@ -131,6 +134,14 @@ class BotApp:
             return
 
         self.bot = Bot(mode=mode)
+        self.bot.on_event = self._on_bot_event
+
+        if self.overlay is not None and not self.bot.mode_config.show_target:
+            self.overlay.destroy()
+            self.overlay = None
+        if self.bot.mode_config.show_target and self.overlay is None:
+            self.overlay = TargetOverlay(self.root)
+
         self._append_log(f"\n--- {self.bot.mode_config.label} ---\n")
         sys.stdout = self.writer
         self._stdout_redirected = True
@@ -150,7 +161,13 @@ class BotApp:
         except Exception as exc:  # não derruba a janela por erro do bot
             self.messages.put(f"\nErro no bot: {exc}\n")
 
+    def _on_bot_event(self, name: str, payload: object) -> None:
+        """Chamada pela thread do bot: só enfileira, nunca toca no Tkinter."""
+        self.events.put((name, payload))
+
     def _stop(self) -> None:
+        if self.overlay is not None:
+            self.overlay.hide()
         if self.bot is None:
             return
         self.bot.running.clear()
@@ -162,6 +179,9 @@ class BotApp:
         if self.thread is not None and self.thread.is_alive():
             self.thread.join(timeout=2.0)
         self._restore_stdout()
+        if self.overlay is not None:
+            self.overlay.destroy()
+            self.overlay = None
         self.root.destroy()
 
     def _restore_stdout(self) -> None:
@@ -183,6 +203,14 @@ class BotApp:
             except queue.Empty:
                 break
             self._append_log(text)
+
+        while True:
+            try:
+                name, payload = self.events.get_nowait()
+            except queue.Empty:
+                break
+            if self.overlay is not None and isinstance(payload, tuple) and len(payload) == 2:
+                self.overlay.show(payload, killed=name == "enemy_killed")
 
         alive = self.thread is not None and self.thread.is_alive()
         if not alive and self.bot is not None:

@@ -35,6 +35,7 @@ class Bot(
         self.state = State.COMBAT
         self.mode_config = mode_config(mode)
         self.mode = self.mode_config.key
+        self.on_event = None
 
         self._panel = None
         self._mouse_before_loot = None

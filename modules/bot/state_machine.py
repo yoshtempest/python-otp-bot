@@ -26,7 +26,7 @@ class StateMachineMixin(BotBase):
             self._pause()
             return
 
-        if not self.mode_config.uses_loot:
+        if not self.mode_config.detect_death:
             return
 
         bar_visible = self.death.target_bar_visible()
@@ -34,7 +34,14 @@ class StateMachineMixin(BotBase):
         self.tracker.update(bar_visible)
         if self.death.check():
             print("Morte detectada (Loot of + sem barra de vida).")
-            self.state = State.OPEN_LOOT
+            position = self.tracker.last_enemy_position
+            if self.mode_config.show_target and position is not None:
+                self._emit_event("enemy_killed", position)
+            if self.mode_config.uses_loot:
+                self.state = State.OPEN_LOOT
+            else:
+                # Modo tester só marca o alvo; não abre nem coleta loot.
+                self.death.disarm()
 
     def _track_enemy_movement(self, bar_visible: bool | None) -> None:
         if not cfg.TRACK_BAR_MOVEMENT or bar_visible is False:

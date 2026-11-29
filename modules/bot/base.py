@@ -7,6 +7,7 @@ possa chamar as outras com tipagem e sem importações circulares.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 
 from pynput import keyboard as pynput_keyboard
 
@@ -28,6 +29,7 @@ class BotBase:
     state: State
     mode: BotMode
     mode_config: ModeConfig
+    on_event: Callable[[str, object], None] | None
 
     _panel: LootPanel | None
     _mouse_before_loot: Point | None
@@ -40,6 +42,16 @@ class BotBase:
     detector: LootDetector
     combat: CombatController
     collector: LootCollector
+
+    def _emit_event(self, name: str, payload: object = None) -> None:
+        """Avisa a interface sobre algo que aconteceu, sem depender dela."""
+        if self.on_event is None:
+            return
+        try:
+            self.on_event(name, payload)
+        except Exception:
+            # A falha da interface nunca pode parar o bot.
+            pass
 
     #montagem
     def _configure_pyautogui(self) -> None:

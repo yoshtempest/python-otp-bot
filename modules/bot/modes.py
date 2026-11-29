@@ -16,6 +16,7 @@ class BotMode(str, Enum):
 
     KEYBOARD_MOUSE = "keyboard_mouse"
     KEYBOARD_ONLY = "keyboard_only"
+    TESTER = "tester"
 
 
 @dataclass(frozen=True)
@@ -25,8 +26,11 @@ class ModeConfig:
     key: BotMode
     label: str
     description: str
-    uses_mouse: bool
-    uses_loot: bool
+    uses_mouse: bool       # observa o clique do usuário no inimigo
+    uses_clicks: bool      # permite cliques sintéticos do bot
+    uses_loot: bool        # abre/coleta/fecha o painel
+    detect_death: bool     # procure "Loot of" e barra de vida
+    show_target: bool      # desenha o marcador do alvo na tela
 
 
 MODES: dict[BotMode, ModeConfig] = {
@@ -35,14 +39,30 @@ MODES: dict[BotMode, ModeConfig] = {
         label="Teclado + mouse (atual)",
         description="U, I, O, P e coleta automática de loot com cliques.",
         uses_mouse=True,
+        uses_clicks=True,
         uses_loot=True,
+        detect_death=True,
+        show_target=False,
     ),
     BotMode.KEYBOARD_ONLY: ModeConfig(
         key=BotMode.KEYBOARD_ONLY,
         label="Apenas teclado",
         description="Só U, I, O, P. Sem cliques, sem loot e sem leitura de tela.",
         uses_mouse=False,
+        uses_clicks=False,
         uses_loot=False,
+        detect_death=False,
+        show_target=False,
+    ),
+    BotMode.TESTER: ModeConfig(
+        key=BotMode.TESTER,
+        label="Tester (marcar alvo)",
+        description="U, I, O, P e um quadrado vermelho no inimigo abatido.",
+        uses_mouse=True,
+        uses_clicks=False,
+        uses_loot=False,
+        detect_death=True,
+        show_target=True,
     ),
 }
 

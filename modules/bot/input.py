@@ -37,7 +37,7 @@ class InputMixin(BotBase):
 
     def click(self, point: Point, button: str) -> None:
         """Clique sintético; o tracker ignora o evento gerado por ele."""
-        if not self.mode_config.uses_mouse:
+        if not self.mode_config.uses_clicks:
             return
         if cfg.VERBOSE_CLICKS:
             print(f"Clique {button} em ({point[0]}, {point[1]}) via {cfg.MOUSE_BACKEND}.")
@@ -84,3 +84,5 @@ class InputMixin(BotBase):
     def _on_enemy_selected(self, position: Point) -> None:
         print(f"Inimigo confirmado em {position}; detecção de morte armada.")
         self.death.arm()
+        if self.mode_config.show_target:
+            self._emit_event("enemy_selected", position)
