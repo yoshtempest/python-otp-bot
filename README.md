@@ -51,7 +51,8 @@ terminal (`python bot.py`) continua usando `ATTACK_KEYS` do `config.py`.
 Quando o BattleMenu estiver igual a `battle_menu_no_enemy.png`, o bot usa
 somente `o`, `u` e `a` (limitados às teclas permitidas na interface). Se o
 BattleMenu estiver diferente ou não estiver calibrado, ele usa todas as teclas
-permitidas. A troca aparece no log como `[Teclas] Combate usando: ...`.
+permitidas. A cada disparo o estado é reavaliado em tempo real; o log mostra
+`[Teclas] BattleMenu ...` e, quando há mudança, `[Teclas] Combate usando: ...`.
 
 Se preferir o terminal, o comando antigo continua igual:
 

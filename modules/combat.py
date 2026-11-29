@@ -45,6 +45,7 @@ class CombatController:
         window_title: str = "",
         escape_before_attack: bool = True,
         escape_callback: Callable[[], None] | None = None,
+        keys_callback: Callable[[], tuple[str, ...]] | None = None,
     ) -> None:
         """Prepara os atributos e as dependências da instância."""
         self.keys = tuple(keys)
@@ -56,6 +57,7 @@ class CombatController:
         self.window_title = window_title.strip()
         self.escape_before_attack = escape_before_attack
         self.escape_callback = escape_callback
+        self.keys_callback = keys_callback
         self.next_press_at = 0.0
 
     def resume(self) -> None:
@@ -78,6 +80,13 @@ class CombatController:
         now = time.monotonic()
         if now < self.next_press_at:
             return True
+        # Consulta o BattleMenu no instante do disparo: o estado pode ter
+        # mudado durante o loot, quando o loop não chama o combate.
+        if self.keys_callback is not None:
+            try:
+                self.set_keys(self.keys_callback())
+            except Exception as exc:  # noqa: BLE001 - detector nunca trava o combate
+                print(f"\nErro ao consultar as teclas de ataque: {exc}")
         try:
             self.press_once()
         except pyautogui.FailSafeException:

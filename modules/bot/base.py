@@ -139,8 +139,8 @@ class BotBase:
         """Envia as teclas de ataque e verifica se o alvo morreu."""
         raise NotImplementedError
 
-    def _update_attack_keys(self, battle_visible: bool | None) -> None:
-        """Aplica a regra do BattleMenu sobre as teclas permitidas pela GUI."""
+    def resolve_attack_keys(self) -> tuple[str, ...]:
+        """Teclas válidas agora, consultadas a cada disparo do combate."""
         raise NotImplementedError
 
     def _track_enemy_movement(self, bar_visible: bool | None) -> None:

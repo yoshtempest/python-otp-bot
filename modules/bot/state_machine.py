@@ -28,7 +28,6 @@ class StateMachineMixin(BotBase):
         battle_visible: bool | None = None
         if self.mode_config.detect_death:
             battle_visible = self.death.enemy_present()
-            self._update_attack_keys(battle_visible)
 
         if not self.combat.tick(True):
             self._pause()
@@ -84,18 +83,26 @@ class StateMachineMixin(BotBase):
                 # Modo tester só marca o alvo; não abre nem coleta loot.
                 self.death.disarm()
 
-    def _update_attack_keys(self, battle_visible: bool | None) -> None:
-        """Aplica a regra do BattleMenu sobre as teclas permitidas pela GUI."""
+    def resolve_attack_keys(self) -> tuple[str, ...]:
+        """Teclas válidas agora, consultadas a cada disparo do combate."""
         allowed = tuple(self.attack_keys)
-        if not self.death.battle_menu_ready() or battle_visible is not False:
-            keys = allowed
+        if not self.mode_config.detect_death or not self.death.battle_menu_ready():
+            keys, state = allowed, "sem leitura"
         else:
-            # BattleMenu igual a battle_menu_no_enemy.png: somente O, U e A.
-            restricted = tuple(
-                key for key in cfg.ATTACK_KEYS_NO_ENEMY if key in allowed
-            )
-            keys = restricted or allowed
-        self.combat.set_keys(keys)
+            present = self.death.enemy_present()
+            if present is not False:
+                keys = allowed
+                state = "com inimigo" if present is True else "indeterminado"
+            else:
+                # BattleMenu igual a battle_menu_no_enemy.png: somente O, U e A.
+                restricted = tuple(
+                    key for key in cfg.ATTACK_KEYS_NO_ENEMY if key in allowed
+                )
+                keys = restricted or allowed
+                state = "sem inimigo"
+        if cfg.VERBOSE_COMBAT:
+            print(f"[Teclas] BattleMenu {state}: {', '.join(keys)}")
+        return keys
 
     def _track_enemy_movement(self, bar_visible: bool | None) -> None:
         """Corrige a posição do alvo pelo movimento da barra."""

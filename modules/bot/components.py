@@ -130,6 +130,7 @@ class ComponentBuilderMixin(BotBase):
             window_title=cfg.GAME_WINDOW_TITLE,
             escape_before_attack=cfg.ESCAPE_BEFORE_ATTACK,
             escape_callback=self.press_escape_safely,
+            keys_callback=self.resolve_attack_keys,
         )
 
     def _build_collector(self) -> LootCollector:
