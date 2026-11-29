@@ -85,15 +85,21 @@ class InputMixin(BotBase):
         ao SetCursorPos do Windows), que recebe x/y absolutos em pixels reais.
         """
         target_x, target_y = int(point[0]), int(point[1])
-        for _ in range(3):
-            # Clique na posição originalmente marcada.
-            controller.position = (target_x, target_y)
+        positions = [
+            (target_x, target_y),
+            (target_x, target_y),
+            (target_x, target_y),
+        ]
+
+        for x, y in positions:
+            # Vai até a posição marcada e clica uma vez.
+            controller.position = (x, y)
             controller.click(Button.right)
             time.sleep(0.05)
 
-            # 5 cliques 30 pixels acima.
-            controller.position = (target_x + 35, target_y - 30)
-            controller.click(Button.right, count=4)
+            # Vai 35px à direita e 30px acima.
+            controller.position = (x + 35, y - 30)
+            controller.click(Button.right, count=5)
             time.sleep(0.05)
 
     def _pointer_reached(
