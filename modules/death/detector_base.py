@@ -35,6 +35,7 @@ class DeathDetectorBase:
     _battle_with: object | None
     _battle_without: object | None
     _battle_mask: object | None
+    _battle_reference: float
     _seen_with_enemy: bool
 
     health_check_enabled: bool

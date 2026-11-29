@@ -1,9 +1,10 @@
 """Detecção pelo BattleMenu: compara a tela com e sem o inimigo.
 
 A interface salva duas imagens do **mesmo retângulo** do BattleMenu: uma com a
-informação extra do inimigo (nome e barra de vida) e outra sem ela. O bot compara
-a tela atual com as duas. Quando a imagem com inimigo aparece e depois some, a
-morte foi confirmada — sem depender de OCR nem da cor da barra.
+informação extra do inimigo (nome e barra de vida) e outra sem ela. O bot usa as
+duas para descobrir *onde* essa informação aparece e passa a procurar **qualquer**
+conteúdo nessa faixa. Assim não precisa de uma imagem para cada tipo de inimigo:
+desde que ele apareça na mesma área, a presença é detectada igual.
 """
 
 from __future__ import annotations
@@ -18,22 +19,28 @@ from modules.death.detector_base import DeathDetectorBase
 
 _CACHE_SECONDS = 0.08
 _MIN_DIFF_PIXELS = 20
+_REFERENCE_FRACTION = 0.45
+_MAX_PRESENT_LIMIT = 0.15
 
 
 class BattleMenuMixin(DeathDetectorBase):
-    """Reconhece a presença do inimigo pelo conteúdo do BattleMenu."""
+    """Reconhece a presença de qualquer inimigo pelo conteúdo do BattleMenu."""
 
     def battle_menu_ready(self) -> bool:
         """Informa se as duas imagens e a área do BattleMenu estão prontas."""
-        region, with_image, without_image, _mask = self._battle_sources()
-        return region is not None and with_image is not None and without_image is not None
+        sources = self._battle_sources()
+        return (
+            sources[0] is not None
+            and sources[1] is not None
+            and sources[2] is not None
+        )
 
     def enemy_present(self) -> bool | None:
         """True/False conforme o BattleMenu atual; None se não der para dizer."""
         return self._observe_battle_menu()[0]
 
     def battle_menu_detail(self) -> str:
-        """Texto curto com as pontuações, para explicar a decisão no log."""
+        """Texto curto com as medidas, para explicar a decisão no log."""
         return self._observe_battle_menu()[1]
 
     def _observe_battle_menu(self) -> tuple[bool | None, str]:
@@ -49,35 +56,50 @@ class BattleMenuMixin(DeathDetectorBase):
 
     def _battle_sources(
         self,
-    ) -> tuple[Region | None, np.ndarray | None, np.ndarray | None, np.ndarray | None]:
-        """Carrega as duas imagens e calcula onde elas diferem."""
+    ) -> tuple[
+        Region | None,
+        np.ndarray | None,
+        np.ndarray | None,
+        np.ndarray | None,
+        float,
+    ]:
+        """Carrega as imagens, a faixa de diferença e o quanto ela muda."""
         if not self.battle_check_enabled or self.battle_menu_region is None:
-            return None, None, None, None
+            return None, None, None, None, 0.0
 
         with_path = str(self.battle_with_template) if self.battle_with_template else None
         without_path = (
             str(self.battle_without_template) if self.battle_without_template else None
         )
         if with_path is None or without_path is None:
-            return self.battle_menu_region, None, None, None
+            return self.battle_menu_region, None, None, None, 0.0
 
         region = self.battle_menu_region
         key = (tuple(region), with_path, without_path, self.battle_diff_threshold)
         if key == self._battle_sources_key:
-            return region, self._battle_with, self._battle_without, self._battle_mask
+            return (
+                region,
+                self._battle_with,
+                self._battle_without,
+                self._battle_mask,
+                self._battle_reference,
+            )
 
         with_image = self.capture.load_template(with_path)
         without_image = self.capture.load_template(without_path)
         mask: np.ndarray | None = None
+        reference = 0.0
         if with_image is not None and without_image is not None:
             if with_image.shape == without_image.shape:
                 mask = self._difference_mask(with_image, without_image)
+                reference = self._activity(with_image, without_image, mask)
 
         self._battle_sources_key = key
         self._battle_with = with_image
         self._battle_without = without_image
         self._battle_mask = mask
-        return region, with_image, without_image, mask
+        self._battle_reference = reference
+        return region, with_image, without_image, mask, reference
 
     def _difference_mask(self, first: np.ndarray, second: np.ndarray) -> np.ndarray:
         """Destaca só os pixels que mudam entre 'com inimigo' e 'sem inimigo'."""
@@ -109,17 +131,17 @@ class BattleMenuMixin(DeathDetectorBase):
             return cv2.absdiff(first, second).max(axis=2)
         return cv2.absdiff(cls._gray(first), cls._gray(second))
 
-    def _score(
-        self, crop: np.ndarray, template: np.ndarray, mask: np.ndarray
+    def _activity(
+        self, crop: np.ndarray, empty: np.ndarray, mask: np.ndarray
     ) -> float:
-        """Similaridade (0 a 1) somente na área onde as imagens diferem."""
-        diff = self._difference_image(crop, template)
+        """Quanto a faixa do inimigo está diferente da imagem 'sem inimigo'."""
+        diff = self._difference_image(crop, empty)
         if diff is None:
             return 0.0
         values = diff[mask]
         if values.size == 0:
             return 0.0
-        return 1.0 - float(values.mean()) / 255.0
+        return float(values.mean()) / 255.0
 
     def _battle_crop(self, region: Region) -> np.ndarray | None:
         """Recorta o BattleMenu já limitado às bordas da captura."""
@@ -134,9 +156,9 @@ class BattleMenuMixin(DeathDetectorBase):
         return self.capture.grab((x1, y1, x2 - x1, y2 - y1))
 
     def _classify_battle_menu(self) -> tuple[bool | None, str]:
-        """Compara a tela atual com as duas imagens salvas."""
-        region, with_image, without_image, mask = self._battle_sources()
-        if region is None or with_image is None or without_image is None:
+        """Compara a tela atual com a imagem vazia na faixa onde o inimigo aparece."""
+        region, _with_image, without_image, mask, reference = self._battle_sources()
+        if region is None or without_image is None:
             return None, "BattleMenu não calibrado"
         if mask is None:
             return None, "imagens do BattleMenu com tamanhos diferentes"
@@ -144,15 +166,22 @@ class BattleMenuMixin(DeathDetectorBase):
         crop = self._battle_crop(region)
         if crop is None or crop.size == 0:
             return None, "BattleMenu fora da tela"
-        if crop.shape[:2] != with_image.shape[:2]:
+        if crop.shape[:2] != without_image.shape[:2]:
             return None, "BattleMenu mudou de tamanho; recalibre"
 
-        with_score = self._score(crop, with_image, mask)
-        without_score = self._score(crop, without_image, mask)
-        detail = f"com={with_score:.2f}, sem={without_score:.2f}"
-        difference = with_score - without_score
-        if difference >= self.battle_margin:
+        activity = self._activity(crop, without_image, mask)
+        # Um inimigo diferente do exemplo ainda conta como inimigo: basta que
+        # a faixa calibrada esteja preenchida. A folga evita confundir ruído.
+        present_limit = max(
+            self.battle_margin, min(reference * _REFERENCE_FRACTION, _MAX_PRESENT_LIMIT)
+        )
+        absent_limit = present_limit * 0.5
+        detail = (
+            f"atividade={activity:.2f}, "
+            f"presente>={present_limit:.2f}, vazio<={absent_limit:.2f}"
+        )
+        if activity >= present_limit:
             return True, f"inimigo visível ({detail})"
-        if difference <= -self.battle_margin:
+        if activity <= absent_limit:
             return False, f"inimigo ausente ({detail})"
         return None, f"BattleMenu incerto ({detail})"

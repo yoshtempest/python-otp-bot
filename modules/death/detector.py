@@ -82,6 +82,7 @@ class DeathDetector(
         self._battle_with = None
         self._battle_without = None
         self._battle_mask = None
+        self._battle_reference = 0.0
         self._seen_with_enemy = False
         self.health_check_enabled = health_check_enabled
         self.bar_search_offset = bar_search_offset

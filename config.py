@@ -90,7 +90,9 @@ BATTLE_MENU_REGION: tuple[int, int, int, int] | None = None
 BATTLE_MENU_WITH_ENEMY_TEMPLATE = str(ASSETS_DIR / "battle_menu_with_enemy.png")
 BATTLE_MENU_NO_ENEMY_TEMPLATE = str(ASSETS_DIR / "battle_menu_no_enemy.png")
 BATTLE_MENU_DIFF_THRESHOLD = 18  # diferença mínima entre as duas imagens
-BATTLE_MENU_MARGIN = 0.05       # folga para decidir "com" ou "sem" inimigo
+# Folga mínima para considerar a faixa "ocupada". Qualquer inimigo conta, não
+# precisa ser idêntico ao exemplo salvo; o limite sobe com a força do exemplo.
+BATTLE_MENU_MARGIN = 0.05
 
 # OCR da mensagem de morte ("Loot of ..."). None usa o caminho do sistema.
 TESSERACT_CMD = None

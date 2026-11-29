@@ -174,8 +174,12 @@ Na janela:
 6. Clique em **Salvar tudo**.
 
 Com as duas imagens do BattleMenu, o bot ignora o "Loot of" e a barra: a morte
-é confirmada quando a imagem com o inimigo é vista e depois desaparece. Sem as
-duas imagens, ele avisa no console e continua com a regra antiga.
+é confirmada quando a faixa do inimigo é vista e depois esvazia. **Não precisa
+capturar um tipo de inimigo por imagem**: as duas fotos só ensinam ao bot *onde*
+o inimigo aparece; qualquer nome/barra nessa mesma faixa conta como inimigo.
+Se cada tipo de inimigo aparecesse em uma linha diferente do BattleMenu, aí
+seria preciso ampliar a área capturada. Sem as duas imagens, o bot avisa no
+console e continua com a regra antiga.
 
 O `calibration.json` guarda preferências (linhas, colunas e caixas), as regiões
 de segurança **Área do jogo (mapa)** e **Chat / log**, os **3 locais de clique**
