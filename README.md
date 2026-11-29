@@ -36,6 +36,18 @@ loot, não envia cliques e não move o alvo pela barra.
 
 F6 liga/desliga e ESC encerra em todos. O log aparece na própria janela.
 
+### Teclas de ataque na interface
+
+Na seção **Teclas de ataque** da janela, digite uma ou mais teclas separadas
+por espaço ou vírgula (ex.: `u i o p a` ou `x, y, z`) e clique em **Adicionar**.
+A lista mostra as teclas em uso e o log registra cada inclusão. Para tirar uma
+tecla, selecione-a na lista e clique em **Remover** (ou digite a tecla no campo
+antes de remover). Sempre resta pelo menos uma tecla. Nomes aceitos pela
+biblioteca `keyboard`, como `space`, `enter` e `f1`, também funcionam.
+
+As teclas escolhidas valem para a próxima execução iniciada pela janela; o
+terminal (`python bot.py`) continua usando `ATTACK_KEYS` do `config.py`.
+
 Se preferir o terminal, o comando antigo continua igual:
 
 ```powershell

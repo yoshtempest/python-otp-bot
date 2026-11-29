@@ -9,6 +9,7 @@ from __future__ import annotations
 import sys
 import threading
 
+import config as cfg
 from modules.dpi import make_dpi_aware
 
 # Antes de qualquer módulo que importe pyautogui/pynput. Sem isso o pyautogui
@@ -36,13 +37,20 @@ class Bot(
 ):
     """Composição fina: estado + componentes + entrada + estados + loot + loop."""
 
-    def __init__(self, mode: BotMode | str = DEFAULT_MODE) -> None:
+    def __init__(
+        self,
+        mode: BotMode | str = DEFAULT_MODE,
+        attack_keys: tuple[str, ...] | list[str] | None = None,
+    ) -> None:
         """Monta o bot no modo escolhido e cria seus componentes."""
         self.running = threading.Event()
         self.shutdown = threading.Event()
         self.state = State.COMBAT
         self.mode_config = mode_config(mode)
         self.mode = self.mode_config.key
+        self.attack_keys = (
+            tuple(attack_keys) if attack_keys is not None else tuple(cfg.ATTACK_KEYS)
+        )
         self.on_event = None
 
         self._panel = None

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import queue
 import threading
-from typing import Any
+from typing import Any, Literal
 
 from modules.gui.tk import ScrolledText, tk, ttk
+
+WidgetState = Literal["normal", "disabled", "readonly"]
 
 
 class GuiBase:
@@ -31,6 +33,13 @@ class GuiBase:
     status: ttk.Label
     log: ScrolledText
 
+    attack_keys: list[str]
+    key_entry: tk.Entry
+    key_list: tk.Listbox
+    add_key_button: ttk.Button
+    remove_key_button: ttk.Button
+    _keys_widgets_state: WidgetState | None
+
     # ------------------------------------------------------------- contrato
     def _build(self) -> None:
         """Monta todos os widgets da janela."""
@@ -38,6 +47,10 @@ class GuiBase:
 
     def _build_modes(self, parent: ttk.Frame) -> None:
         """Cria os botões de rádio, um para cada modo disponível."""
+        raise NotImplementedError
+
+    def _build_keys(self, parent: ttk.Frame) -> None:
+        """Cria o campo, os botões e a lista de teclas de ataque."""
         raise NotImplementedError
 
     def _build_controls(self, parent: ttk.Frame) -> None:
@@ -48,8 +61,28 @@ class GuiBase:
         """Cria a área de texto onde os prints aparecem."""
         raise NotImplementedError
 
-    def _set_radios(self, state: str) -> None:
+    def _set_radios(self, state: WidgetState) -> None:
         """Habilita ou desabilita a escolha de modo."""
+        raise NotImplementedError
+
+    def _refresh_key_list(self) -> None:
+        """Redesenha a lista com as teclas em uso."""
+        raise NotImplementedError
+
+    def _log_current_keys(self) -> None:
+        """Mostra no log a lista completa depois de cada alteração."""
+        raise NotImplementedError
+
+    def _add_keys(self) -> None:
+        """Adiciona uma ou mais teclas informadas no campo de texto."""
+        raise NotImplementedError
+
+    def _remove_key(self) -> None:
+        """Remove a tecla selecionada na lista (ou as teclas digitadas)."""
+        raise NotImplementedError
+
+    def _set_key_widgets(self, state: WidgetState) -> None:
+        """Habilita ou desabilita a edição enquanto o bot está rodando."""
         raise NotImplementedError
 
     def _init_logging(self) -> None:
@@ -66,6 +99,10 @@ class GuiBase:
 
     def _append_log(self, text: str) -> None:
         """Escreve um texto na área de log."""
+        raise NotImplementedError
+
+    def _log_from_thread(self, text: str) -> None:
+        """Envia um texto do bot para a fila de log, sem tocar no Tkinter."""
         raise NotImplementedError
 
     def _drain_log(self) -> None:

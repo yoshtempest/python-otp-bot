@@ -30,6 +30,7 @@ class BotBase:
     state: State
     mode: BotMode
     mode_config: ModeConfig
+    attack_keys: tuple[str, ...]
     on_event: Callable[[str, object], None] | None
 
     _panel: LootPanel | None
