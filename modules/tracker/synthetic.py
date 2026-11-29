@@ -18,6 +18,7 @@ class SyntheticMixin(MouseTrackerBase):
 
     @contextmanager
     def ignore_synthetic_clicks(self, point: Point, button: str) -> Iterator[None]:
+        """Ignora por um instante os cliques enviados pelo bot."""
         expected_button = getattr(mouse.Button, button.lower(), mouse.Button.left)
         with self._lock:
             self._expected_synthetic.append(

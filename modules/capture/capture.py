@@ -41,6 +41,7 @@ class ScreenCapture(
     """
 
     def __init__(self, prefer_mss: bool = True) -> None:
+        """Prepara os atributos e as dependências da instância."""
         self._sct: Any = None
         if prefer_mss:
             try:

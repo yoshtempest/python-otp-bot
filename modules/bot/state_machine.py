@@ -13,6 +13,8 @@ class StateMachineMixin(BotBase):
     """Executa um passo por ciclo e delega o trabalho para os outros mixins."""
 
     def _step(self) -> None:
+        """Executa o tratador correspondente ao estado atual."""
+        # Cada estado tem uma função própria: o bot chama só a do momento.
         handlers: dict[State, Callable[[], None]] = {
             State.COMBAT: self._handle_combat,
             State.OPEN_LOOT: self._handle_open_loot,
@@ -22,6 +24,7 @@ class StateMachineMixin(BotBase):
         handlers[self.state]()
 
     def _handle_combat(self) -> None:
+        """Envia as teclas de ataque e verifica se o alvo morreu."""
         if not self.combat.tick(True):
             self._pause()
             return
@@ -47,6 +50,7 @@ class StateMachineMixin(BotBase):
                 self.death.disarm()
 
     def _track_enemy_movement(self, bar_visible: bool | None) -> None:
+        """Corrige a posição do alvo pelo movimento da barra."""
         if not cfg.TRACK_BAR_MOVEMENT or not self.mode_config.track_bar_movement:
             return
         if bar_visible is False:
@@ -72,10 +76,12 @@ class StateMachineMixin(BotBase):
             print(f"[morte] inimigo corrigido pela barra: {before} -> {after}")
 
     def _handle_open_loot(self) -> None:
+        """Abre o cadáver e procura o painel de loot."""
         self.combat.tick(False)
         self._open_loot()
 
     def _handle_collect(self) -> None:
+        """Coleta um item por vez enquanto o painel estiver aberto."""
         self.combat.tick(False)
         if self._panel is None:
             self._finish_loot()
@@ -92,6 +98,7 @@ class StateMachineMixin(BotBase):
             self._finish_loot()
 
     def _handle_close(self) -> None:
+        """Fecha o painel e avisa que a coleta terminou."""
         self.combat.tick(False)
         if self._panel is not None and not self.collector.close_panel(self._panel, self._can_work):
             print("Falha ao fechar o painel; estado será reiniciado.")

@@ -6,6 +6,8 @@ estratégia mora em seu próprio arquivo; aqui só há orquestração e configur
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytesseract
 
@@ -31,9 +33,9 @@ class LootDetector(
         self,
         capture: ScreenCapture,
         *,
-        panel_templates: tuple = (),
-        close_template=None,
-        empty_template=None,
+        panel_templates: tuple[str | Path, ...] = (),
+        close_template: str | Path | None = None,
+        empty_template: str | Path | None = None,
         template_threshold: float = 0.82,
         ocr_language: str = "eng",
         log_region: Region | None = None,
@@ -59,6 +61,7 @@ class LootDetector(
         use_contour_fallback: bool = False,
         tesseract_cmd: str | None = None,
     ) -> None:
+        """Guarda exemplos, limites e configuração da grade."""
         self.capture = capture
         self.panel_templates = tuple(panel_templates)
         self.close_template_path = close_template

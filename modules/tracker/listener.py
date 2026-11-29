@@ -13,10 +13,12 @@ class ListenerMixin(MouseTrackerBase):
     """Observa cliques e guarda a última posição candidata."""
 
     def start(self) -> None:
+        """Inicia o listener (teclado ou mouse)."""
         self._listener = mouse.Listener(on_click=self._on_click)
         self._listener.start()
 
     def stop(self) -> None:
+        """Para o listener e libera o recurso."""
         if self._listener is not None:
             self._listener.stop()
             self._listener.join(timeout=1.0)
@@ -25,6 +27,7 @@ class ListenerMixin(MouseTrackerBase):
     def _on_click(
         self, x: int, y: int, button: mouse.Button, pressed: bool
     ) -> None:
+        """Recebe cliques do mouse e guarda o candidato a inimigo."""
         if not pressed:
             return
         position = (int(x), int(y))

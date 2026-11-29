@@ -36,7 +36,7 @@ from modules.capture.capture import Region, ScreenCapture
 
 make_dpi_aware()
 
-FIELDS: tuple[dict, ...] = (
+FIELDS: tuple[dict[str, str], ...] = (
     {"key": "GAME_VIEW_REGION", "label": "Área do jogo (mapa)", "mode": "region"},
     {"key": "PANEL_REGION", "label": "Painel de loot inteiro", "mode": "region"},
     {"key": "PANEL_TEMPLATE_REGION", "label": "Topo/borda do painel", "mode": "region", "template": "loot_panel_top.png"},
@@ -53,6 +53,7 @@ class RegionPicker:
     """Janela transparente para arrastar um retângulo na tela."""
 
     def __init__(self, parent: tk.Tk, bounds: Region, mode: str) -> None:
+        """Cria a janela transparente da seleção."""
         self.result: Region | None = None
         self.mode = mode
         left, top, width, height = bounds
@@ -80,7 +81,8 @@ class RegionPicker:
         self.window.bind("<Escape>", self.on_cancel)
         self.canvas.focus_set()
 
-    def on_press(self, event) -> None:
+    def on_press(self, event: tk.Event) -> None:
+        """Marca o início do retângulo quando o botão é pressionado."""
         self.start = (event.x, event.y)
         if self.rect is not None:
             self.canvas.delete(self.rect)
@@ -88,12 +90,14 @@ class RegionPicker:
             event.x, event.y, event.x, event.y, outline="#ff3333", width=3
         )
 
-    def on_drag(self, event) -> None:
+    def on_drag(self, event: tk.Event) -> None:
+        """Atualiza o retângulo enquanto o mouse é arrastado."""
         if self.start is None or self.rect is None:
             return
         self.canvas.coords(self.rect, self.start[0], self.start[1], event.x, event.y)
 
-    def on_release(self, event) -> None:
+    def on_release(self, event: tk.Event) -> None:
+        """Finaliza o arraste e salva a região escolhida."""
         if self.start is None:
             return
         x1, y1 = self.start
@@ -109,13 +113,15 @@ class RegionPicker:
             )
         self.window.destroy()
 
-    def on_cancel(self, event=None) -> None:
+    def on_cancel(self, event: tk.Event | None = None) -> None:
+        """Cancela a seleção e fecha a janela."""
         self.result = None
         self.window.destroy()
 
 
 class CalibratorApp:
     def __init__(self) -> None:
+        """Monta a janela e carrega calibration.json."""
         self.capture = ScreenCapture()
         self.data = load_calibration()
         self.pending_images: dict[str, "cv2.typing.MatLike"] = {}
@@ -136,6 +142,7 @@ class CalibratorApp:
 
     # --------------------------------------------------------------- interface
     def _build(self) -> None:
+        """Monta todos os widgets da janela."""
         main = ttk.Frame(self.root, padding=12)
         main.pack(fill="both", expand=True)
 
@@ -202,6 +209,7 @@ class CalibratorApp:
         self._refresh()
 
     def _refresh(self) -> None:
+        """Atualiza log e botões a cada 150 milissegundos."""
         for field in FIELDS:
             key = field["key"]
             value = self.data.get(key)
@@ -224,7 +232,8 @@ class CalibratorApp:
         self.preview_text.configure(state="disabled")
 
     # ------------------------------------------------------------------ ações
-    def _select(self, field: dict) -> None:
+    def _select(self, field: dict[str, str]) -> None:
+        """Inicia a seleção visual do campo escolhido."""
         # A janela da interface tem fundo #F0F0F0 (240). Se ela estiver visível
         # na captura, o recorte sai todo branco. Esconde, deixa o Windows
         # redesenhar e só então captura o jogo.
@@ -278,6 +287,7 @@ class CalibratorApp:
         self._refresh()
 
     def _clear(self, key: str) -> None:
+        """Apaga o valor escolhido para um campo."""
         self.data.pop(key, None)
         for field in FIELDS:
             if field.get("template") and key == field["key"]:
@@ -285,6 +295,7 @@ class CalibratorApp:
         self._refresh()
 
     def _save(self) -> None:
+        """Salva a calibração em calibration.json."""
         # O bot não usa mais X/Y fixo; estas medidas só servem para capturar
         # os exemplos em assets/. A barra do alvo é opcional.
         required = ("PANEL_TEMPLATE_REGION", "CLOSE_BUTTON_REGION",
@@ -320,10 +331,12 @@ class CalibratorApp:
         )
 
     def run(self) -> None:
+        """Mantém a janela aberta e atualiza a interface."""
         self.root.mainloop()
 
 
 def main() -> None:
+    """Ponto de entrada: configura o ambiente e executa o programa."""
     CalibratorApp().run()
 
 

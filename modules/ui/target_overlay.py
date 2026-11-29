@@ -19,6 +19,7 @@ class TargetOverlay:
     """Quadrado sobre o inimigo: azul ao selecionar, vermelho ao abater."""
 
     def __init__(self, parent: tk.Tk, size: int = 56) -> None:
+        """Cria a janela transparente do marcador."""
         self.size = size
         self.width = size + 8
         self.height = size + 26
@@ -29,6 +30,7 @@ class TargetOverlay:
 
         self._transparent = False
         try:
+            # No Windows, essa opção torna a cor escolhida invisível.
             self.window.attributes("-transparentcolor", _TRANSPARENT)
             background = _TRANSPARENT
             self._transparent = True
@@ -113,10 +115,12 @@ class TargetOverlay:
         self.window.lift()
 
     def hide(self) -> None:
+        """Esconde o marcador sem destruir a janela."""
         self.canvas.delete("marker")
         self.window.withdraw()
 
     def destroy(self) -> None:
+        """Fecha a janela do marcador."""
         try:
             self.window.destroy()
         except tk.TclError:

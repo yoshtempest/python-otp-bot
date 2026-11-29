@@ -11,6 +11,7 @@ class LayoutMixin(GuiBase):
     """Cria o layout: título, seleção de modo, botões e log."""
 
     def _build(self) -> None:
+        """Monta todos os widgets da janela."""
         self.root.title("Bot OTP — escolha o modo")
         self.root.geometry("620x420")
         self.root.resizable(False, False)
@@ -30,6 +31,7 @@ class LayoutMixin(GuiBase):
         self._set_radios("normal")
 
     def _build_modes(self, parent: ttk.Frame) -> None:
+        """Cria os botões de rádio, um para cada modo disponível."""
         frame = ttk.LabelFrame(parent, text="Tipo de bot", padding=10)
         frame.pack(fill="x")
 
@@ -49,6 +51,7 @@ class LayoutMixin(GuiBase):
             ).grid(row=index * 2 + 1, column=0, sticky="w", pady=(0, 8))
 
     def _build_controls(self, parent: ttk.Frame) -> None:
+        """Cria os botões Iniciar, Parar e Sair."""
         controls = ttk.Frame(parent)
         controls.pack(fill="x", pady=10)
 
@@ -68,10 +71,12 @@ class LayoutMixin(GuiBase):
         self.status.pack(anchor="w", pady=(0, 8))
 
     def _build_log(self, parent: ttk.Frame) -> None:
+        """Cria a área de texto onde os Prints aparecem."""
         ttk.Label(parent, text="Log:").pack(anchor="w")
         self.log = ScrolledText(parent, height=12, state="disabled", wrap="word")
         self.log.pack(fill="both", expand=True)
 
     def _set_radios(self, state: str) -> None:
+        """Habilita ou desabilita a escolha de modo."""
         for button in self.mode_buttons:
             button.configure(state=state)

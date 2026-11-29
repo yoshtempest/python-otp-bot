@@ -18,6 +18,7 @@ class GeometryMixin(LootDetectorBase):
     """Valida moldura, localiza o painel por Hough e monta a grade."""
 
     def _valid(self, panel: LootPanel, bounds: Region) -> bool:
+        """Valida o tamanho e a posição do painel encontrado."""
         left, top, width, height = bounds
         min_w, min_h = self.panel_min_size
         max_w, max_h = self.panel_max_size
@@ -48,6 +49,7 @@ class GeometryMixin(LootDetectorBase):
         rows, cols = edges.shape
 
         def band(lines: list[np.ndarray]) -> bool:
+            """Conta pixels de borda em uma faixa do recorte."""
             best = max(
                 (float(np.mean(line > 0)) for line in lines if line.size),
                 default=0.0,

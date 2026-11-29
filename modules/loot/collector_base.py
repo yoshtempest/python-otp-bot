@@ -43,26 +43,32 @@ class LootCollectorBase:
         panel: LootPanel,
         should_continue: Callable[[], bool],
     ) -> CollectResult:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def close_panel(
         self, panel: LootPanel, should_continue: Callable[[], bool]
     ) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     # ------------------------------------------------------------ interno
     def _occupied_cells(
         self, screenshot: np.ndarray, cells: list[LootCell]
     ) -> list[LootCell]:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _cell_score(self, screenshot: np.ndarray, cell: LootCell) -> float:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _is_occupied(self, screenshot: np.ndarray, cell: LootCell) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _cell_image(self, screenshot: np.ndarray, cell: LootCell) -> np.ndarray:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _save_debug(
@@ -73,4 +79,5 @@ class LootCollectorBase:
         occupied: list[LootCell],
         step: int,
     ) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError

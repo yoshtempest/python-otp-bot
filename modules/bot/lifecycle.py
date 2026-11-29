@@ -15,6 +15,7 @@ class LifecycleMixin(BotBase):
     """Controla listeners, console e o laço de execução."""
 
     def run(self) -> None:
+        """Inicia os listeners e mantém o loop principal até o usuário sair."""
         self._warn_calibration()
         self._start_listeners()
         self._print_instructions()
@@ -27,6 +28,7 @@ class LifecycleMixin(BotBase):
             print("Bot encerrado.")
 
     def _start_listeners(self) -> None:
+        """Registra F6, ESC e o listener de cliques do mouse."""
         if self.mode_config.uses_mouse:
             self.tracker.start()
         self._hotkeys = pynput_keyboard.GlobalHotKeys(
@@ -35,12 +37,14 @@ class LifecycleMixin(BotBase):
         self._hotkeys.start()
 
     def _stop_listeners(self) -> None:
+        """Remove os listeners para não deixar teclas presas."""
         self.tracker.stop()
         if self._hotkeys is not None:
             self._hotkeys.stop()
             self._hotkeys = None
 
     def _print_instructions(self) -> None:
+        """Mostra no console como usar o modo escolhido."""
         print(f"Bot pronto. Modo: {self.mode_config.label}")
         print("F6: ligar/desligar | ESC: encerrar")
         if self.mode_config.uses_loot:
@@ -54,6 +58,7 @@ class LifecycleMixin(BotBase):
         print("PyAutoGUI: mouse no canto superior esquerdo pausa o bot.")
 
     def _warn_calibration(self) -> None:
+        """Avisa quando falta algum exemplo de imagem em assets/."""
         if not self.mode_config.uses_loot:
             return
         pw, ph = cfg.PANEL_SIZE_FROM_TEMPLATE
@@ -70,6 +75,7 @@ class LifecycleMixin(BotBase):
             )
 
     def _main_loop(self) -> None:
+        """Repete o passo atual até o usuário pedir para sair."""
         while not self.shutdown.is_set():
             if self.running.is_set():
                 try:

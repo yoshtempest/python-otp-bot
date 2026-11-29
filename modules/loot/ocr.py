@@ -19,6 +19,7 @@ class OcrMixin(LootDetectorBase):
     """Procura o título "Loot:" e ignora o texto do chat."""
 
     def _ocr_anchor(self, image: np.ndarray, bounds: Region) -> Point | None:
+        """Usa o texto da tela como pista para o painel."""
         if self._ocr_broken:
             return None
         try:
@@ -51,6 +52,7 @@ class OcrMixin(LootDetectorBase):
         return None
 
     def _panel_from_ocr(self, image: np.ndarray, bounds: Region) -> LootPanel | None:
+        """Calcula o painel a partir da âncora de texto."""
         anchor = self._ocr_anchor(image, bounds)
         if anchor is None:
             return None

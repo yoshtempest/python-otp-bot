@@ -56,97 +56,127 @@ class BotBase:
 
     #montagem
     def _configure_pyautogui(self) -> None:
+        """Aplica pausa e fail-safe do PyAutoGUI a partir do config."""
         raise NotImplementedError
 
     def _build_all(self) -> None:
+        """Cria todos os componentes usados pelo bot."""
         raise NotImplementedError
 
     #controle de entrada
     def toggle(self) -> None:
+        """Liga ou pausa o bot (tecla F6)."""
         raise NotImplementedError
 
     def _pause(self) -> None:
+        """Pausa o bot e avisa o usuário no log."""
         raise NotImplementedError
 
     def click(self, point: Point, button: str) -> None:
+        """Envia um clique sintético, se o modo permitir."""
         raise NotImplementedError
 
     def _click_pynput(self, point: Point, button: str) -> None:
+        """Envia o clique usando o backend pynput."""
         raise NotImplementedError
 
     def press_escape_safely(self) -> None:
+        """Tenta pressionar ESC para fechar chat ou campo de texto."""
         raise NotImplementedError
 
     def _request_exit(self) -> None:
+        """Marca o encerramento do programa (tecla ESC)."""
         raise NotImplementedError
 
     def _can_work(self) -> bool:
+        """Indica se o bot está ativo e pode agir."""
         raise NotImplementedError
 
     def _on_enemy_selected(self, position: Point) -> None:
+        """Valida o clique do usuário e arma a detecção de morte."""
         raise NotImplementedError
 
     #ciclo de vida
     def run(self) -> None:
+        """Inicia os listeners e mantém o loop principal até o usuário sair."""
         raise NotImplementedError
 
     def _start_listeners(self) -> None:
+        """Registra F6, ESC e o listener de cliques do mouse."""
         raise NotImplementedError
 
     def _stop_listeners(self) -> None:
+        """Remove os listeners para não deixar teclas presas."""
         raise NotImplementedError
 
     def _print_instructions(self) -> None:
+        """Mostra no console como usar o modo escolhido."""
         raise NotImplementedError
 
     def _warn_calibration(self) -> None:
+        """Avisa quando falta algum exemplo de imagem em assets/."""
         raise NotImplementedError
 
     def _main_loop(self) -> None:
+        """Repete o passo atual até o usuário pedir para sair."""
         raise NotImplementedError
 
     #máquina de estados
     def _step(self) -> None:
+        """Executa o tratador correspondente ao estado atual."""
         raise NotImplementedError
 
     def _handle_combat(self) -> None:
+        """Envia as teclas de ataque e verifica se o alvo morreu."""
         raise NotImplementedError
 
     def _track_enemy_movement(self, bar_visible: bool | None) -> None:
+        """Corrige a posição do alvo pelo movimento da barra."""
         raise NotImplementedError
 
     def _handle_open_loot(self) -> None:
+        """Abre o cadáver e procura o painel de loot."""
         raise NotImplementedError
 
     def _handle_collect(self) -> None:
+        """Coleta um item por vez enquanto o painel estiver aberto."""
         raise NotImplementedError
 
     def _handle_close(self) -> None:
+        """Fecha o painel e avisa que a coleta terminou."""
         raise NotImplementedError
 
     #fluxo do loot
     def _open_loot(self) -> None:
+        """Valida a posição, abre o loot e muda para o estado de coleta."""
         raise NotImplementedError
 
     def _prepare_loot(self) -> None:
+        """Prepara o mouse e bloqueia novos cliques do usuário."""
         raise NotImplementedError
 
     def _open_panel(self, position: Point) -> LootPanel | None:
+        """Clica no cadáver e espera o painel aparecer."""
         raise NotImplementedError
 
     def _retry_point(self, position: Point, offset: tuple[int, int]) -> Point:
+        """Calcula um ponto próximo ao cadáver para nova tentativa."""
         raise NotImplementedError
 
     def _clickable(self, point: Point) -> bool:
+        """Bloqueia cliques fora da área do jogo ou sobre a interface."""
         raise NotImplementedError
 
     def _finish_loot(self) -> None:
+        """Encerra a coleta e volta ao combate."""
         raise NotImplementedError
 
     def _return_to_combat(
         self, message: str | None = None, *, clear_position: bool = True
     ) -> None:
+        """Restaura o mouse e volta ao estado de combate."""
         raise NotImplementedError
 
     def _restore_mouse(self) -> None:
+        """Devolve o cursor à posição anterior ao loot."""
         raise NotImplementedError

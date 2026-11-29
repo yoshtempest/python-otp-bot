@@ -15,6 +15,7 @@ class BotApp(LayoutMixin, RunnerMixin, LogMixin, GuiBase):
     """Janela única: layout + log + execução do bot."""
 
     def __init__(self) -> None:
+        """Cria a janela, os widgets e o relógio de atualização."""
         self.root = tk.Tk()
         self.selected = tk.StringVar(value=DEFAULT_MODE.value)
 
@@ -30,5 +31,6 @@ class BotApp(LayoutMixin, RunnerMixin, LogMixin, GuiBase):
 
 
 def main() -> None:
+    """Ajusta o DPI e abre a janela do bot."""
     make_dpi_aware()
     BotApp().root.mainloop()

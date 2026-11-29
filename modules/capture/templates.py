@@ -42,6 +42,7 @@ class TemplateMixin(ScreenCaptureBase):
 
     @staticmethod
     def load_template(path: Path | str) -> np.ndarray | None:
+        """Carrega um exemplo de imagem de assets/."""
         path = Path(path)
         if not path.is_file():
             return None

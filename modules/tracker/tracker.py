@@ -43,6 +43,7 @@ class MouseTracker(
         suppression_seconds: float = 0.25,
         synthetic_tolerance: int = 6,
     ) -> None:
+        """Cria travamento, listener e estado do rastreador."""
         self.select_button = getattr(
             mouse.Button, select_button.lower(), mouse.Button.left
         )

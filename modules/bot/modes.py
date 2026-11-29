@@ -34,6 +34,8 @@ class ModeConfig:
     show_target: bool      # desenha o marcador do alvo na tela
 
 
+# Toda interface lê esta tabela: basta adicionar uma entrada aqui para que um
+# novo modo apareça sozinho nos botões de rádio.
 MODES: dict[BotMode, ModeConfig] = {
     BotMode.KEYBOARD_MOUSE: ModeConfig(
         key=BotMode.KEYBOARD_MOUSE,
@@ -57,6 +59,7 @@ MODES: dict[BotMode, ModeConfig] = {
         track_bar_movement=False,
         show_target=False,
     ),
+    # TESTER: observa o clique e a morte, mas não devolve nenhum clique ao jogo.
     BotMode.TESTER: ModeConfig(
         key=BotMode.TESTER,
         label="Tester (marcar alvo)",

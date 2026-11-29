@@ -15,6 +15,7 @@ class ClosingMixin(LootCollectorBase):
     def close_panel(
         self, panel: LootPanel, should_continue: Callable[[], bool]
     ) -> bool:
+        """Clica no X para fechar o painel."""
         if self.detector.find() is None:
             # O painel pode ter fechado sozinho ao coletar o último item.
             print("Painel já estava fechado.")

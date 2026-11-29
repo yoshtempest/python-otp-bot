@@ -17,12 +17,14 @@ import time
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 from modules.dpi import make_dpi_aware
 from modules.capture.capture import Region, ScreenCapture
 
 
-def select_region(image) -> Region | None:
+def select_region(image: np.ndarray) -> Region | None:
+    """Mostra a imagem e devolve o retângulo desenhado pelo usuário."""
     start = None
     current = None
     dragging = False
@@ -33,7 +35,10 @@ def select_region(image) -> Region | None:
     display_w = max(1, int(image.shape[1] * display_scale))
     display_h = max(1, int(image.shape[0] * display_scale))
 
-    def on_mouse(event: int, x: int, y: int, flags: int, param) -> None:
+    def on_mouse(
+        event: int, x: int, y: int, flags: int, param: object | None
+    ) -> None:
+        """Callback do OpenCV: acompanha o arraste do mouse."""
         nonlocal start, current, dragging, done
         x = min(image.shape[1] - 1, int(x / display_scale))
         y = min(image.shape[0] - 1, int(y / display_scale))
@@ -82,6 +87,7 @@ def select_region(image) -> Region | None:
 
 
 def main() -> None:
+    """Ponto de entrada: configura o ambiente e executa o programa."""
     make_dpi_aware()
     parser = argparse.ArgumentParser(description="Captura templates para o bot.")
     parser.add_argument("name", help="nome do arquivo em assets/ (sem extensão)")

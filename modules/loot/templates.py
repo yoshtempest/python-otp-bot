@@ -55,6 +55,7 @@ class TemplateMixin(LootDetectorBase):
     def _panel_from_template(
         self, image: np.ndarray, bounds: Region
     ) -> LootPanel | None:
+        """Localiza o painel usando o exemplo do topo."""
         for path in self.panel_templates:
             template = self.capture.load_template(path)
             if template is None:
@@ -85,6 +86,7 @@ class TemplateMixin(LootDetectorBase):
     def _panel_from_close_template(
         self, image: np.ndarray, bounds: Region
     ) -> LootPanel | None:
+        """Tenta localizar o painel a partir do botão X."""
         template = (
             self.capture.load_template(self.close_template_path)
             if self.close_template_path
@@ -116,6 +118,7 @@ class TemplateMixin(LootDetectorBase):
     def _close_button_from_template(
         self, panel: LootPanel, image: np.ndarray
     ) -> Point | None:
+        """Localiza o X pelo exemplo de imagem."""
         template = (
             self.capture.load_template(self.close_template_path)
             if self.close_template_path

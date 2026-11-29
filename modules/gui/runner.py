@@ -16,6 +16,7 @@ class RunnerMixin(GuiBase):
     """Inicia, para e acompanha o bot sem travar o Tkinter."""
 
     def _selected_mode(self) -> BotMode | None:
+        """Lê o modo escolhido nos botões de rádio."""
         try:
             return BotMode(self.selected.get())
         except ValueError:
@@ -23,6 +24,7 @@ class RunnerMixin(GuiBase):
             return None
 
     def _setup_overlay(self) -> None:
+        """Cria ou remove a janela do marcador conforme o modo."""
         assert self.bot is not None
         if self.overlay is not None and not self.bot.mode_config.show_target:
             self.overlay.destroy()
@@ -31,6 +33,7 @@ class RunnerMixin(GuiBase):
             self.overlay = TargetOverlay(self.root)
 
     def _start(self) -> None:
+        """Cria o bot e inicia a thread que o executa."""
         if self.thread is not None and self.thread.is_alive():
             return
 
@@ -54,6 +57,7 @@ class RunnerMixin(GuiBase):
         self.status.configure(text="Iniciando...", foreground="#006600")
 
     def _run_bot(self) -> None:
+        """Executa o bot e avisa a janela se houver erro."""
         assert self.bot is not None
         try:
             self.bot.run()
@@ -62,9 +66,11 @@ class RunnerMixin(GuiBase):
 
     def _on_bot_event(self, name: str, payload: object) -> None:
         """Chamada pela thread do bot: só enfileira, nunca toca no Tkinter."""
+        # Tkinter só aceita uso na thread da janela. A fila faz a ponte segura.
         self.events.put((name, payload))
 
     def _drain_events(self) -> None:
+        """Aplica os eventos do bot no marcador visual."""
         while True:
             try:
                 name, payload = self.events.get_nowait()
@@ -78,6 +84,7 @@ class RunnerMixin(GuiBase):
                 self.overlay.show(payload, killed=name == "enemy_killed")
 
     def _stop(self) -> None:
+        """Pede para o bot parar e esconde o marcador."""
         if self.overlay is not None:
             self.overlay.hide()
         if self.bot is None:
@@ -87,6 +94,7 @@ class RunnerMixin(GuiBase):
         self.status.configure(text="Encerrando...", foreground="#990000")
 
     def _on_close(self) -> None:
+        """Para o bot, libera recursos e fecha a janela."""
         self._stop()
         if self.thread is not None and self.thread.is_alive():
             self.thread.join(timeout=2.0)
@@ -97,6 +105,7 @@ class RunnerMixin(GuiBase):
         self.root.destroy()
 
     def _refresh(self) -> None:
+        """Atualiza log e botões a cada 150 milissegundos."""
         self._drain_log()
         self._drain_events()
 
@@ -105,6 +114,7 @@ class RunnerMixin(GuiBase):
         self.root.after(150, self._refresh)
 
     def _sync_controls(self, alive: bool) -> None:
+        """Ajusta botões e status conforme o bot está ativo ou parado."""
         if not alive and self.bot is not None:
             self._restore_stdout()
             self.start_button.configure(state="normal")

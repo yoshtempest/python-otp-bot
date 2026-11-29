@@ -18,6 +18,7 @@ class InputMixin(BotBase):
     """Lida com F6/ESC, cliques injetados e eventos de seleção do usuário."""
 
     def toggle(self) -> None:
+        """Liga ou pausa o bot (tecla F6)."""
         if self.running.is_set():
             self._pause()
             print("\nBOT DESATIVADO")
@@ -32,6 +33,7 @@ class InputMixin(BotBase):
         print("\nBOT ATIVADO")
 
     def _pause(self) -> None:
+        """Pausa o bot e avisa o usuário no log."""
         self.running.clear()
         self.tracker.set_enabled(False)
 
@@ -57,6 +59,7 @@ class InputMixin(BotBase):
                 print("Clique enviado.")
 
     def _click_pynput(self, point: Point, button: str) -> None:
+        """Envia o clique usando o backend pynput."""
         target = pynput_mouse.Button.left if button == "left" else pynput_mouse.Button.right
         controller = pynput_mouse.Controller()
         controller.move(int(point[0]), int(point[1]))
@@ -74,14 +77,17 @@ class InputMixin(BotBase):
             print(f"Falha ao enviar ESC para o jogo: {exc}")
 
     def _request_exit(self) -> None:
+        """Marca o encerramento do programa (tecla ESC)."""
         if time.monotonic() < self._suppress_exit_until:
             return
         self.shutdown.set()
 
     def _can_work(self) -> bool:
+        """Indica se o bot está ativo e pode agir."""
         return self.running.is_set() and not self.shutdown.is_set()
 
     def _on_enemy_selected(self, position: Point) -> None:
+        """Valida o clique do usuário e arma a detecção de morte."""
         print(f"Inimigo confirmado em {position}; detecção de morte armada.")
         self.death.arm()
         if self.mode_config.show_target:

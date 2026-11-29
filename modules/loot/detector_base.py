@@ -19,7 +19,7 @@ class LootDetectorBase:
 
     capture: ScreenCapture
 
-    panel_templates: tuple
+    panel_templates: tuple[str | Path, ...]
     close_template_path: Path | str | None
     empty_template_path: Path | str | None
     template_threshold: float
@@ -55,55 +55,70 @@ class LootDetectorBase:
 
     # ------------------------------------------------------------- API pública
     def find(self, image: np.ndarray | None = None) -> LootPanel | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def find_close_button(self, panel: LootPanel, image: np.ndarray | None = None) -> Point:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def cell_rects(self, panel: LootPanel) -> list[LootCell]:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     # ------------------------------------------------------------ templates
     def _panel_from_template(self, image: np.ndarray, bounds: Region) -> LootPanel | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _panel_from_close_template(
         self, image: np.ndarray, bounds: Region
     ) -> LootPanel | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _close_button_from_template(
         self, panel: LootPanel, image: np.ndarray
     ) -> Point | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _sync_grid_from_template(self, image: np.ndarray, panel: LootPanel) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     # ------------------------------------------------------------------ OCR
     def _ocr_anchor(self, image: np.ndarray, bounds: Region) -> Point | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _panel_from_ocr(self, image: np.ndarray, bounds: Region) -> LootPanel | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     # ------------------------------------------------------------- geometria
     def _valid(self, panel: LootPanel, bounds: Region) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _has_frame(self, image: np.ndarray, panel: LootPanel) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _frame_score(self, image: np.ndarray, panel: LootPanel) -> int:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _by_contours(self, image: np.ndarray, bounds: Region) -> LootPanel | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _close_button_fallback(self, panel: LootPanel) -> Point:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _log_panel(self, origin: str, panel: LootPanel, score: float | None = None) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     @staticmethod

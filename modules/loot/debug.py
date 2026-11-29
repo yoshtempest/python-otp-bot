@@ -20,6 +20,7 @@ class DebugMixin(LootCollectorBase):
         occupied: list[LootCell],
         step: int,
     ) -> None:
+        """Salva imagem de depuração da célula ou da tela."""
         if not self.save_debug:
             return
         output = screenshot.copy()

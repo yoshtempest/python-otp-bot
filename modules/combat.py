@@ -16,12 +16,20 @@ import pyautogui
 
 
 class GameWindow(Protocol):
+    """Janela do jogo usada apenas para focar o cliente antes das teclas."""
+
     @property
-    def isMinimized(self) -> bool: ...
+    def isMinimized(self) -> bool:
+        """Indica se a janela do jogo está minimizada."""
+        ...
 
-    def restore(self) -> None: ...
+    def restore(self) -> None:
+        """Restaura a janela minimizada."""
+        ...
 
-    def activate(self) -> None: ...
+    def activate(self) -> None:
+        """Traz a janela do jogo para o primeiro plano."""
+        ...
 
 
 class CombatController:
@@ -39,6 +47,7 @@ class CombatController:
         escape_before_attack: bool = True,
         escape_callback: Callable[[], None] | None = None,
     ) -> None:
+        """Prepara os atributos e as dependências da instância."""
         self.keys = tuple(keys)
         self.interval = interval
         self.hold_seconds = hold_seconds
@@ -51,6 +60,7 @@ class CombatController:
         self.next_press_at = 0.0
 
     def resume(self) -> None:
+        """Faz o próximo ciclo de teclas acontecer imediatamente."""
         self.next_press_at = time.monotonic()
 
     def tick(self, active: bool) -> bool:
@@ -74,6 +84,7 @@ class CombatController:
         return True
 
     def press_once(self) -> None:
+        """Pressiona U, I, O e P uma vez."""
         self._focus_game_window()
         if self.escape_before_attack and self.escape_callback is not None:
             self.escape_callback()
@@ -103,6 +114,7 @@ class CombatController:
                 keyboard_lib.release(key)
 
     def _focus_game_window(self) -> None:
+        """Foca a janela do jogo quando GAME_WINDOW_TITLE está preenchido."""
         if not self.window_title:
             return
         try:

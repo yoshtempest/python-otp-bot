@@ -33,55 +33,73 @@ class GuiBase:
 
     # ------------------------------------------------------------- contrato
     def _build(self) -> None:
+        """Monta todos os widgets da janela."""
         raise NotImplementedError
 
     def _build_modes(self, parent: ttk.Frame) -> None:
+        """Cria os botões de rádio, um para cada modo disponível."""
         raise NotImplementedError
 
     def _build_controls(self, parent: ttk.Frame) -> None:
+        """Cria os botões Iniciar, Parar e Sair."""
         raise NotImplementedError
 
     def _build_log(self, parent: ttk.Frame) -> None:
+        """Cria a área de texto onde os prints aparecem."""
         raise NotImplementedError
 
     def _set_radios(self, state: str) -> None:
+        """Habilita ou desabilita a escolha de modo."""
         raise NotImplementedError
 
     def _init_logging(self) -> None:
+        """Cria as filas de mensagens e eventos da janela."""
         raise NotImplementedError
 
     def _start_capture(self) -> None:
+        """Redireciona print() para a fila da janela."""
         raise NotImplementedError
 
     def _restore_stdout(self) -> None:
+        """Devolve print() ao terminal original."""
         raise NotImplementedError
 
     def _append_log(self, text: str) -> None:
+        """Escreve um texto na área de log."""
         raise NotImplementedError
 
     def _drain_log(self) -> None:
+        """Passa as mensagens da fila para a área de log."""
         raise NotImplementedError
 
     def _drain_events(self) -> None:
+        """Aplica os eventos do bot no marcador visual."""
         raise NotImplementedError
 
     def _start(self) -> None:
+        """Cria o bot e inicia a thread que o executa."""
         raise NotImplementedError
 
     def _run_bot(self) -> None:
+        """Executa o bot e avisa a janela se houver erro."""
         raise NotImplementedError
 
     def _on_bot_event(self, name: str, payload: object) -> None:
+        """Recebe eventos da thread do bot e os coloca na fila."""
         raise NotImplementedError
 
     def _stop(self) -> None:
+        """Pede para o bot parar e esconde o marcador."""
         raise NotImplementedError
 
     def _on_close(self) -> None:
+        """Para o bot, libera recursos e fecha a janela."""
         raise NotImplementedError
 
     def _refresh(self) -> None:
+        """Atualiza log e botões a cada 150 milissegundos."""
         raise NotImplementedError
 
     def _sync_controls(self, alive: bool) -> None:
+        """Ajusta botões e status conforme o bot está ativo ou parado."""
         raise NotImplementedError

@@ -17,6 +17,7 @@ class LootFlowMixin(BotBase):
     """Isola tudo que acontece entre a morte e a retomada do combate."""
 
     def _open_loot(self) -> None:
+        """Valida a posição, abre o loot e muda para o estado de coleta."""
         position = self.tracker.last_enemy_position
         if position is None:
             print("Sem posição de inimigo; voltando ao combate.")
@@ -48,6 +49,7 @@ class LootFlowMixin(BotBase):
         self.state = State.COLLECT
 
     def _prepare_loot(self) -> None:
+        """Prepara o mouse e bloqueia novos cliques do usuário."""
         # Cliques do usuário não podem virar "inimigo" durante o loot.
         self.tracker.set_enabled(False)
         if cfg.RESTORE_MOUSE_AFTER_LOOT:
@@ -83,6 +85,7 @@ class LootFlowMixin(BotBase):
         return None
 
     def _retry_point(self, position: Point, offset: tuple[int, int]) -> Point:
+        """Calcula um ponto próximo ao cadáver para nova tentativa."""
         left, top, width, height = self.capture.bounds
         return (
             min(max(position[0] + offset[0], left), left + width - 1),
@@ -103,6 +106,7 @@ class LootFlowMixin(BotBase):
         return True
 
     def _finish_loot(self) -> None:
+        """Encerra a coleta e volta ao combate."""
         self._return_to_combat(
             "Coleta finalizada — combate retomado.",
             clear_position=cfg.RESET_AFTER_LOOT,
@@ -111,6 +115,7 @@ class LootFlowMixin(BotBase):
     def _return_to_combat(
         self, message: str | None = None, *, clear_position: bool = True
     ) -> None:
+        """Restaura o mouse e volta ao estado de combate."""
         self._restore_mouse()
         self.tracker.block_regions(())
         if clear_position:
@@ -125,6 +130,7 @@ class LootFlowMixin(BotBase):
             print(message)
 
     def _restore_mouse(self) -> None:
+        """Devolve o cursor à posição anterior ao loot."""
         if not (cfg.RESTORE_MOUSE_AFTER_LOOT and self._mouse_before_loot is not None):
             return
         try:

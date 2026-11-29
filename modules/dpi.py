@@ -6,6 +6,7 @@ import platform
 
 
 def make_dpi_aware() -> None:
+    """Avisa o Windows que a janela usa coordenadas em pixels reais."""
     if platform.system() != "Windows":
         return
 

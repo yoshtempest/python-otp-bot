@@ -18,6 +18,7 @@ class MovementMixin(MouseTrackerBase):
         min_delta: int,
         max_delta: int,
     ) -> None:
+        """Move a posição do inimigo conforme a barra se deslocou."""
         dx = detected_bar[0] - expected_bar[0]
         dy = detected_bar[1] - expected_bar[1]
         distance = math.hypot(dx, dy)
@@ -43,6 +44,7 @@ class MovementMixin(MouseTrackerBase):
                     self.pending_position = moved
 
     def _allowed_position(self, position: Point) -> bool:
+        """Verifica se a nova posição é plausível."""
         if self.game_region is not None and not self._inside(position, self.game_region):
             return False
         return not any(self._inside(position, region) for region in self.ignored_regions)

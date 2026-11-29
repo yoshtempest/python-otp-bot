@@ -35,21 +35,27 @@ class MouseTrackerBase:
 
     # ------------------------------------------------------------- API pública
     def start(self) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def stop(self) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def set_enabled(self, enabled: bool) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def block_regions(self, regions: tuple[Region, ...]) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def clear_position(self) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def clear_pending(self) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def shift_position(
@@ -59,27 +65,34 @@ class MouseTrackerBase:
         min_delta: int,
         max_delta: int,
     ) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def ignore_synthetic_clicks(self, point: Point, button: str) -> Iterator[None]:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def update(self, bar_visible: bool | None) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     # ------------------------------------------------------------ interno
     def _on_click(
         self, x: int, y: int, button: mouse.Button, pressed: bool
     ) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _position_allowed(self, position: Point) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _is_synthetic(self, button: mouse.Button, position: Point) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _allowed_position(self, position: Point) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     @staticmethod

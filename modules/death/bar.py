@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 
 import cv2
+import numpy as np
 
 from modules.capture.capture import Point
 from modules.death.detector_base import DeathDetectorBase
@@ -43,7 +44,7 @@ class HealthBarMixin(DeathDetectorBase):
             return None
         return (x, y, w, h)
 
-    def _load_bar_template(self):
+    def _load_bar_template(self) -> np.ndarray | None:
         """Carrega o exemplo uma vez; troca o arquivo sem precisar reiniciar."""
         if not self.bar_template_path:
             return None
@@ -59,7 +60,9 @@ class HealthBarMixin(DeathDetectorBase):
         """True quando há um exemplo de barra para guiar o rastreamento."""
         return self._load_bar_template() is not None
 
-    def _bar_from_template(self, image=None, expected: Point | None = None) -> Point | None:
+    def _bar_from_template(
+        self, image: np.ndarray | None = None, expected: Point | None = None
+    ) -> Point | None:
         """Caso o exemplo da barra perto do alvo; não aceita barra distante."""
         template = self._load_bar_template()
         if template is None:
@@ -95,7 +98,7 @@ class HealthBarMixin(DeathDetectorBase):
         return best
 
     def _color_bar_position(
-        self, crop, region: tuple[int, int, int, int]
+        self, crop: np.ndarray, region: tuple[int, int, int, int]
     ) -> Point | None:
         """Último recurso: mancha horizontal dentro do recorte local."""
         x, y, w, h = region
@@ -122,6 +125,8 @@ class HealthBarMixin(DeathDetectorBase):
 
     def _observe_bar(self) -> tuple[bool | None, Point | None]:
         """Uma única observação por tick, compartilhada por todas as pistas."""
+        # Vários trechos perguntam pela barra no mesmo instante; o cache evita
+        # repetir a captura e a busca da imagem várias vezes por ciclo.
         now = time.monotonic()
         cached = getattr(self, "_bar_cache", None)
         if cached is not None and now - cached[0] <= _CACHE_SECONDS:

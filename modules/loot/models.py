@@ -17,9 +17,11 @@ class LootPanel:
     h: int
 
     def region(self) -> Region:
+        """Devolve (x, y, largura, altura) do objeto."""
         return (self.x, self.y, self.w, self.h)
 
     def contains(self, point: Point) -> bool:
+        """Indica se o ponto está dentro do painel."""
         x, y = point
         return self.x <= x < self.x + self.w and self.y <= y < self.y + self.h
 
@@ -35,9 +37,11 @@ class LootCell:
     h: int
 
     def region(self) -> Region:
+        """Devolve (x, y, largura, altura) do objeto."""
         return (self.x, self.y, self.w, self.h)
 
     def center(self) -> Point:
+        """Devolve o centro da célula."""
         return (self.x + self.w // 2, self.y + self.h // 2)
 
 

@@ -46,6 +46,7 @@ class OccupancyMixin(LootCollectorBase):
         return edges + variance
 
     def _is_occupied(self, screenshot: np.ndarray, cell: LootCell) -> bool:
+        """Indica se a célula contém um item."""
         image = self._cell_image(screenshot, cell)
 
         if self.empty_template is not None:
@@ -67,6 +68,7 @@ class OccupancyMixin(LootCollectorBase):
         return edges >= self.edge_threshold or variance >= self.variance_threshold
 
     def _cell_image(self, screenshot: np.ndarray, cell: LootCell) -> np.ndarray:
+        """Recorta a imagem de uma célula da grade."""
         # ``grab()`` devolve a imagem recortada ao bounds; as células vêm em
         # coordenadas globais. Converter evita erro em desktop virtual.
         left, top, _, _ = self.capture.bounds

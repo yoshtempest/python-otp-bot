@@ -13,6 +13,7 @@ from modules.capture.capture import ScreenCapture
 
 
 def main() -> None:
+    """Ponto de entrada: configura o ambiente e executa o programa."""
     print("=== Configuração ===")
     print("TESSERACT_CMD:", config.TESSERACT_CMD)
     print("LOG_REGION:", config.LOG_REGION)

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from modules.tracker.tracker import MouseTracker
-from modules.capture.capture import Point, Region, ScreenCapture
+from modules.capture.capture import ColorRanges, Point, Region, ScreenCapture
 
 
 class DeathDetectorBase:
@@ -26,7 +26,7 @@ class DeathDetectorBase:
 
     health_check_enabled: bool
     bar_search_offset: tuple[int, int, int, int]
-    bar_color_ranges: tuple
+    bar_color_ranges: ColorRanges
     bar_min_pixels: int
     bar_template_path: Path | str | None
     bar_template_threshold: float
@@ -48,40 +48,52 @@ class DeathDetectorBase:
 
     # ------------------------------------------------------------- API pública
     def arm(self) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def disarm(self) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def check(self) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     # -------------------------------------------------------------- pistas
     def loot_message_visible(self) -> bool | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def target_bar_visible(self) -> bool | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     # ------------------------------------------------------ rastreamento
     def expected_bar_center(self) -> Point | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def bar_position(self) -> Point | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def bar_uses_image(self) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     # ------------------------------------------------------------ interno
     def _bar_from_template(self) -> Point | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _observe_bar(self) -> tuple[bool | None, Point | None]:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _reset_hits(self) -> None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
     def _bar_region(self) -> tuple[int, int, int, int] | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError

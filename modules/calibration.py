@@ -29,6 +29,7 @@ BOOL_KEYS = (
 
 
 def load_calibration(path: Path | None = None) -> dict[str, Any]:
+    """Lê calibration.json; devolve um dicionário vazio se não existir."""
     path = path or CALIBRATION_FILE
     if not path.is_file():
         return {}
@@ -41,11 +42,13 @@ def load_calibration(path: Path | None = None) -> dict[str, Any]:
 
 
 def save_calibration(data: dict[str, Any], path: Path | None = None) -> None:
+    """Grava calibration.json com os valores da interface."""
     path = path or CALIBRATION_FILE
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def _region(data: dict[str, Any], key: str) -> tuple[int, int, int, int] | None:
+    """Converte a tupla salva em região (x, y, largura, altura)."""
     value = data.get(key)
     if not isinstance(value, (list, tuple)) or len(value) < 2:
         return None

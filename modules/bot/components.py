@@ -18,10 +18,12 @@ class ComponentBuilderMixin(BotBase):
     """Monta captura, rastreador, detectores, combate e coletor."""
 
     def _configure_pyautogui(self) -> None:
+        """Aplica pausa e fail-safe do PyAutoGUI a partir do config."""
         pyautogui.PAUSE = cfg.PYAUTOGUI_PAUSE
         pyautogui.FAILSAFE = cfg.PYAUTOGUI_FAILSAFE
 
     def _build_all(self) -> None:
+        """Cria todos os componentes usados pelo bot."""
         self._configure_pyautogui()
         self.capture = ScreenCapture()
         self.tracker = self._build_tracker()
@@ -32,6 +34,7 @@ class ComponentBuilderMixin(BotBase):
         self.collector = self._build_collector()
 
     def _build_tracker(self) -> MouseTracker:
+        """Cria o rastreador de cliques do inimigo."""
         return MouseTracker(
             select_button=cfg.ENEMY_SELECT_BUTTON,
             game_region=cfg.GAME_VIEW_REGION,
@@ -42,6 +45,7 @@ class ComponentBuilderMixin(BotBase):
         )
 
     def _build_death_detector(self) -> DeathDetector:
+        """Cria o detector de morte (mensagem e barra)."""
         return DeathDetector(
             self.capture,
             self.tracker,
@@ -66,6 +70,7 @@ class ComponentBuilderMixin(BotBase):
         )
 
     def _build_loot_detector(self) -> LootDetector:
+        """Cria o detector do painel de loot."""
         return LootDetector(
             self.capture,
             panel_templates=cfg.LOOT_PANEL_TEMPLATES,
@@ -98,6 +103,7 @@ class ComponentBuilderMixin(BotBase):
         )
 
     def _build_combat_controller(self) -> CombatController:
+        """Cria o agendador das teclas U/I/O/P."""
         return CombatController(
             cfg.ATTACK_KEYS,
             cfg.ATTACK_INTERVAL,
@@ -111,6 +117,7 @@ class ComponentBuilderMixin(BotBase):
         )
 
     def _build_collector(self) -> LootCollector:
+        """Cria o coletor de itens do painel."""
         return LootCollector(
             self.capture,
             self.detector,

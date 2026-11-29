@@ -55,6 +55,7 @@ class LootCollector(
         save_debug: bool = False,
         debug_dir: Path | None = None,
     ) -> None:
+        """Guarda detector e limites de clique da coleta."""
         self.capture = capture
         self.detector = detector
         self.click = click

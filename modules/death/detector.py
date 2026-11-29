@@ -16,7 +16,7 @@ from modules.death.detector_base import DeathDetectorBase
 from modules.death.ocr import LootMessageMixin
 from modules.death.state import ArmingMixin
 from modules.tracker.tracker import MouseTracker
-from modules.capture.capture import Region, ScreenCapture
+from modules.capture.capture import ColorRanges, Region, ScreenCapture
 
 __all__ = ["DeathDetector"]
 
@@ -42,7 +42,7 @@ class DeathDetector(
         loot_patterns: tuple[str, ...] = (r"\bLoot\s+(?:of|de)\b",),
         health_check_enabled: bool = True,
         bar_search_offset: tuple[int, int, int, int] = (-45, -65, 90, 55),
-        bar_color_ranges: tuple = (),
+        bar_color_ranges: ColorRanges = (),
         bar_min_pixels: int = 25,
         bar_template: str | None = None,
         bar_template_threshold: float = 0.80,
@@ -54,6 +54,7 @@ class DeathDetector(
         ocr_interval: float = 0.6,
         verbose: bool = False,
     ) -> None:
+        """Guarda opções de OCR e da barra de vida."""
         self.capture = capture
         self.tracker = tracker
         self.ocr_enabled = ocr_enabled

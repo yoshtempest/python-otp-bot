@@ -19,4 +19,5 @@ class ArmingMixin(DeathDetectorBase):
         self._reset_hits()
 
     def _reset_hits(self) -> None:
+        """Zera a contagem de confirmações de morte."""
         self._hits = 0

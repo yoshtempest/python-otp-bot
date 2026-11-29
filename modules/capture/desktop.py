@@ -15,6 +15,7 @@ class DesktopMixin(ScreenCaptureBase):
 
     @property
     def size(self) -> Point:
+        """Devolve (largura, altura) da área capturável."""
         _, _, width, height = self.bounds
         return width, height
 
@@ -53,4 +54,5 @@ class DesktopMixin(ScreenCaptureBase):
         return cv2.cvtColor(np.asarray(shot), cv2.COLOR_RGB2BGR)
 
     def grab_gray(self, region: Region | None = None) -> np.ndarray:
+        """Captura a tela em cinza (mais rápido para comparar imagens)."""
         return cv2.cvtColor(self.grab(region), cv2.COLOR_BGR2GRAY)

@@ -30,6 +30,7 @@ class Bot(
     """Composição fina: estado + componentes + entrada + estados + loot + loop."""
 
     def __init__(self, mode: BotMode | str = DEFAULT_MODE) -> None:
+        """Monta o bot no modo escolhido e cria seus componentes."""
         self.running = threading.Event()
         self.shutdown = threading.Event()
         self.state = State.COMBAT
@@ -47,6 +48,7 @@ class Bot(
 
 
 def main() -> None:
+    """Lê argumentos, escolhe a interface e inicia o bot."""
     if "--gui" in sys.argv[1:]:
         from bot_gui import main as gui_main
 
