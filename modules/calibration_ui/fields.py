@@ -17,6 +17,9 @@ FIELDS: tuple[Field, ...] = (
     {"key": "EMPTY_SLOT_REGION", "label": "1ª célula vazia", "mode": "region", "template": "empty_slot.png"},
     {"key": "SECOND_SLOT_REGION", "label": "2ª célula (espaçamento)", "mode": "region"},
     {"key": "ENEMY_CLICK_POINT", "label": "Ponto do clique no inimigo", "mode": "point"},
+    {"key": "LOOT_CLICK_1", "label": "1º local de clique no loot", "mode": "point"},
+    {"key": "LOOT_CLICK_2", "label": "2º local de clique no loot", "mode": "point"},
+    {"key": "LOOT_CLICK_3", "label": "3º local de clique no loot", "mode": "point"},
     {"key": "TARGET_BAR_REGION", "label": "Barra de vida do alvo", "mode": "region", "template": "target_bar.png"},
     {"key": "LOG_REGION", "label": "Chat / log", "mode": "region"},
 )

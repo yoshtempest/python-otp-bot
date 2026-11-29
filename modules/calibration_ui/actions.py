@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 from modules.calibration import ROOT, save_calibration
-from modules.calibration import CALIBRATION_FILE
+from modules.calibration import CALIBRATION_FILE, LOOT_CLICK_KEYS
 from modules.calibration_ui.base import CalibrationBase
 from modules.calibration_ui.fields import FIELDS, REQUIRED_TEMPLATES
 from modules.calibration_ui.picker import RegionPicker
@@ -116,10 +116,12 @@ class ActionsMixin(CalibrationBase):
         for name, image in self.pending_images.items():
             cv2.imwrite(str(assets / name), image)
 
+        click_points = sum(1 for key in LOOT_CLICK_KEYS if key in self.data)
         messagebox.showinfo(
             "Salvo",
             f"Preferências salvas em {CALIBRATION_FILE}\n"
-            f"Exemplos salvos em {assets}\n\n"
+            f"Exemplos salvos em {assets}\n"
+            f"Locais de clique no loot: {click_points}/3\n\n"
             "O bot procura essas imagens na tela inteira; as posições antigas "
             "não são usadas. Rode: python bot.py",
         )

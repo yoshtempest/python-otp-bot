@@ -17,27 +17,37 @@ class LootFlowMixin(BotBase):
     """Isola tudo que acontece entre a morte e a retomada do combate."""
 
     def _open_loot(self) -> None:
-        """Valida a posição, abre o loot e muda para o estado de coleta."""
-        position = self.tracker.last_enemy_position
-        if position is None:
-            print("Sem posição de inimigo; voltando ao combate.")
-            self._return_to_combat()
-            return
+        """Abre o loot nos locais salvos (ou no cadáver) e vai para a coleta."""
+        points = tuple(cfg.LOOT_CLICK_POINTS)
+        position: Point | None = None
 
-        if not self._clickable(position):
-            print(
-                f"Posição {position} está fora da área do jogo; "
-                "clique de loot cancelado."
-            )
-            self._return_to_combat()
-            return
+        if not points:
+            # Sem locais calibrados, mantém o comportamento antigo.
+            position = self.tracker.last_enemy_position
+            if position is None:
+                print("Sem posição de inimigo; voltando ao combate.")
+                self._return_to_combat()
+                return
+            if not self._clickable(position):
+                print(
+                    f"Posição {position} está fora da área do jogo; "
+                    "clique de loot cancelado."
+                )
+                self._return_to_combat()
+                return
 
         self._prepare_loot()
         if cfg.LOOT_OPEN_DELAY > 0:
             time.sleep(cfg.LOOT_OPEN_DELAY)
 
-        print(f"Abrindo loot em {position}.")
-        panel = self._open_panel(position)
+        if points:
+            print(f"Abrindo loot nos locais salvos: {list(points)}.")
+            panel = self._open_panel_from_points(points)
+        else:
+            assert position is not None
+            print(f"Abrindo loot em {position}.")
+            panel = self._open_panel(position)
+
         if panel is None:
             print("Painel de loot não apareceu; voltando ao combate.")
             self._return_to_combat()
@@ -78,11 +88,37 @@ class LootFlowMixin(BotBase):
                 next_offset += 1
                 last_click = now
 
-            time.sleep(cfg.PANEL_SEARCH_INTERVAL)
-            panel = self.detector.find()
+            panel = self._wait_next_panel()
             if panel is not None:
                 return panel
         return None
+
+    def _open_panel_from_points(self, points: tuple[Point, ...]) -> LootPanel | None:
+        """Clica direito em cada local salvo até o painel de loot aparecer."""
+        for index, point in enumerate(points, start=1):
+            if not self._clickable(point):
+                print(
+                    f"Local {index}/{len(points)} {point} fora da área do jogo; "
+                    "ignorado."
+                )
+                continue
+
+            print(f"Tentando abrir loot no local {index}/{len(points)}: {point}.")
+            self.click(point, cfg.LOOT_OPEN_BUTTON)
+            deadline = time.monotonic() + cfg.LOOT_CLICK_POINT_TIMEOUT
+            while time.monotonic() < deadline and self._can_work():
+                panel = self._wait_next_panel()
+                if panel is not None:
+                    print(f"Painel aberto no local {index}.")
+                    return panel
+            if not self._can_work():
+                return None
+        return None
+
+    def _wait_next_panel(self) -> LootPanel | None:
+        """Espera um intervalo curto e procura o painel uma vez."""
+        time.sleep(cfg.PANEL_SEARCH_INTERVAL)
+        return self.detector.find()
 
     def _retry_point(self, position: Point, offset: tuple[int, int]) -> Point:
         """Calcula um ponto próximo ao cadáver para nova tentativa."""

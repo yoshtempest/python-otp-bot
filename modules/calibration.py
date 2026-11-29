@@ -19,7 +19,13 @@ REGION_KEYS = (
     "LOG_REGION",
     "TARGET_BAR_REGION",
     "ENEMY_CLICK_POINT",
+    "LOOT_CLICK_1",
+    "LOOT_CLICK_2",
+    "LOOT_CLICK_3",
 )
+
+# Pontos fixos de clique no loot, na ordem em que o bot deve tentá-los.
+LOOT_CLICK_KEYS = ("LOOT_CLICK_1", "LOOT_CLICK_2", "LOOT_CLICK_3")
 
 BOOL_KEYS = (
     "REQUIRE_BAR_CONFIRMATION",
@@ -56,7 +62,8 @@ def _region(data: dict[str, Any], key: str) -> tuple[int, int, int, int] | None:
         numbers = [int(v) for v in value[:4]]
     except (TypeError, ValueError):
         return None
-    if key == "ENEMY_CLICK_POINT":
+    # Pontos são salvos como [x, y, 1, 1], mas só o x e o y interessam.
+    if key == "ENEMY_CLICK_POINT" or key in LOOT_CLICK_KEYS:
         return (numbers[0], numbers[1], 1, 1)
     if len(numbers) < 4:
         return None
@@ -78,6 +85,16 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
     log = _region(data, "LOG_REGION")
     if log is not None:
         overrides["IGNORED_CLICK_REGIONS"] = [log]
+
+    # Locais de clique do loot: o bot tenta na ordem em que foram calibrados
+    # e para no primeiro que abrir o painel.
+    loot_points: list[tuple[int, int]] = []
+    for key in LOOT_CLICK_KEYS:
+        point = _region(data, key)
+        if point is not None:
+            loot_points.append((point[0], point[1]))
+    if loot_points:
+        overrides["LOOT_CLICK_POINTS"] = tuple(loot_points)
 
     for key in BOOL_KEYS:
         if key in data:

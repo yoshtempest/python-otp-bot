@@ -19,11 +19,11 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há dois modos:
+Há três modos:
 
 | Modo | O que faz |
 | --- | --- |
-| **Teclado + mouse (atual)** | U/I/O/P, detecta morte, abre o loot, coleta e fecha. |
+| **Teclado + mouse (atual)** | U/I/O/P, detecta morte, clica direito nos 3 locais salvos até abrir o painel, coleta e fecha. |
 | **Apenas teclado** | Só U/I/O/P. Não envia cliques e não mexe com loot. |
 | **Tester (marcar alvo)** | U/I/O/P, sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
 
@@ -156,13 +156,19 @@ Na janela:
    - **1ª célula vazia** → `assets/empty_slot.png`;
    - **Barra de vida do alvo** → `assets/target_bar.png` (opcional, mas
      recomendado para acompanhar o inimigo que se move).
-2. Preencha **Colunas** e **Linhas** da grade.
-3. Clique em **Salvar tudo**.
+2. Marque os **1º, 2º e 3º locais de clique no loot**: são os pontos onde o
+   bot vai clicar com o botão direito quando abater um inimigo, nessa ordem.
+   Ele para no primeiro que abrir o painel e passa a clicar nos itens.
+   Escolha lugares do mapa onde um cadáver costuma aparecer; eles ficam
+   salvos no `calibration.json` e não precisam ser refeitos a cada partida.
+3. Preencha **Colunas** e **Linhas** da grade.
+4. Clique em **Salvar tudo**.
 
 O `calibration.json` guarda preferências (linhas, colunas e caixas) e duas
-regiões de segurança: **Área do jogo (mapa)** e **Chat / log**. Essas duas não
-viram imagem: elas só impedem que um clique seja aceito ou enviado fora do mapa
-ou em cima do chat. As demais coordenadas X/Y **não são usadas como âncora**:
+regiões de segurança: **Área do jogo (mapa)** e **Chat / log**, além dos
+**3 locais de clique**. Essas regiões não viram imagem: só impedem que um clique
+seja aceito ou enviado fora do mapa ou em cima do chat; os locais de clique são
+usados para abrir o baú. As demais coordenadas X/Y **não são usadas como âncora**:
 a janela pode mudar de lugar, então o bot procura os exemplos na tela inteira.
 Se você mover ou redimensionar o jogo, refaça essas duas marcações. Depois rode:
 

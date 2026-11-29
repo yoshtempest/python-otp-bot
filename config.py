@@ -154,6 +154,15 @@ PANEL_SEARCH_INTERVAL = 0.15
 # deslocado, coloque aqui no máximo um ou dois deslocamentos pequenos.
 LOOT_OPEN_RETRY_INTERVAL = 0.6
 LOOT_OPEN_SEARCH_OFFSETS = ()
+# Locais fixos onde o bot deve clicar com o botão direito para abrir o loot,
+# na ordem do primeiro ao terceiro. Cada item é (x, y) e vem da interface
+# (campos "Local de clique 1/2/3" em python interface.py). Assim o bot não
+# precisa acertar o cadáver: para no primeiro local que abrir o painel.
+# Vazio = comportamento antigo, clicar na última posição conhecida do inimigo.
+LOOT_CLICK_POINTS: tuple[tuple[int, int], ...] = ()
+# Tempo máximo esperando o painel depois de cada clique nos locais salvos.
+# É menor que PANEL_OPEN_TIMEOUT para não demorar 3x segundos por abate.
+LOOT_CLICK_POINT_TIMEOUT = 1.5
 
 # Grade de itens dentro do painel (medidas a partir do canto do painel).
 LOOT_GRID_COLS = 5

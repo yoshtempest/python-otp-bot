@@ -48,8 +48,20 @@ class LifecycleMixin(BotBase):
         print(f"Bot pronto. Modo: {self.mode_config.label}")
         print("F6: ligar/desligar | ESC: encerrar")
         if self.mode_config.uses_loot:
+            points = tuple(cfg.LOOT_CLICK_POINTS)
             print("1) Selecione o inimigo com clique dentro da área do jogo.")
-            print("2) Ao morrer, o bot abre o loot, coleta, fecha e volta a atacar.")
+            if len(points) == 3:
+                print(
+                    "2) Ao morrer, clico direito em "
+                    + ", ".join(str(point) for point in points)
+                    + " e paro no que abrir o painel."
+                )
+            else:
+                print(
+                    f"AVISO: {len(points)}/3 locais de clique calibrados. "
+                    "Defina os 3 em python interface.py."
+                )
+                print("Até lá, clico na última posição conhecida do inimigo.")
         elif self.mode_config.detect_death:
             print("Modo tester: ao abater, um quadrado vermelho marca o inimigo.")
             print("Nenhum loot será aberto e nenhum clique será enviado.")
