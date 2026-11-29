@@ -26,7 +26,7 @@ Há quatro modos:
 | **Teclado + mouse (atual)** | U/I/O/P, detecta morte, clica direito nos 3 locais salvos até abrir o painel, coleta e fecha. |
 | **Apenas teclado** | Só U/I/O/P. Não envia cliques e não mexe com loot. |
 | **Tester (marcar alvo)** | U/I/O/P, sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
-| **Capture** | Pressiona `Z` a cada 5s e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
+| **Capture** | Pressiona `Z` a cada 5s, pressiona `U, I, O` a cada 5s e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -42,17 +42,20 @@ F6 liga/desliga e ESC encerra em todos. O log aparece na própria janela.
 Na seção **Pontos do modo Capture**, clique em **Adicionar ponto**: a janela
 fica em segundo plano e o próximo clique esquerdo na tela registra o ponto
 `(x, y)` no log e na lista. Para remover, selecione o ponto na lista e clique em
-**Remover ponto**. Máximo de 10 pontos.
+**Remover ponto**. Máximo de 16 pontos. Os pontos ficam salvos em
+`capture_points.json` para reaproveitar nas próximas aberturas.
 
 Ao iniciar no modo **Capture**, o bot:
 
 1. Pressiona `Z` a cada 5 segundos.
-2. Para cada ponto marcado, move o cursor com `controller.position`, pressiona
+2. Pressiona `U, I, O` a cada 5 segundos, mesmo com o clicker `Z` ativo.
+3. Para cada ponto marcado, move o cursor com `controller.position`, pressiona
    `Z` e clica com o botão esquerdo uma vez.
-3. Ao terminar a lista, volta ao primeiro ponto e repete.
+4. Ao terminar a lista, volta ao primeiro ponto e repete.
 
 A rotina é configurável em `config.py`: `CAPTURE_KEY`, `CAPTURE_KEY_INTERVAL`,
-`CAPTURE_POINTS_MAX`, `CAPTURE_MOUSE_CLICK_BUTTON` e delays.
+`CAPTURE_EXTRA_KEYS`, `CAPTURE_EXTRA_KEYS_INTERVAL`, `CAPTURE_POINTS_MAX`,
+`CAPTURE_POINTS_FILE`, `CAPTURE_MOUSE_CLICK_BUTTON` e delays.
 
 ### Teclas de ataque na interface
 

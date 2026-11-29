@@ -29,6 +29,7 @@ class InputMixin(BotBase):
             self.state = State.CAPTURE
             self.capture_index = 0
             self.capture_next_key_at = 0.0
+            self.capture_next_extra_keys_at = 0.0
         elif self.state is not State.COMBAT:
             # Bot foi pausado no meio do loot: volta com estado limpo.
             self._finish_loot()

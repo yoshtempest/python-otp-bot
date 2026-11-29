@@ -49,7 +49,6 @@ class LayoutMixin(GuiBase):
         self._build_controls(self.content_frame)
         self._build_log(self.content_frame)
         self._log_current_keys()  # a widget de log já existe neste ponto
-        self._log_current_capture_points()
         self._set_radios("normal")
 
     def _build_modes(self, parent: ttk.Frame) -> None:

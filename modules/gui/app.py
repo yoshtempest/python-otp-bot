@@ -40,6 +40,9 @@ class BotApp(LayoutMixin, RunnerMixin, KeysMixin, CapturePointsMixin, LogMixin, 
 
         self._init_logging()
         self._build()
+        self.capture_points = self._load_capture_points()
+        self._refresh_capture_list()
+        self._log_current_capture_points()
         self.root.bind("<F11>", lambda _e: self._toggle_fullscreen())
         self.root.bind("<Escape>", self._exit_fullscreen)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)

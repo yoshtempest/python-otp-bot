@@ -34,6 +34,7 @@ class BotBase:
     capture_points: tuple[tuple[int, int], ...]
     capture_index: int
     capture_next_key_at: float
+    capture_next_extra_keys_at: float
     on_event: Callable[[str, object], None] | None
 
     _panel: LootPanel | None

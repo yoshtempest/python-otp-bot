@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from pynput import mouse as pynput_mouse
 
 import config as cfg
@@ -10,6 +13,41 @@ from modules.gui.base import EditableState, GuiBase
 
 class CapturePointsMixin(GuiBase):
     """Adiciona e remove pontos (x, y) para o modo Capture."""
+
+    def _capture_points_path(self) -> Path:
+        return Path(cfg.CAPTURE_POINTS_FILE)
+
+    def _load_capture_points(self) -> list[tuple[int, int]]:
+        path = self._capture_points_path()
+        if not path.is_file():
+            return []
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - arquivo pode estar corrompido
+            self._append_log(f"[Capture] Falha ao ler {path.name}: {exc}\n")
+            return []
+        points: list[tuple[int, int]] = []
+        if isinstance(data, list):
+            for item in data:
+                if (
+                    isinstance(item, (list, tuple))
+                    and len(item) == 2
+                    and all(isinstance(n, int) for n in item)
+                ):
+                    points.append((int(item[0]), int(item[1])))
+                if len(points) >= cfg.CAPTURE_POINTS_MAX:
+                    break
+        return points
+
+    def _save_capture_points(self) -> None:
+        path = self._capture_points_path()
+        try:
+            path.write_text(
+                json.dumps(self.capture_points, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception as exc:  # noqa: BLE001 - persistência é best-effort
+            self._append_log(f"[Capture] Falha ao salvar pontos: {exc}\n")
 
     def _refresh_capture_list(self) -> None:
         """Redesenha a lista de pontos em uso."""
@@ -69,6 +107,7 @@ class CapturePointsMixin(GuiBase):
         point = (int(x), int(y))
         self.capture_points.append(point)
         self._refresh_capture_list()
+        self._save_capture_points()
         self._append_log(f"[Capture] Ponto adicionado: ({point[0]}, {point[1]})\n")
         self._log_current_capture_points()
         self._set_capture_widgets("normal")
@@ -86,6 +125,7 @@ class CapturePointsMixin(GuiBase):
                     f"[Capture] Ponto removido: ({removed[0]}, {removed[1]})\n"
                 )
         self._refresh_capture_list()
+        self._save_capture_points()
         self._log_current_capture_points()
 
     def _set_capture_widgets(self, state: EditableState) -> None:

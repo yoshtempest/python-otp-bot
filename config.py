@@ -25,7 +25,10 @@ ATTACK_KEYS_NO_ENEMY = ("o", "u", "a")
 # Modo Capture: teclado em intervalo fixo e mouse percorrendo pontos marcados.
 CAPTURE_KEY = "z"
 CAPTURE_KEY_INTERVAL = 5.0
-CAPTURE_POINTS_MAX = 10
+CAPTURE_EXTRA_KEYS = ("u", "i", "o")
+CAPTURE_EXTRA_KEYS_INTERVAL = 5.0
+CAPTURE_POINTS_MAX = 16
+CAPTURE_POINTS_FILE = ROOT / "capture_points.json"
 CAPTURE_MOUSE_CLICK_BUTTON = "left"
 CAPTURE_MOUSE_HOLD_SECONDS = 0.05
 CAPTURE_AFTER_MOVE_DELAY = 0.05

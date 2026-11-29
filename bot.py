@@ -59,6 +59,7 @@ class Bot(
         )
         self.capture_index = 0
         self.capture_next_key_at = 0.0
+        self.capture_next_extra_keys_at = 0.0
         self.on_event = None
 
         self._panel = None

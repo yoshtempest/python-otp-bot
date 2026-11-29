@@ -1,4 +1,4 @@
-"""Modo Capture: tecla Z periódica e ciclo de pontos do mouse."""
+"""Modo Capture: teclas periódicas e ciclo de pontos do mouse."""
 
 from __future__ import annotations
 
@@ -16,11 +16,12 @@ class CaptureModeMixin(BotBase):
     """Executa o loop do modo Capture sem interferir no loot/combat."""
 
     def _handle_capture(self) -> None:
-        """Pressiona Z a cada 5s e percorre os pontos do mouse."""
+        """Pressiona teclas periódicas e percorre os pontos do mouse."""
         if self.mode_config.key.value != "capture":
             self.state = self.state.COMBAT
             return
 
+        self._capture_press_extra_keys_if_due()
         self._capture_press_key_if_due()
 
         if not self.capture_points:
@@ -53,6 +54,19 @@ class CaptureModeMixin(BotBase):
         if cfg.CAPTURE_AFTER_KEY_DELAY > 0:
             time.sleep(cfg.CAPTURE_AFTER_KEY_DELAY)
         self.capture_next_key_at = now + cfg.CAPTURE_KEY_INTERVAL
+
+    def _capture_press_extra_keys_if_due(self) -> None:
+        """Pressiona U, I, O a cada 5s, mesmo com o clicker Z ativo."""
+        now = time.monotonic()
+        next_at = getattr(self, "capture_next_extra_keys_at", 0.0)
+        if now < next_at:
+            return
+        for key in cfg.CAPTURE_EXTRA_KEYS:
+            keyboard_lib.press(key)
+            if cfg.KEY_GAP_SECONDS > 0:
+                time.sleep(cfg.KEY_GAP_SECONDS)
+        print(f"[Capture] Teclas {', '.join(cfg.CAPTURE_EXTRA_KEYS)} enviadas.")
+        self.capture_next_extra_keys_at = now + cfg.CAPTURE_EXTRA_KEYS_INTERVAL
 
     def _capture_visit_point(self, point: tuple[int, int]) -> None:
         """Move até o ponto, pressiona Z (contexto da ação) e clica esquerdo."""
