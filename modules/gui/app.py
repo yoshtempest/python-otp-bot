@@ -1,0 +1,34 @@
+"""Composição da janela do bot e ponto de entrada."""
+
+from __future__ import annotations
+
+from modules.bot.modes import DEFAULT_MODE
+from modules.dpi import make_dpi_aware
+from modules.gui.base import GuiBase
+from modules.gui.layout import LayoutMixin
+from modules.gui.log import LogMixin
+from modules.gui.runner import RunnerMixin
+from modules.gui.tk import tk
+
+
+class BotApp(LayoutMixin, RunnerMixin, LogMixin, GuiBase):
+    """Janela única: layout + log + execução do bot."""
+
+    def __init__(self) -> None:
+        self.root = tk.Tk()
+        self.selected = tk.StringVar(value=DEFAULT_MODE.value)
+
+        self.bot = None
+        self.thread = None
+        self.overlay = None
+        self.mode_buttons = []
+
+        self._init_logging()
+        self._build()
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        self.root.after(150, self._refresh)
+
+
+def main() -> None:
+    make_dpi_aware()
+    BotApp().root.mainloop()

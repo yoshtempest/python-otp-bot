@@ -1,0 +1,120 @@
+"""Execução do bot em thread separada e sincronização com a janela."""
+
+from __future__ import annotations
+
+import queue
+import threading
+
+from bot import Bot
+from modules.bot.modes import BotMode
+from modules.gui.base import GuiBase
+from modules.gui.tk import messagebox
+from modules.ui.target_overlay import TargetOverlay
+
+
+class RunnerMixin(GuiBase):
+    """Inicia, para e acompanha o bot sem travar o Tkinter."""
+
+    def _selected_mode(self) -> BotMode | None:
+        try:
+            return BotMode(self.selected.get())
+        except ValueError:
+            messagebox.showerror("Erro", "Escolha um tipo de bot válido.")
+            return None
+
+    def _setup_overlay(self) -> None:
+        assert self.bot is not None
+        if self.overlay is not None and not self.bot.mode_config.show_target:
+            self.overlay.destroy()
+            self.overlay = None
+        if self.bot.mode_config.show_target and self.overlay is None:
+            self.overlay = TargetOverlay(self.root)
+
+    def _start(self) -> None:
+        if self.thread is not None and self.thread.is_alive():
+            return
+
+        mode = self._selected_mode()
+        if mode is None:
+            return
+
+        self.bot = Bot(mode=mode)
+        self.bot.on_event = self._on_bot_event
+        self._setup_overlay()
+
+        self._append_log(f"\n--- {self.bot.mode_config.label} ---\n")
+        self._start_capture()
+
+        self.thread = threading.Thread(target=self._run_bot, daemon=True)
+        self.thread.start()
+
+        self.start_button.configure(state="disabled")
+        self.stop_button.configure(state="normal")
+        self._set_radios("disabled")
+        self.status.configure(text="Iniciando...", foreground="#006600")
+
+    def _run_bot(self) -> None:
+        assert self.bot is not None
+        try:
+            self.bot.run()
+        except Exception as exc:  # não derruba a janela por erro do bot
+            self._log_from_thread(f"\nErro no bot: {exc}\n")
+
+    def _on_bot_event(self, name: str, payload: object) -> None:
+        """Chamada pela thread do bot: só enfileira, nunca toca no Tkinter."""
+        self.events.put((name, payload))
+
+    def _drain_events(self) -> None:
+        while True:
+            try:
+                name, payload = self.events.get_nowait()
+            except queue.Empty:
+                break
+            if (
+                self.overlay is not None
+                and isinstance(payload, tuple)
+                and len(payload) == 2
+            ):
+                self.overlay.show(payload, killed=name == "enemy_killed")
+
+    def _stop(self) -> None:
+        if self.overlay is not None:
+            self.overlay.hide()
+        if self.bot is None:
+            return
+        self.bot.running.clear()
+        self.bot.shutdown.set()
+        self.status.configure(text="Encerrando...", foreground="#990000")
+
+    def _on_close(self) -> None:
+        self._stop()
+        if self.thread is not None and self.thread.is_alive():
+            self.thread.join(timeout=2.0)
+        self._restore_stdout()
+        if self.overlay is not None:
+            self.overlay.destroy()
+            self.overlay = None
+        self.root.destroy()
+
+    def _refresh(self) -> None:
+        self._drain_log()
+        self._drain_events()
+
+        alive = self.thread is not None and self.thread.is_alive()
+        self._sync_controls(alive)
+        self.root.after(150, self._refresh)
+
+    def _sync_controls(self, alive: bool) -> None:
+        if not alive and self.bot is not None:
+            self._restore_stdout()
+            self.start_button.configure(state="normal")
+            self.stop_button.configure(state="disabled")
+            self._set_radios("normal")
+            self.status.configure(text="Parado.", foreground="#666666")
+        elif self.bot is not None:
+            if self.bot.running.is_set():
+                self.status.configure(text="Ativo — F6 pausa.", foreground="#006600")
+            else:
+                self.status.configure(
+                    text="Pausado — F6 retoma.", foreground="#996600"
+                )

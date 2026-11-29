@@ -62,7 +62,13 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/components.py` | cria captura, tracker, detectores, combate e coletor |
 | `modules/bot/input.py` | F6/ESC, cliques sintéticos e ESC seguro |
 | `modules/bot/modes.py` | tipos de bot e capacidades de cada modo |
-| `bot_gui.py` | janela para escolher o modo, iniciar/parar e ver o log |
+| `bot_gui.py` | ponto de entrada da janela (reexporta `BotApp` e `main`) |
+| `modules/gui/tk.py` | importação única do Tkinter com mensagem amigável |
+| `modules/gui/base.py` | contrato compartilhado pelos mixins da interface |
+| `modules/gui/layout.py` | widgets: modos, botões, status e log |
+| `modules/gui/log.py` | fila de prints, redirecionamento do stdout e área de log |
+| `modules/gui/runner.py` | thread do bot, eventos, overlay e botões iniciar/parar |
+| `modules/gui/app.py` | composição final de `BotApp` |
 | `modules/bot/states.py` | enum dos estados |
 | `modules/bot/state_machine.py` | transições combate → loot → coleta → fechar |
 | `modules/bot/loot_flow.py` | abertura do cadáver e retorno ao combate |
