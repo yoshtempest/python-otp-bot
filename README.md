@@ -69,6 +69,14 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/gui/log.py` | fila de prints, redirecionamento do stdout e área de log |
 | `modules/gui/runner.py` | thread do bot, eventos, overlay e botões iniciar/parar |
 | `modules/gui/app.py` | composição final de `BotApp` |
+| `interface.py` | ponto de entrada da calibração (reexporta `CalibratorApp` e `main`) |
+| `modules/calibration_ui/fields.py` | campos medidos, textos das opções e exemplos obrigatórios |
+| `modules/calibration_ui/base.py` | contrato compartilhado pelos mixins da calibração |
+| `modules/calibration_ui/picker.py` | janela transparente para arrastar a seleção |
+| `modules/calibration_ui/layout.py` | widgets: campos, opções, prévia e botões |
+| `modules/calibration_ui/preview.py` | prévia dos valores que serão salvos |
+| `modules/calibration_ui/actions.py` | selecionar, limpar e salvar calibração |
+| `modules/calibration_ui/app.py` | composição final de `CalibratorApp` |
 | `modules/bot/states.py` | enum dos estados |
 | `modules/bot/state_machine.py` | transições combate → loot → coleta → fechar |
 | `modules/bot/loot_flow.py` | abertura do cadáver e retorno ao combate |
