@@ -44,8 +44,13 @@ class CollectionMixin(LootCollectorBase):
                 return CollectResult(True, reason, clicks, panel)
 
             target = occupied[0]
+            center = target.center()
+            print(
+                f"[Loot] item {clicks + 1}: clique direito na célula "
+                f"{target.index} em {center}."
+            )
             before = self._cell_image(screenshot, target)
-            self.click(target.center(), "right")
+            self.click(center, "right")
             clicks += 1
             time.sleep(self.refresh_delay)
 

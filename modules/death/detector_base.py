@@ -95,6 +95,10 @@ class DeathDetectorBase:
         """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 
+    def battle_menu_state(self) -> str:
+        """Nome do exemplo atual: with_enemy, no_enemy ou indeterminado."""
+        raise NotImplementedError
+
     def battle_menu_detail(self) -> str:
         """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError

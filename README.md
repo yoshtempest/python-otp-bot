@@ -187,8 +187,14 @@ como inimigo. Se cada tipo aparecesse em uma linha diferente, aí seria preciso
 ampliar a área capturada. Sem as duas imagens, o bot avisa no console e continua
 com a regra antiga.
 
-No console aparece `[BattleMenu] inimigo apareceu/sumiu ...` quando o estado muda.
-Se ele não aparecer, a imagem calibrada e a área capturada não estão batendo —
+No log da janela (ou no console) aparece
+`[BattleMenu] battle_menu_no_enemy -> battle_menu_with_enemy ...` quando o inimigo
+aparece e a linha inversa quando ele morre. Em seguida aparece
+`[Morte] BattleMenu: battle_menu_with_enemy -> battle_menu_no_enemy ...`,
+`[Loot] local 1/3: ...` para cada coordenada salva e, ao abrir o painel,
+`[Loot] painel aberto no local ...; próximos locais serão ignorados`. Cada item
+coletado também é anunciado com `[Loot] item N: ...`. Se as linhas do BattleMenu
+não aparecerem, a imagem calibrada e a área capturada não estão batendo —
 refaça os dois exemplos na interface.
 
 O `calibration.json` guarda preferências (linhas, colunas e caixas), as regiões

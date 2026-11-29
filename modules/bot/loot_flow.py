@@ -41,7 +41,11 @@ class LootFlowMixin(BotBase):
             time.sleep(cfg.LOOT_OPEN_DELAY)
 
         if points:
-            print(f"Abrindo loot nos locais salvos: {list(points)}.")
+            print(
+                f"[Loot] {len(points)} local(is) salvos em interface.py: "
+                f"{list(points)}. Um clique direito por local, "
+                "parando no primeiro que abrir o painel."
+            )
             panel = self._open_panel_from_points(points)
         else:
             assert position is not None
@@ -55,7 +59,11 @@ class LootFlowMixin(BotBase):
 
         self._panel = panel
         self.tracker.block_regions((panel.region(),))
-        print(f"Painel localizado: {panel}")
+        print(f"[Loot] painel localizado: {panel}")
+        print(
+            "[Loot] coletando itens: 1 clique direito na primeira célula ocupada "
+            "por vez, até o painel esvaziar."
+        )
         self.state = State.COLLECT
 
     def _prepare_loot(self) -> None:
@@ -106,16 +114,27 @@ class LootFlowMixin(BotBase):
                 )
                 continue
 
-            print(f"Tentando abrir loot no local {index}/{len(points)}: {point}.")
+            print(
+                f"[Loot] local {index}/{len(points)}: movendo mouse para {point} "
+                "e enviando 1 clique direito."
+            )
             self.click(point, cfg.LOOT_OPEN_BUTTON)
             deadline = time.monotonic() + cfg.LOOT_CLICK_POINT_TIMEOUT
             while time.monotonic() < deadline and self._can_work():
                 panel = self._wait_next_panel()
                 if panel is not None:
-                    print(f"Painel aberto no local {index}.")
+                    print(
+                        f"[Loot] painel aberto no local {index}/{len(points)} "
+                        f"({point}); próximos locais serão ignorados."
+                    )
                     return panel
             if not self._can_work():
+                print("[Loot] bot pausado/encerrado durante a abertura do loot.")
                 return None
+            print(
+                f"[Loot] local {index}/{len(points)} não abriu o painel; "
+                "avançando para o próximo."
+            )
         return None
 
     def _wait_next_panel(self) -> LootPanel | None:

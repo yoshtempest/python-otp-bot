@@ -37,6 +37,13 @@ class BattleMenuMixin(DeathDetectorBase):
         """True/False conforme o BattleMenu atual; None se não der para dizer."""
         return self._observe_battle_menu()[0]
 
+    def battle_menu_state(self) -> str:
+        """Nome do exemplo que o BattleMenu está imitando neste instante."""
+        present = self.enemy_present()
+        if present is None:
+            return "indeterminado"
+        return "battle_menu_with_enemy" if present else "battle_menu_no_enemy"
+
     def battle_menu_detail(self) -> str:
         """Texto curto com as medidas, para explicar a decisão no log."""
         return self._observe_battle_menu()[1]
@@ -52,8 +59,9 @@ class BattleMenuMixin(DeathDetectorBase):
         previous = self._battle_last_state
         current = result[0]
         if current is not None and previous is not None and current != previous:
-            acao = "apareceu" if current else "sumiu"
-            print(f"[BattleMenu] inimigo {acao}: {result[1]}")
+            before = "battle_menu_with_enemy" if previous else "battle_menu_no_enemy"
+            after = "battle_menu_with_enemy" if current else "battle_menu_no_enemy"
+            print(f"[BattleMenu] {before} -> {after}: {result[1]}")
         if current is not None:
             self._battle_last_state = current
         self._battle_cache = (now, result[0], result[1])

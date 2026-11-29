@@ -49,7 +49,10 @@ class StateMachineMixin(BotBase):
             if pending is not None:
                 self._on_enemy_selected(pending)
             else:
-                print("Inimigo visível no BattleMenu; detecção de morte armada.")
+                print(
+                    f"Inimigo visível no BattleMenu "
+                    f"({self.death.battle_menu_state()}); detecção de morte armada."
+                )
                 self.death.arm()
 
         # Sem BattleMenu calibrado, mantém a confirmação antiga pela barra.
@@ -58,8 +61,10 @@ class StateMachineMixin(BotBase):
         if self.death.check():
             if self.death.battle_menu_ready():
                 print(
-                    "Morte detectada (BattleMenu sem o inimigo: "
-                    f"{self.death.battle_menu_detail()})."
+                    "[Morte] BattleMenu: battle_menu_with_enemy -> "
+                    f"{self.death.battle_menu_state()} "
+                    f"({self.death.battle_menu_detail()}). "
+                    "Iniciando cliques direitos nos locais salvos em interface.py."
                 )
             else:
                 print("Morte detectada (Loot of + sem barra de vida).")

@@ -47,7 +47,10 @@ class InputMixin(BotBase):
         if not self.mode_config.uses_clicks:
             return
         if cfg.VERBOSE_CLICKS:
-            print(f"Clique {button} em ({point[0]}, {point[1]}) via {cfg.MOUSE_BACKEND}.")
+            print(
+                f"[Mouse] movendo para ({point[0]}, {point[1]}) e clicando "
+                f"{button} via {cfg.MOUSE_BACKEND}."
+            )
         try:
             with self.tracker.ignore_synthetic_clicks(point, button):
                 if cfg.MOUSE_BACKEND == "pynput":
@@ -61,7 +64,9 @@ class InputMixin(BotBase):
             print(f"\nErro ao enviar clique: {exc}")
         else:
             if cfg.VERBOSE_CLICKS:
-                print("Clique enviado.")
+                print(
+                    f"[Mouse] clique {button} enviado em ({point[0]}, {point[1]})."
+                )
 
     def _click_pynput(self, point: Point, button: str) -> None:
         """Envia o clique usando o backend pynput."""
@@ -95,7 +100,7 @@ class InputMixin(BotBase):
         pointer_map = self._pointer_map(controller)
         x = round((target_x - pointer_map[1]) / pointer_map[0])
         y = round((target_y - pointer_map[3]) / pointer_map[2])
-        controller.move(x, y)
+        controller.position = (x, y)
         time.sleep(0.03)
         if self._pointer_reached(controller, target_x, target_y):
             return
