@@ -47,12 +47,29 @@ class LifecycleMixin(BotBase):
         """Mostra no console como usar o modo escolhido."""
         print(f"Bot pronto. Modo: {self.mode_config.label}")
         print("F6: ligar/desligar | ESC: encerrar")
+
+        if self.mode_config.detect_death:
+            if self.death.battle_menu_ready():
+                print(
+                    "1) Selecione o inimigo; o BattleMenu com inimigo confirma o alvo."
+                )
+                print(
+                    "2) Quando o BattleMenu ficar como a imagem 'sem inimigo', "
+                    "a morte é confirmada."
+                )
+            else:
+                print(
+                    "AVISO: BattleMenu não calibrado. Capture as imagens 'com inimigo' "
+                    "e 'sem inimigo' em python interface.py."
+                )
+                print("Até lá, uso a regra antiga: 'Loot of' + barra de vida.")
+
         if self.mode_config.uses_loot:
             points = tuple(cfg.LOOT_CLICK_POINTS)
-            print("1) Selecione o inimigo com clique dentro da área do jogo.")
+            print("Selecione o inimigo com clique dentro da área do jogo.")
             if len(points) == 3:
                 print(
-                    "2) Ao morrer, clico direito em "
+                    "Ao morrer, clico direito em "
                     + ", ".join(str(point) for point in points)
                     + " e paro no que abrir o painel."
                 )
@@ -71,6 +88,11 @@ class LifecycleMixin(BotBase):
 
     def _warn_calibration(self) -> None:
         """Avisa quando falta algum exemplo de imagem em assets/."""
+        if self.mode_config.detect_death and not self.death.battle_menu_ready():
+            print(
+                "AVISO: faltam as imagens do BattleMenu (com e sem inimigo) "
+                "em python interface.py; morte usará a regra antiga."
+            )
         if not self.mode_config.uses_loot:
             return
         pw, ph = cfg.PANEL_SIZE_FROM_TEMPLATE

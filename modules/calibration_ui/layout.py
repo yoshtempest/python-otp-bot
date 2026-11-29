@@ -56,8 +56,9 @@ class LayoutMixin(CalibrationBase):
         ttk.Label(
             main,
             text=(
-                "1) Abra o jogo com o baú/painel de loot visível.\n"
-                "2) Clique em 'Selecionar' e arraste sobre o elemento; ESC cancela.\n"
+                "1) Abra o jogo com o painel de loot visível e o BattleMenu na tela.\n"
+                "2) Arraste sobre cada elemento; ESC cancela. Para o BattleMenu,\n"
+                "   marque a área uma vez e capture com e sem inimigo (sem arrastar).\n"
                 "3) Mapa e chat só viram limites de clique; não viram PNG.\n"
                 "4) Salve e rode bot.py. Você não precisa editar o config.py."
             ),

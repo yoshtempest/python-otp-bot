@@ -32,11 +32,21 @@ class StateMachineMixin(BotBase):
         if not self.mode_config.detect_death:
             return
 
+        battle_visible = self.death.enemy_present()
         bar_visible = self.death.target_bar_visible()
         self._track_enemy_movement(bar_visible)
-        self.tracker.update(bar_visible)
+        # Com o BattleMenu calibrado, a imagem "com inimigo" confirma a seleção.
+        # Sem ele, mantém a confirmação antiga pela barra de vida.
+        confirmation = battle_visible if battle_visible is not None else bar_visible
+        self.tracker.update(confirmation)
         if self.death.check():
-            print("Morte detectada (Loot of + sem barra de vida).")
+            if self.death.battle_menu_ready():
+                print(
+                    "Morte detectada (BattleMenu sem o inimigo: "
+                    f"{self.death.battle_menu_detail()})."
+                )
+            else:
+                print("Morte detectada (Loot of + sem barra de vida).")
             position = self.tracker.last_enemy_position
             if self.mode_config.show_target:
                 position = self._target_mark_position or position

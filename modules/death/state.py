@@ -19,5 +19,6 @@ class ArmingMixin(DeathDetectorBase):
         self._reset_hits()
 
     def _reset_hits(self) -> None:
-        """Zera a contagem de confirmações de morte."""
+        """Zera confirmações e exige ver o inimigo novamente no BattleMenu."""
         self._hits = 0
+        self._seen_with_enemy = False

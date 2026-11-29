@@ -75,5 +75,23 @@
     334,
     1,
     1
+  ],
+  "BATTLE_MENU_REGION": [
+    1173,
+    242,
+    190,
+    200
+  ],
+  "BATTLE_MENU_NO_ENEMY": [
+    1173,
+    242,
+    190,
+    200
+  ],
+  "BATTLE_MENU_WITH_ENEMY": [
+    1173,
+    242,
+    190,
+    200
   ]
 }

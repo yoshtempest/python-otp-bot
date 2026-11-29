@@ -24,6 +24,19 @@ class DeathDetectorBase:
     _cached_ocr: bool | None
     _last_ocr: float
 
+    battle_check_enabled: bool
+    battle_menu_region: Region | None
+    battle_with_template: Path | str | None
+    battle_without_template: Path | str | None
+    battle_diff_threshold: int
+    battle_margin: float
+    _battle_cache: tuple[float, bool | None, str] | None
+    _battle_sources_key: tuple[object, ...] | None
+    _battle_with: object | None
+    _battle_without: object | None
+    _battle_mask: object | None
+    _seen_with_enemy: bool
+
     health_check_enabled: bool
     bar_search_offset: tuple[int, int, int, int]
     bar_color_ranges: ColorRanges
@@ -65,6 +78,18 @@ class DeathDetectorBase:
         raise NotImplementedError
 
     def target_bar_visible(self) -> bool | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
+        raise NotImplementedError
+
+    def battle_menu_ready(self) -> bool:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
+        raise NotImplementedError
+
+    def enemy_present(self) -> bool | None:
+        """Contrato implementado por um mixin concreto; não é chamado diretamente."""
+        raise NotImplementedError
+
+    def battle_menu_detail(self) -> str:
         """Contrato implementado por um mixin concreto; não é chamado diretamente."""
         raise NotImplementedError
 

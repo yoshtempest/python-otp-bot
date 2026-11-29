@@ -20,6 +20,9 @@ FIELDS: tuple[Field, ...] = (
     {"key": "LOOT_CLICK_1", "label": "1º local de clique no loot", "mode": "point"},
     {"key": "LOOT_CLICK_2", "label": "2º local de clique no loot", "mode": "point"},
     {"key": "LOOT_CLICK_3", "label": "3º local de clique no loot", "mode": "point"},
+    {"key": "BATTLE_MENU_REGION", "label": "BattleMenu (área fixa)", "mode": "region"},
+    {"key": "BATTLE_MENU_WITH_ENEMY", "label": "BattleMenu com inimigo", "mode": "region", "template": "battle_menu_with_enemy.png", "use_region": "BATTLE_MENU_REGION"},
+    {"key": "BATTLE_MENU_NO_ENEMY", "label": "BattleMenu sem inimigo", "mode": "region", "template": "battle_menu_no_enemy.png", "use_region": "BATTLE_MENU_REGION"},
     {"key": "TARGET_BAR_REGION", "label": "Barra de vida do alvo", "mode": "region", "template": "target_bar.png"},
     {"key": "LOG_REGION", "label": "Chat / log", "mode": "region"},
 )
@@ -27,8 +30,8 @@ FIELDS: tuple[Field, ...] = (
 # Texto explicativo de cada caixa de seleção (BOOL_KEYS em modules/calibration.py).
 OPTION_LABELS: dict[str, str] = {
     "REQUIRE_BAR_CONFIRMATION": "Exigir barra para confirmar inimigo",
-    "HEALTH_BAR_CHECK_ENABLED": "Usar barra de vida na detecção de morte",
-    "DEATH_REQUIRE_BOTH": "Exigir OCR + barra para detectar morte",
+    "HEALTH_BAR_CHECK_ENABLED": "Usar barra de vida (reserva sem BattleMenu)",
+    "DEATH_REQUIRE_BOTH": "Exigir OCR + barra (reserva sem BattleMenu)",
 }
 
 # Exemplos indispensáveis para o bot; a barra do alvo é opcional.
@@ -36,4 +39,6 @@ REQUIRED_TEMPLATES: tuple[str, ...] = (
     "PANEL_TEMPLATE_REGION",
     "CLOSE_BUTTON_REGION",
     "EMPTY_SLOT_REGION",
+    "BATTLE_MENU_WITH_ENEMY",
+    "BATTLE_MENU_NO_ENEMY",
 )

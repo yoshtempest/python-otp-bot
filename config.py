@@ -61,8 +61,9 @@ IGNORED_CLICK_REGIONS: list[tuple[int, int, int, int]] = []
 # Cliques sintéticos são descartados apenas se ocorrerem nestas coordenadas.
 SELF_CLICK_SUPPRESSION = 0.25
 
-# A posição só é promovida a "última posição conhecida" quando a barra de
-# vida do alvo aparece perto do clique. Desative se ainda não calibrar a barra.
+# A posição só é promovida a "última posição conhecida" quando o alvo aparece:
+# primeiro no BattleMenu (imagem com inimigo); se ele não estiver calibrado,
+# usa a barra de vida perto do clique. Desative para aceitar o clique sem espera.
 REQUIRE_BAR_CONFIRMATION = True
 SELECTION_CONFIRM_TIMEOUT = 2.0
 
@@ -79,6 +80,17 @@ TARGET_BAR_MIN_PIXELS = 25
 TRACK_BAR_MOVEMENT = True    # funciona mesmo com HEALTH_BAR_CHECK_ENABLED = False
 BAR_MOVE_MIN_DELTA = 3       # ignora ruído menor que isso (px)
 BAR_MOVE_MAX_DELTA = 120     # ignora saltos grandes (provavelmente outra barra)
+
+# Nova regra de morte: o BattleMenu mostra uma informação extra quando há um
+# inimigo vivo. A interface salva duas imagens do MESMO retângulo: uma com essa
+# informação e outra sem ela. O bot confirma a morte quando a primeira aparece
+# e depois some. Se não estiver calibrado, usa OCR + barra como antes.
+BATTLE_MENU_CHECK_ENABLED = True
+BATTLE_MENU_REGION: tuple[int, int, int, int] | None = None
+BATTLE_MENU_WITH_ENEMY_TEMPLATE = str(ASSETS_DIR / "battle_menu_with_enemy.png")
+BATTLE_MENU_NO_ENEMY_TEMPLATE = str(ASSETS_DIR / "battle_menu_no_enemy.png")
+BATTLE_MENU_DIFF_THRESHOLD = 18  # diferença mínima entre as duas imagens
+BATTLE_MENU_MARGIN = 0.05       # folga para decidir "com" ou "sem" inimigo
 
 # OCR da mensagem de morte ("Loot of ..."). None usa o caminho do sistema.
 TESSERACT_CMD = None

@@ -22,6 +22,9 @@ REGION_KEYS = (
     "LOOT_CLICK_1",
     "LOOT_CLICK_2",
     "LOOT_CLICK_3",
+    "BATTLE_MENU_REGION",
+    "BATTLE_MENU_WITH_ENEMY",
+    "BATTLE_MENU_NO_ENEMY",
 )
 
 # Pontos fixos de clique no loot, na ordem em que o bot deve tentá-los.
@@ -85,6 +88,16 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
     log = _region(data, "LOG_REGION")
     if log is not None:
         overrides["IGNORED_CLICK_REGIONS"] = [log]
+
+    # BattleMenu: as duas imagens precisam ser do mesmo retângulo. A área
+    # escolhida no primeiro campo vale para as duas capturas.
+    battle = _region(data, "BATTLE_MENU_REGION")
+    if battle is None:
+        battle = _region(data, "BATTLE_MENU_WITH_ENEMY")
+    if battle is None:
+        battle = _region(data, "BATTLE_MENU_NO_ENEMY")
+    if battle is not None:
+        overrides["BATTLE_MENU_REGION"] = battle
 
     # Locais de clique do loot: o bot tenta na ordem em que foram calibrados
     # e para no primeiro que abrir o painel.

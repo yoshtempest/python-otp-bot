@@ -11,6 +11,7 @@ import re
 import pytesseract
 
 from modules.death.bar import HealthBarMixin
+from modules.death.battle_menu import BattleMenuMixin
 from modules.death.decision import DecisionMixin
 from modules.death.detector_base import DeathDetectorBase
 from modules.death.ocr import LootMessageMixin
@@ -26,9 +27,10 @@ class DeathDetector(
     DecisionMixin,
     LootMessageMixin,
     HealthBarMixin,
+    BattleMenuMixin,
     DeathDetectorBase,
 ):
-    """Combina "Loot of" no log com o desaparecimento da barra de vida."""
+    """Usa o BattleMenu como regra principal e mantém as pistas antigas como fallback."""
 
     def __init__(
         self,
@@ -40,6 +42,12 @@ class DeathDetector(
         tesseract_cmd: str | None = None,
         log_region: Region | None = None,
         loot_patterns: tuple[str, ...] = (r"\bLoot\s+(?:of|de)\b",),
+        battle_menu_enabled: bool = True,
+        battle_menu_region: Region | None = None,
+        battle_with_template: str | None = None,
+        battle_without_template: str | None = None,
+        battle_diff_threshold: int = 18,
+        battle_margin: float = 0.05,
         health_check_enabled: bool = True,
         bar_search_offset: tuple[int, int, int, int] = (-45, -65, 90, 55),
         bar_color_ranges: ColorRanges = (),
@@ -63,6 +71,18 @@ class DeathDetector(
         self.patterns = tuple(
             re.compile(pattern, re.IGNORECASE) for pattern in loot_patterns
         )
+        self.battle_check_enabled = battle_menu_enabled
+        self.battle_menu_region = battle_menu_region
+        self.battle_with_template = battle_with_template
+        self.battle_without_template = battle_without_template
+        self.battle_diff_threshold = max(1, int(battle_diff_threshold))
+        self.battle_margin = max(0.01, float(battle_margin))
+        self._battle_cache = None
+        self._battle_sources_key = None
+        self._battle_with = None
+        self._battle_without = None
+        self._battle_mask = None
+        self._seen_with_enemy = False
         self.health_check_enabled = health_check_enabled
         self.bar_search_offset = bar_search_offset
         self.bar_color_ranges = bar_color_ranges

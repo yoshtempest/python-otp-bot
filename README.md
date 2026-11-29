@@ -3,7 +3,7 @@
 Automação em quatro etapas, orquestrada em um único ciclo:
 
 1. **Controle**: F6 liga/desliga, ESC encerra; U, I, O e P a cada 3 segundos.
-2. **Morte**: rastreia o inimigo selecionado e detecta "Loot of" + ausência da barra de vida.
+2. **Morte**: compara o BattleMenu com duas imagens salvas; quando a informação extra do inimigo some, ele está morto.
 3. **Loot**: localiza o painel em qualquer posição, clica na primeira célula ocupada até esvaziar e fecha pelo X.
 4. **Integração**: ao fechar, volta ao combate imediatamente.
 
@@ -95,6 +95,7 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/loot/collector.py` | composição fina da coleta |
 | `modules/death/detector_base.py` | contrato compartilhado pelos mixins da morte |
 | `modules/death/state.py` | armar/desarmar e contagem de acertos |
+| `modules/death/battle_menu.py` | morte pela imagem do BattleMenu com e sem inimigo |
 | `modules/death/ocr.py` | mensagem "Loot of" no chat |
 | `modules/death/bar.py` | barra de vida: presença, ausência e posição |
 | `modules/death/decision.py` | combina as pistas e confirma a morte |
@@ -142,7 +143,8 @@ Se o projeto estiver no WSL, acesse-o por `\\wsl$\Ubuntu\home\Marcelo\projects\p
 
 ## Calibração pela interface (recomendado)
 
-Abra o jogo com um baú/painel de loot visível e rode:
+Abra o jogo com o painel de loot visível e o BattleMenu aparecendo na tela.
+Rode:
 
 ```powershell
 python interface.py
@@ -154,23 +156,35 @@ Na janela:
    - **Topo/borda do painel** → `assets/loot_panel_top.png`;
    - **Botão X** → `assets/close_button.png`;
    - **1ª célula vazia** → `assets/empty_slot.png`;
-   - **Barra de vida do alvo** → `assets/target_bar.png` (opcional, mas
-     recomendado para acompanhar o inimigo que se move).
-2. Marque os **1º, 2º e 3º locais de clique no loot**: são os pontos onde o
+   - **BattleMenu (área fixa)** → marque uma vez o retângulo do BattleMenu;
+   - **Barra de vida do alvo** → `assets/target_bar.png` (opcional, serve
+     só para acompanhar o inimigo que se move).
+2. Com um inimigo vivo aparecendo no BattleMenu, clique em **Selecionar** em
+   **BattleMenu com inimigo** (`assets/battle_menu_with_enemy.png`). A janela
+   captura sozinha o mesmo retângulo marcado no passo 1.
+3. Sem o inimigo no BattleMenu, clique em **Selecionar** em
+   **BattleMenu sem inimigo** (`assets/battle_menu_no_enemy.png`). É essa
+   comparação que diz ao bot que o inimigo morreu.
+4. Marque os **1º, 2º e 3º locais de clique no loot**: são os pontos onde o
    bot vai clicar com o botão direito quando abater um inimigo, nessa ordem.
    Ele para no primeiro que abrir o painel e passa a clicar nos itens.
    Escolha lugares do mapa onde um cadáver costuma aparecer; eles ficam
    salvos no `calibration.json` e não precisam ser refeitos a cada partida.
-3. Preencha **Colunas** e **Linhas** da grade.
-4. Clique em **Salvar tudo**.
+5. Preencha **Colunas** e **Linhas** da grade.
+6. Clique em **Salvar tudo**.
 
-O `calibration.json` guarda preferências (linhas, colunas e caixas) e duas
-regiões de segurança: **Área do jogo (mapa)** e **Chat / log**, além dos
-**3 locais de clique**. Essas regiões não viram imagem: só impedem que um clique
-seja aceito ou enviado fora do mapa ou em cima do chat; os locais de clique são
-usados para abrir o baú. As demais coordenadas X/Y **não são usadas como âncora**:
-a janela pode mudar de lugar, então o bot procura os exemplos na tela inteira.
-Se você mover ou redimensionar o jogo, refaça essas duas marcações. Depois rode:
+Com as duas imagens do BattleMenu, o bot ignora o "Loot of" e a barra: a morte
+é confirmada quando a imagem com o inimigo é vista e depois desaparece. Sem as
+duas imagens, ele avisa no console e continua com a regra antiga.
+
+O `calibration.json` guarda preferências (linhas, colunas e caixas), as regiões
+de segurança **Área do jogo (mapa)** e **Chat / log**, os **3 locais de clique**
+e a área do BattleMenu com suas duas imagens. Mapa e chat só impedem cliques
+fora do jogo; os locais de clique abrem o baú; o BattleMenu decide a morte.
+As demais coordenadas X/Y **não são usadas como âncora**: a janela pode mudar
+de lugar, então o bot procura os exemplos na tela inteira — exceto o
+BattleMenu, que precisa do mesmo retângulo das duas imagens. Se você mover ou
+redimensionar o jogo, refaça as marcações. Depois rode:
 
 ```powershell
 python bot.py
