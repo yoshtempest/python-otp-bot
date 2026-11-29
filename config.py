@@ -18,7 +18,7 @@ DEBUG_DIR = ROOT / "debug"
 # Etapa 1 — combate e controle global
 # ---------------------------------------------------------------------------
 
-ATTACK_KEYS = ("u", "i", "o", "p")
+ATTACK_KEYS = ("u", "i", "o", "p", "a")
 ATTACK_INTERVAL = 3.0        # segundos entre o início de cada ciclo
 KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
 ATTACK_SEQUENTIAL = True     # keyboard.press() uma por vez (código de referência)

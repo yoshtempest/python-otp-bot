@@ -36,7 +36,7 @@ class CombatController:
 
     def __init__(
         self,
-        keys: tuple[str, ...] = ("u", "i", "o", "p"),
+        keys: tuple[str, ...] = ("u", "i", "o", "p", "a"),
         interval: float = 3.0,
         hold_seconds: float = 0.15,
         verbose: bool = True,

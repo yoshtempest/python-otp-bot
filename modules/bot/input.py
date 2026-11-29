@@ -7,6 +7,7 @@ import time
 import keyboard as keyboard_lib
 import pyautogui
 from pynput import mouse as pynput_mouse
+from pynput.mouse import Button, Controller
 
 import config as cfg
 from modules.bot.base import BotBase
@@ -76,7 +77,7 @@ class InputMixin(BotBase):
         """Move o cursor para um ponto em pixels reais, sem clicar."""
         self._move_pointer(pynput_mouse.Controller(), point)
 
-    def _move_pointer(self, controller: pynput_mouse.Controller, point: Point) -> None:
+    def _move_pointer(self, controller: Controller, point: Point) -> None:
         """Coloca o cursor na coordenada absoluta salva pela calibração.
 
         ``controller.move(dx, dy)`` é RELATIVO: soma um deslocamento à posição
@@ -84,21 +85,16 @@ class InputMixin(BotBase):
         ao SetCursorPos do Windows), que recebe x/y absolutos em pixels reais.
         """
         target_x, target_y = int(point[0]), int(point[1])
-        controller.position = (target_x, target_y)
-        time.sleep(0.03)
-        if self._pointer_reached(controller, target_x, target_y):
-            return
+        for _ in range(3):
+            # Clique na posição originalmente marcada.
+            controller.position = (target_x, target_y)
+            controller.click(Button.right)
+            time.sleep(0.05)
 
-        # Repete uma vez: alguns clientes movem o cursor logo após o clique.
-        controller.position = (target_x, target_y)
-        time.sleep(0.03)
-        if self._pointer_reached(controller, target_x, target_y):
-            return
-
-        print(
-            f"AVISO: cursor em {controller.position} ao tentar {point}; "
-            "verifique se o jogo e o bot usam a mesma resolução de tela."
-        )
+            # 5 cliques 30 pixels acima.
+            controller.position = (target_x + 35, target_y - 30)
+            controller.click(Button.right, count=4)
+            time.sleep(0.05)
 
     def _pointer_reached(
         self, controller: pynput_mouse.Controller, target_x: int, target_y: int
