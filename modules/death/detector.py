@@ -10,6 +10,7 @@ import re
 
 import pytesseract
 
+from modules.capture.capture import ColorRanges, Region, ScreenCapture
 from modules.death.bar import HealthBarMixin
 from modules.death.battle_menu import BattleMenuMixin
 from modules.death.decision import DecisionMixin
@@ -17,7 +18,6 @@ from modules.death.detector_base import DeathDetectorBase
 from modules.death.ocr import LootMessageMixin
 from modules.death.state import ArmingMixin
 from modules.tracker.tracker import MouseTracker
-from modules.capture.capture import ColorRanges, Region, ScreenCapture
 
 __all__ = ["DeathDetector"]
 

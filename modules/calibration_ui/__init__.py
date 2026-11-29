@@ -11,4 +11,4 @@ from modules.calibration_ui.app import CalibratorApp, main
 from modules.calibration_ui.fields import FIELDS
 from modules.calibration_ui.picker import RegionPicker
 
-__all__ = ["CalibratorApp", "FIELDS", "RegionPicker", "main"]
+__all__ = ["FIELDS", "CalibratorApp", "RegionPicker", "main"]

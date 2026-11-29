@@ -11,12 +11,12 @@ from pathlib import Path
 import numpy as np
 import pytesseract
 
+from modules.capture.capture import Point, Region, ScreenCapture
 from modules.loot.detector_base import LootDetectorBase
 from modules.loot.geometry import GeometryMixin
 from modules.loot.models import LootCell, LootPanel
 from modules.loot.ocr import OcrMixin
 from modules.loot.templates import TemplateMixin
-from modules.capture.capture import Point, Region, ScreenCapture
 
 __all__ = ["LootCell", "LootDetector", "LootPanel"]
 

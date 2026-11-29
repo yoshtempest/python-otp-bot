@@ -24,7 +24,7 @@ class _QueueWriter(io.TextIOBase):
 
     def flush(self) -> None:
         """Não faz nada: a fila já entrega as mensagens na hora."""
-        return None
+        return
 
 
 class LogMixin(GuiBase):

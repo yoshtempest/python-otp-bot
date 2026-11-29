@@ -11,7 +11,6 @@ from collections.abc import Callable
 from typing import Protocol, cast
 
 import keyboard as keyboard_lib
-
 import pyautogui
 
 
@@ -75,7 +74,7 @@ class CombatController:
         except pyautogui.FailSafeException:
             print("\nCombate interrompido pelo fail-safe do PyAutoGUI.")
             return False
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - teclado pode falhar por backend
             print(f"\nErro ao enviar teclas: {exc}")
             return False
         if self.verbose:
@@ -132,5 +131,5 @@ class CombatController:
                 window.restore()
             window.activate()
             time.sleep(0.05)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - foco depende do sistema de janelas
             print(f"Não foi possível focar a janela '{self.window_title}': {exc}")

@@ -94,10 +94,13 @@ class BattleMenuMixin(DeathDetectorBase):
         without_image = self.capture.load_template(without_path)
         mask: np.ndarray | None = None
         reference = 0.0
-        if with_image is not None and without_image is not None:
-            if with_image.shape == without_image.shape:
-                mask = self._difference_mask(with_image, without_image)
-                reference = self._activity(with_image, without_image, mask)
+        if (
+            with_image is not None
+            and without_image is not None
+            and with_image.shape == without_image.shape
+        ):
+            mask = self._difference_mask(with_image, without_image)
+            reference = self._activity(with_image, without_image, mask)
 
         self._battle_sources_key = key
         self._battle_with = with_image

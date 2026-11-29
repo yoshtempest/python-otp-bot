@@ -32,7 +32,7 @@ class LootMessageMixin(DeathDetectorBase):
                 gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
             _, threshold = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
             text = pytesseract.image_to_string(threshold, lang=self.ocr_language)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - OCR pode falhar de várias formas
             self._ocr_broken = True
             if self.health_check_enabled:
                 print(f"OCR indisponível ({exc}); usando apenas a barra de vida.")

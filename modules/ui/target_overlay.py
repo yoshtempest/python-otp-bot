@@ -7,6 +7,7 @@ não permitir, cai para uma janela levemente opaca.
 
 from __future__ import annotations
 
+import contextlib
 import platform
 import tkinter as tk
 
@@ -54,15 +55,14 @@ class TargetOverlay:
         """No Windows, deixa os cliques passarem pelo marcador."""
         if platform.system() != "Windows":
             return
-        try:
-            import ctypes
+        import ctypes
 
+        # Sem suporte do Windows a janela simplesmente fica opaca.
+        with contextlib.suppress(AttributeError, OSError, ctypes.ArgumentError):
             hwnd = int(self.window.winfo_id())
             user32 = ctypes.windll.user32
             style = user32.GetWindowLongW(hwnd, -20)
             user32.SetWindowLongW(hwnd, -20, style | 0x00000020)
-        except Exception:
-            pass
 
     def show(self, point: Point, killed: bool = False) -> None:
         """Move o marcador para ``point`` e troca a cor conforme o evento."""

@@ -114,7 +114,7 @@ class LifecycleMixin(BotBase):
             if self.running.is_set():
                 try:
                     self._step()
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - loop nunca deve morrer
                     print(f"\nErro no ciclo ({exc}); bot pausado.")
                     if self.state is not State.COMBAT:
                         self._finish_loot()

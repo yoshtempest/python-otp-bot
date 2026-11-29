@@ -9,6 +9,7 @@ todos os pontos de entrada chamam esta função **antes** de importar
 
 from __future__ import annotations
 
+import contextlib
 import platform
 
 _done = False
@@ -29,20 +30,15 @@ def make_dpi_aware() -> None:
 
     # Por monitor é a opção correta quando o jogo está em outro monitor e evita
     # que o pyautogui fixe o processo no modo antigo durante a importação.
-    try:
+    erros = (AttributeError, OSError, ctypes.ArgumentError)
+    with contextlib.suppress(*erros):
         windll.shcore.SetProcessDpiAwarenessContext(-4)
         _done = True
         return
-    except Exception:
-        pass
-    try:
+    with contextlib.suppress(*erros):
         windll.shcore.SetProcessDpiAwareness(1)
         _done = True
         return
-    except Exception:
-        pass
-    try:
+    with contextlib.suppress(*erros):
         windll.user32.SetProcessDPIAware()
         _done = True
-    except Exception:
-        pass

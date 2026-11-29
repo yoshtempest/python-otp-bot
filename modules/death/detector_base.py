@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from modules.tracker.tracker import MouseTracker
 from modules.capture.capture import ColorRanges, Point, Region, ScreenCapture
+from modules.tracker.tracker import MouseTracker
 
 
 class DeathDetectorBase:

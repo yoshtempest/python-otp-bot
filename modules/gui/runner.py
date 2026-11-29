@@ -61,7 +61,7 @@ class RunnerMixin(GuiBase):
         assert self.bot is not None
         try:
             self.bot.run()
-        except Exception as exc:  # não derruba a janela por erro do bot
+        except Exception as exc:  # noqa: BLE001 - não derruba a janela por erro do bot
             self._log_from_thread(f"\nErro no bot: {exc}\n")
 
     def _on_bot_event(self, name: str, payload: object) -> None:

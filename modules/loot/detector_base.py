@@ -10,8 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
-from modules.loot.models import LootCell, LootPanel
 from modules.capture.capture import Point, Region, ScreenCapture
+from modules.loot.models import LootCell, LootPanel
 
 
 class LootDetectorBase:

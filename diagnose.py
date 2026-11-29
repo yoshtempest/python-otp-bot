@@ -14,8 +14,8 @@ from modules.dpi import make_dpi_aware
 make_dpi_aware()
 
 import config
-from modules.combat import CombatController
 from modules.capture.capture import ScreenCapture
+from modules.combat import CombatController
 
 
 def main() -> None:
@@ -35,7 +35,7 @@ def main() -> None:
 
     try:
         print("Versão do Tesseract:", pytesseract.get_tesseract_version())
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - Tesseract pode falhar de várias formas
         print("ERRO no Tesseract:", exc)
         print("Corrija TESSERACT_CMD no config.py antes de continuar.")
         return
@@ -51,7 +51,7 @@ def main() -> None:
     print("\n=== OCR da região do chat ===")
     try:
         text = pytesseract.image_to_string(threshold, lang=config.OCR_LANGUAGE)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - OCR pode falhar de várias formas
         print("ERRO ao ler OCR:", exc)
         return
     print(text[:2000] if text.strip() else "(nenhum texto reconhecido)")

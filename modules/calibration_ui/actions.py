@@ -8,8 +8,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from modules.calibration import ROOT, save_calibration
-from modules.calibration import CALIBRATION_FILE, LOOT_CLICK_KEYS
+from modules.calibration import (
+    CALIBRATION_FILE,
+    LOOT_CLICK_KEYS,
+    ROOT,
+    save_calibration,
+)
 from modules.calibration_ui.base import CalibrationBase
 from modules.calibration_ui.fields import FIELDS, REQUIRED_TEMPLATES
 from modules.calibration_ui.picker import RegionPicker

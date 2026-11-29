@@ -48,6 +48,7 @@ class Bot(
         self._panel = None
         self._mouse_before_loot = None
         self._target_mark_position = None
+        self._pointer_map_cache = None
         self._hotkeys = None
         self._suppress_exit_until = 0.0
 

@@ -15,6 +15,6 @@ class GeometryMixin(MouseTrackerBase):
             return False
         if any(self._inside(position, region) for region in self.ignored_regions):
             return False
-        if any(self._inside(position, region) for region in self._blocked_regions):
-            return False
-        return True
+        return not any(
+            self._inside(position, region) for region in self._blocked_regions
+        )

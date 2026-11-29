@@ -1,6 +1,4 @@
-from .modes import (
-    BotMode, ModeConfig
-)
+from .modes import BotMode, ModeConfig
 
 __all__:  list[str] = [
     "BotMode",

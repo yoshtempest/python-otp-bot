@@ -10,9 +10,9 @@ import cv2
 import numpy as np
 import pytesseract
 
+from modules.capture.capture import Point, Region
 from modules.loot.detector_base import LootDetectorBase
 from modules.loot.models import LootPanel
-from modules.capture.capture import Point, Region
 
 
 class OcrMixin(LootDetectorBase):
@@ -29,7 +29,7 @@ class OcrMixin(LootDetectorBase):
                 lang=self.ocr_language,
                 output_type=pytesseract.Output.DICT,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - OCR pode falhar de várias formas
             self._ocr_broken = True
             print(f"OCR do painel indisponível ({exc}).")
             return None

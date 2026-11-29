@@ -19,8 +19,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from modules.dpi import make_dpi_aware
 from modules.capture.capture import Region, ScreenCapture
+from modules.dpi import make_dpi_aware
 
 
 def select_region(image: np.ndarray) -> Region | None:

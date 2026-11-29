@@ -10,17 +10,17 @@ reconhecer cada item. Após cada clique direito a grade é reanalisada.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
+from modules.capture.capture import Point, ScreenCapture
 from modules.loot.closing import ClosingMixin
 from modules.loot.collection import CollectionMixin
 from modules.loot.collector_base import LootCollectorBase
 from modules.loot.debug import DebugMixin
 from modules.loot.detector import LootDetector
-from modules.loot.models import CollectResult, LootPanel
+from modules.loot.models import CollectResult
 from modules.loot.occupancy import OccupancyMixin
-from modules.capture.capture import Point, ScreenCapture
 
 __all__ = ["CollectResult", "LootCollector"]
 

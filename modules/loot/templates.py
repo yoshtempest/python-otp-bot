@@ -7,6 +7,7 @@ arquivos de exemplo existem.
 
 from __future__ import annotations
 
+from itertools import pairwise
 from pathlib import Path
 
 import cv2
@@ -173,11 +174,11 @@ class TemplateMixin(LootDetectorBase):
         xs = sorted({point[0] for point in centers})
         ys = sorted({point[1] for point in centers})
         if len(xs) > 1:
-            gaps = [b - a for a, b in zip(xs, xs[1:]) if b > a]
+            gaps = [b - a for a, b in pairwise(xs) if b > a]
             if gaps:
                 step_x = min(gaps)
         if len(ys) > 1:
-            gaps = [b - a for a, b in zip(ys, ys[1:]) if b > a]
+            gaps = [b - a for a, b in pairwise(ys) if b > a]
             if gaps:
                 step_y = min(gaps)
         step_x, step_y = max(cw, step_x), max(ch, step_y)

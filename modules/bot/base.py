@@ -9,16 +9,17 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable
 
-from pynput import keyboard as pynput_keyboard, mouse as pynput_mouse
+from pynput import keyboard as pynput_keyboard
+from pynput import mouse as pynput_mouse
 
 from modules.bot.modes import BotMode, ModeConfig
 from modules.bot.states import State
+from modules.capture.capture import Point, ScreenCapture
 from modules.combat import CombatController
 from modules.death.detector import DeathDetector
 from modules.loot.collector import LootCollector
 from modules.loot.detector import LootDetector, LootPanel
 from modules.tracker.tracker import MouseTracker
-from modules.capture.capture import Point, ScreenCapture
 
 
 class BotBase:
@@ -34,6 +35,7 @@ class BotBase:
     _panel: LootPanel | None
     _mouse_before_loot: Point | None
     _target_mark_position: Point | None
+    _pointer_map_cache: tuple[float, float, float, float] | None
     _hotkeys: pynput_keyboard.GlobalHotKeys | None
     _suppress_exit_until: float
 
@@ -50,9 +52,8 @@ class BotBase:
             return
         try:
             self.on_event(name, payload)
-        except Exception:
-            # A falha da interface nunca pode parar o bot.
-            pass
+        except Exception as exc:  # noqa: BLE001 - a interface nunca para o bot
+            print(f"[interface] evento {name} falhou: {exc}")
 
     #montagem
     def _configure_pyautogui(self) -> None:
@@ -78,6 +79,10 @@ class BotBase:
 
     def _click_pynput(self, point: Point, button: str) -> None:
         """Envia o clique usando o backend pynput."""
+        raise NotImplementedError
+
+    def move_pointer(self, point: Point) -> None:
+        """Move o cursor para um ponto em pixels reais, sem clicar."""
         raise NotImplementedError
 
     def _move_pointer(self, controller: pynput_mouse.Controller, point: Point) -> None:

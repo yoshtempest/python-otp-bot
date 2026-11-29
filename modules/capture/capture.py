@@ -52,5 +52,5 @@ class ScreenCapture(
                 import mss
 
                 self._sct = mss.mss()
-            except Exception:
+            except Exception:  # noqa: BLE001 - mss pode falhar conforme o driver
                 self._sct = None

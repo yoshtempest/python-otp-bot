@@ -14,9 +14,9 @@ seleção, layout, prévia, ações e composição final.
 
 from __future__ import annotations
 
-from modules.calibration_ui import CalibratorApp, FIELDS, RegionPicker, main
+from modules.calibration_ui import FIELDS, CalibratorApp, RegionPicker, main
 
-__all__ = ["CalibratorApp", "FIELDS", "RegionPicker", "main"]
+__all__ = ["FIELDS", "CalibratorApp", "RegionPicker", "main"]
 
 
 if __name__ == "__main__":

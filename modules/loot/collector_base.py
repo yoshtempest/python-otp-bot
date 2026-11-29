@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 
+from modules.capture.capture import Point, ScreenCapture
 from modules.loot.detector import LootDetector
 from modules.loot.models import CollectResult, LootCell, LootPanel
-from modules.capture.capture import Point, ScreenCapture
 
 
 class LootCollectorBase:

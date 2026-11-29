@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import time
 
-import pyautogui
+from pynput import mouse as pynput_mouse
 
 import config as cfg
 from modules.bot.base import BotBase
 from modules.bot.states import State
-from modules.loot.detector import LootPanel
 from modules.capture.capture import Point
+from modules.loot.detector import LootPanel
 
 
 class LootFlowMixin(BotBase):
@@ -63,8 +63,11 @@ class LootFlowMixin(BotBase):
         # Cliques do usuário não podem virar "inimigo" durante o loot.
         self.tracker.set_enabled(False)
         if cfg.RESTORE_MOUSE_AFTER_LOOT:
-            current = pyautogui.position()
-            self._mouse_before_loot = (int(current[0]), int(current[1]))
+            # Usa o mesmo backend dos cliques: pyautogui pode reportar outra
+            # escala de DPI e devolver o cursor para o lugar errado.
+            current = pynput_mouse.Controller().position
+            if current is not None:
+                self._mouse_before_loot = (int(current[0]), int(current[1]))
 
     def _open_panel(self, position: Point) -> LootPanel | None:
         """Clica no cadáver e procura o painel, tentando pontos ao redor."""
@@ -170,11 +173,8 @@ class LootFlowMixin(BotBase):
         if not (cfg.RESTORE_MOUSE_AFTER_LOOT and self._mouse_before_loot is not None):
             return
         try:
-            pyautogui.moveTo(*self._mouse_before_loot)
-        except pyautogui.FailSafeException:
-            self._pause()
-            print("\nRestauração do mouse abortada pelo fail-safe.")
-        except Exception as exc:
+            self.move_pointer(self._mouse_before_loot)
+        except Exception as exc:  # noqa: BLE001 - restauração é best-effort
             print(f"Não foi possível restaurar o mouse: {exc}")
         finally:
             self._mouse_before_loot = None

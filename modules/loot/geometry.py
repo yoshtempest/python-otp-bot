@@ -9,9 +9,9 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
+from modules.capture.capture import Point, Region
 from modules.loot.detector_base import LootDetectorBase
 from modules.loot.models import LootCell, LootPanel
-from modules.capture.capture import Point, Region
 
 
 class GeometryMixin(LootDetectorBase):
