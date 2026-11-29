@@ -25,6 +25,11 @@ class StateMachineMixin(BotBase):
 
     def _handle_combat(self) -> None:
         """Envia as teclas de ataque e verifica se o alvo morreu."""
+        battle_visible: bool | None = None
+        if self.mode_config.detect_death:
+            battle_visible = self.death.enemy_present()
+            self._update_attack_keys(battle_visible)
+
         if not self.combat.tick(True):
             self._pause()
             return
@@ -32,7 +37,6 @@ class StateMachineMixin(BotBase):
         if not self.mode_config.detect_death:
             return
 
-        battle_visible = self.death.enemy_present()
         bar_visible = self.death.target_bar_visible()
         self._track_enemy_movement(bar_visible)
 
@@ -79,6 +83,19 @@ class StateMachineMixin(BotBase):
             else:
                 # Modo tester só marca o alvo; não abre nem coleta loot.
                 self.death.disarm()
+
+    def _update_attack_keys(self, battle_visible: bool | None) -> None:
+        """Aplica a regra do BattleMenu sobre as teclas permitidas pela GUI."""
+        allowed = tuple(self.attack_keys)
+        if not self.death.battle_menu_ready() or battle_visible is not False:
+            keys = allowed
+        else:
+            # BattleMenu igual a battle_menu_no_enemy.png: somente O, U e A.
+            restricted = tuple(
+                key for key in cfg.ATTACK_KEYS_NO_ENEMY if key in allowed
+            )
+            keys = restricted or allowed
+        self.combat.set_keys(keys)
 
     def _track_enemy_movement(self, bar_visible: bool | None) -> None:
         """Corrige a posição do alvo pelo movimento da barra."""

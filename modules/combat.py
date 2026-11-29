@@ -62,6 +62,15 @@ class CombatController:
         """Faz o próximo ciclo de teclas acontecer imediatamente."""
         self.next_press_at = time.monotonic()
 
+    def set_keys(self, keys: tuple[str, ...]) -> None:
+        """Troca as teclas do próximo ciclo quando a regra do BattleMenu muda."""
+        keys = tuple(keys)
+        if keys == self.keys:
+            return
+        self.keys = keys
+        if self.verbose:
+            print(f"[Teclas] Combate usando: {', '.join(keys)}")
+
     def tick(self, active: bool) -> bool:
         """Retorna False se as teclas não puderam ser enviadas."""
         if not active:

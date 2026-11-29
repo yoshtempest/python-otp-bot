@@ -48,6 +48,11 @@ biblioteca `keyboard`, como `space`, `enter` e `f1`, também funcionam.
 As teclas escolhidas valem para a próxima execução iniciada pela janela; o
 terminal (`python bot.py`) continua usando `ATTACK_KEYS` do `config.py`.
 
+Quando o BattleMenu estiver igual a `battle_menu_no_enemy.png`, o bot usa
+somente `o`, `u` e `a` (limitados às teclas permitidas na interface). Se o
+BattleMenu estiver diferente ou não estiver calibrado, ele usa todas as teclas
+permitidas. A troca aparece no log como `[Teclas] Combate usando: ...`.
+
 Se preferir o terminal, o comando antigo continua igual:
 
 ```powershell

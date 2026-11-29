@@ -19,6 +19,9 @@ DEBUG_DIR = ROOT / "debug"
 # ---------------------------------------------------------------------------
 
 ATTACK_KEYS = ("u", "i", "o", "p", "a")
+# Quando o BattleMenu estiver igual a battle_menu_no_enemy.png, só estas teclas
+# são usadas (dentro das teclas permitidas pela interface).
+ATTACK_KEYS_NO_ENEMY = ("o", "u", "a")
 ATTACK_INTERVAL = 3.0        # segundos entre o início de cada ciclo
 KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
 ATTACK_SEQUENTIAL = True     # keyboard.press() uma por vez (código de referência)
