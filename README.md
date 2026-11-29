@@ -332,18 +332,19 @@ painel de loot, cliques do próprio bot e seleções cuja barra de vida não apa
 
 Mover o mouse para o canto superior esquerdo aciona o fail-safe do PyAutoGUI e pausa o bot.
 
-### Cliques caem em outro lugar (DPI)
+### Posição do mouse nos cliques
 
-A calibração e o bot usam **pixels reais** da tela. O `pyautogui` marca o
-processo como "DPI aware" durante a importação, o que pode fazer o `pynput`
-usar pixels escalados e clicar longe do ponto marcado (por exemplo, perto do
-canto inferior direito). Isso já é corrigido: `bot.py`, `bot_gui.py`,
-`interface.py` e `modules/capture/capture.py` chamam `make_dpi_aware()`
-**antes** de importar `pyautogui`/`pynput`.
+A calibração e o bot usam **pixels reais** da tela. O bot coloca o cursor com
+`controller.position = (x, y)` do `pynput`, que é uma posição **absoluta**
+(`SetCursorPos`). Não use `controller.move(dx, dy)`: ele é **relativo**, soma um
+deslocamento à posição atual e faz o clique cair longe do ponto marcado.
 
-Se ainda aparecer o aviso `cursor em ... ao tentar ...`, rode o bot e a
-calibração na mesma escala de DPI (não altere a escala do Windows entre um e
-outro) e refaça os 3 pontos em `python interface.py`.
+`bot.py`, `bot_gui.py`, `interface.py` e `modules/capture/capture.py` chamam
+`make_dpi_aware()` **antes** de importar `pyautogui`/`pynput`, para manter a
+captura e o cursor na mesma resolução.
+
+Se aparecer o aviso `cursor em ... ao tentar ...`, rode o bot e a calibração na
+mesma resolução/escala do Windows e refaça os 3 pontos em `python interface.py`.
 
 ## Estrutura
 
