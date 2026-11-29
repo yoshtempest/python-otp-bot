@@ -11,10 +11,47 @@ from modules.gui.tk import tk, ttk
 class LayoutMixin(CalibrationBase):
     """Cria título, campos, opções, prévia e botões."""
 
+    @staticmethod
+    def _on_mouse_wheel(canvas: tk.Canvas, event: tk.Event) -> None:
+        """Move a rolagem com a rodinha do mouse."""
+        delta = getattr(event, "delta", 0)
+        if delta:
+            canvas.yview_scroll(-1 if delta > 0 else 1, "units")
+
+    def _add_scroll(self, parent: tk.Tk) -> ttk.Frame:
+        """Cria área com barra de rolagem e devolve o frame de conteúdo."""
+        container = ttk.Frame(parent)
+        container.pack(fill="both", expand=True)
+
+        canvas = tk.Canvas(container, highlightthickness=0)
+        scrollbar = ttk.Scrollbar(container, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        content = ttk.Frame(canvas, padding=12)
+        window_id = canvas.create_window((0, 0), window=content, anchor="nw")
+
+        # O scrollregion acompanha o tamanho real do conteúdo; a largura do
+        # conteúdo acompanha a janela para os dois cartões caberem lado a lado.
+        content.bind(
+            "<Configure>",
+            lambda event: canvas.configure(scrollregion=canvas.bbox("all")),
+        )
+        canvas.bind(
+            "<Configure>",
+            lambda event: canvas.itemconfigure(window_id, width=event.width),
+        )
+        canvas.bind_all(
+            "<MouseWheel>", lambda event: self._on_mouse_wheel(canvas, event)
+        )
+        canvas.bind_all("<Button-4>", lambda event: canvas.yview_scroll(-1, "units"))
+        canvas.bind_all("<Button-5>", lambda event: canvas.yview_scroll(1, "units"))
+        return content
+
     def _build(self) -> None:
         """Monta todos os widgets da janela."""
-        main = ttk.Frame(self.root, padding=12)
-        main.pack(fill="both", expand=True)
+        main = self._add_scroll(self.root)
 
         ttk.Label(
             main,
@@ -27,25 +64,33 @@ class LayoutMixin(CalibrationBase):
             justify="left",
         ).pack(anchor="w", pady=(0, 10))
 
-        rows = ttk.Frame(main)
-        rows.pack(fill="x")
+        # Dois campos por linha: cada um vira um "cartão" com nome, medida e
+        # botões. Assim cabem mais itens sem rolar a janela.
+        fields = ttk.Frame(main)
+        fields.pack(fill="x")
+        fields.columnconfigure(0, weight=1)
+        fields.columnconfigure(1, weight=1)
 
         for index, field in enumerate(FIELDS):
             key = field["key"]
-            ttk.Label(rows, text=field["label"], width=28).grid(row=index, column=0, sticky="w", pady=2)
-            label = ttk.Label(rows, text="não medido", foreground="#888888")
-            label.grid(row=index, column=1, sticky="w", padx=8)
+            card = ttk.Frame(fields, padding=(6, 4))
+            card.grid(row=index // 2, column=index % 2, sticky="ew", padx=4, pady=2)
+
+            ttk.Label(card, text=field["label"], width=28).grid(row=0, column=0, sticky="w")
+            label = ttk.Label(card, text="não medido", foreground="#888888")
+            label.grid(row=0, column=1, sticky="w", padx=(8, 0))
             self.value_labels[key] = label
+
             ttk.Button(
-                rows,
+                card,
                 text="Selecionar",
                 command=lambda f=field: self._select(f),
-            ).grid(row=index, column=2, padx=4)
+            ).grid(row=1, column=0, sticky="w", pady=(4, 0))
             ttk.Button(
-                rows,
+                card,
                 text="Limpar",
                 command=lambda k=key: self._clear(k),
-            ).grid(row=index, column=3)
+            ).grid(row=1, column=1, sticky="w", padx=(6, 0), pady=(4, 0))
 
         options = ttk.LabelFrame(main, text="Opções", padding=8)
         options.pack(fill="x", pady=10)
