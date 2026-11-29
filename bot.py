@@ -41,6 +41,7 @@ class Bot(
         self,
         mode: BotMode | str = DEFAULT_MODE,
         attack_keys: tuple[str, ...] | list[str] | None = None,
+        capture_points: tuple[tuple[int, int], ...] | list[tuple[int, int]] | None = None,
     ) -> None:
         """Monta o bot no modo escolhido e cria seus componentes."""
         self.running = threading.Event()
@@ -51,6 +52,13 @@ class Bot(
         self.attack_keys = (
             tuple(attack_keys) if attack_keys is not None else tuple(cfg.ATTACK_KEYS)
         )
+        self.capture_points = (
+            tuple((int(x), int(y)) for x, y in capture_points)
+            if capture_points is not None
+            else ()
+        )
+        self.capture_index = 0
+        self.capture_next_key_at = 0.0
         self.on_event = None
 
         self._panel = None
@@ -60,6 +68,8 @@ class Bot(
         self._suppress_exit_until = 0.0
 
         self._build_all()
+        if self.mode is BotMode.CAPTURE:
+            self.state = State.CAPTURE
 
 
 def main() -> None:

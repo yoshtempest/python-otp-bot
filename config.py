@@ -22,6 +22,15 @@ ATTACK_KEYS = ("u", "i", "o", "p", "a")
 # Quando o BattleMenu estiver igual a battle_menu_no_enemy.png, só estas teclas
 # são usadas (dentro das teclas permitidas pela interface).
 ATTACK_KEYS_NO_ENEMY = ("o", "u", "a")
+# Modo Capture: teclado em intervalo fixo e mouse percorrendo pontos marcados.
+CAPTURE_KEY = "z"
+CAPTURE_KEY_INTERVAL = 5.0
+CAPTURE_POINTS_MAX = 10
+CAPTURE_MOUSE_CLICK_BUTTON = "left"
+CAPTURE_MOUSE_HOLD_SECONDS = 0.05
+CAPTURE_AFTER_MOVE_DELAY = 0.05
+CAPTURE_AFTER_KEY_DELAY = 0.05
+CAPTURE_AFTER_CLICK_DELAY = 0.05
 ATTACK_INTERVAL = 3.0        # segundos entre o início de cada ciclo
 KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
 ATTACK_SEQUENTIAL = True     # keyboard.press() uma por vez (código de referência)

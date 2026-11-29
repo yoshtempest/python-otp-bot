@@ -48,6 +48,18 @@ class LifecycleMixin(BotBase):
         print(f"Bot pronto. Modo: {self.mode_config.label}")
         print("F6: ligar/desligar | ESC: encerrar")
 
+        if self.mode_config.key.value == "capture":
+            print(
+                f"Tecla '{cfg.CAPTURE_KEY}' a cada {cfg.CAPTURE_KEY_INTERVAL:g}s."
+            )
+            print(
+                f"{len(self.capture_points)} ponto(s) configurado(s); "
+                "o bot move o mouse, pressiona Z e clica com o botão esquerdo."
+            )
+            if not self.capture_points:
+                print("AVISO: adicione pontos na GUI antes de iniciar.")
+            return
+
         if self.mode_config.detect_death:
             if self.death.battle_menu_ready():
                 print(

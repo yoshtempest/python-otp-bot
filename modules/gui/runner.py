@@ -41,7 +41,11 @@ class RunnerMixin(GuiBase):
         if mode is None:
             return
 
-        self.bot = Bot(mode=mode, attack_keys=tuple(self.attack_keys))
+        self.bot = Bot(
+            mode=mode,
+            attack_keys=tuple(self.attack_keys),
+            capture_points=tuple(self.capture_points),
+        )
         self.bot.on_event = self._on_bot_event
         self._setup_overlay()
 
@@ -55,6 +59,7 @@ class RunnerMixin(GuiBase):
         self.stop_button.configure(state="normal")
         self._set_radios("disabled")
         self._set_key_widgets("disabled")
+        self._set_capture_widgets("disabled")
         self.status.configure(text="Iniciando...", foreground="#006600")
 
     def _run_bot(self) -> None:
@@ -112,6 +117,7 @@ class RunnerMixin(GuiBase):
 
         alive = self.thread is not None and self.thread.is_alive()
         self._set_key_widgets("normal" if not alive else "disabled")
+        self._set_capture_widgets("normal" if not alive else "disabled")
         self._sync_controls(alive)
         self.root.after(150, self._refresh)
 

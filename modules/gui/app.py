@@ -10,6 +10,7 @@ make_dpi_aware()
 import config as cfg
 from modules.bot.modes import DEFAULT_MODE
 from modules.gui.base import GuiBase
+from modules.gui.capture_points import CapturePointsMixin
 from modules.gui.keys import KeysMixin
 from modules.gui.layout import LayoutMixin
 from modules.gui.log import LogMixin
@@ -17,7 +18,7 @@ from modules.gui.runner import RunnerMixin
 from modules.gui.tk import tk
 
 
-class BotApp(LayoutMixin, RunnerMixin, KeysMixin, LogMixin, GuiBase):
+class BotApp(LayoutMixin, RunnerMixin, KeysMixin, CapturePointsMixin, LogMixin, GuiBase):
     """Janela única: layout + log + execução do bot."""
 
     def __init__(self) -> None:
@@ -31,9 +32,14 @@ class BotApp(LayoutMixin, RunnerMixin, KeysMixin, LogMixin, GuiBase):
         self.mode_buttons = []
         self.attack_keys = list(cfg.ATTACK_KEYS)
         self._keys_widgets_state = None
+        self.capture_points = []
+        self._capture_widgets_state = None
+        self.fullscreen = False
 
         self._init_logging()
         self._build()
+        self.root.bind("<F11>", lambda _e: self._toggle_fullscreen())
+        self.root.bind("<Escape>", self._exit_fullscreen)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.root.after(150, self._refresh)
 

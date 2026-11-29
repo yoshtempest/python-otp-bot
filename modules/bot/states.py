@@ -10,3 +10,4 @@ class State(str, Enum):
     OPEN_LOOT = "abrir loot"
     COLLECT = "coletar"
     CLOSE = "fechar painel"
+    CAPTURE = "capture"

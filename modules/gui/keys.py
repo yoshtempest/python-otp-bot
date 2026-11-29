@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from modules.gui.base import GuiBase, WidgetState
+from modules.gui.base import EditableState, GuiBase
 
 _SEPARADORES = re.compile(r"[\s,;+]+")
 
@@ -94,7 +94,7 @@ class KeysMixin(GuiBase):
         self._append_log(f"[Teclas] Removida(s): {', '.join(removed)}\n")
         self._log_current_keys()
 
-    def _set_key_widgets(self, state: WidgetState) -> None:
+    def _set_key_widgets(self, state: EditableState) -> None:
         """Habilita ou desabilita a edição enquanto o bot está rodando."""
         if getattr(self, "_keys_widgets_state", None) == state:
             return

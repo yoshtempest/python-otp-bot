@@ -9,6 +9,7 @@ from typing import Any, Literal
 from modules.gui.tk import ScrolledText, tk, ttk
 
 WidgetState = Literal["normal", "disabled", "readonly"]
+EditableState = Literal["normal", "disabled"]
 
 
 class GuiBase:
@@ -32,13 +33,24 @@ class GuiBase:
     stop_button: ttk.Button
     status: ttk.Label
     log: ScrolledText
+    canvas: tk.Canvas
+    content_frame: ttk.Frame
+    _content_window: int
+    fullscreen_button: ttk.Button
+    fullscreen: bool
 
     attack_keys: list[str]
     key_entry: tk.Entry
     key_list: tk.Listbox
     add_key_button: ttk.Button
     remove_key_button: ttk.Button
-    _keys_widgets_state: WidgetState | None
+    _keys_widgets_state: EditableState | None
+
+    capture_points: list[tuple[int, int]]
+    capture_list: tk.Listbox
+    add_capture_button: ttk.Button
+    remove_capture_button: ttk.Button
+    _capture_widgets_state: EditableState | None
 
     # ------------------------------------------------------------- contrato
     def _build(self) -> None:
@@ -65,6 +77,14 @@ class GuiBase:
         """Habilita ou desabilita a escolha de modo."""
         raise NotImplementedError
 
+    def _toggle_fullscreen(self) -> None:
+        """Alterna entre janela normal e tela cheia."""
+        raise NotImplementedError
+
+    def _exit_fullscreen(self, _event: tk.Event | None = None) -> None:
+        """Sai da tela cheia pelo ESC sem fechar o bot."""
+        raise NotImplementedError
+
     def _refresh_key_list(self) -> None:
         """Redesenha a lista com as teclas em uso."""
         raise NotImplementedError
@@ -81,7 +101,31 @@ class GuiBase:
         """Remove a tecla selecionada na lista (ou as teclas digitadas)."""
         raise NotImplementedError
 
-    def _set_key_widgets(self, state: WidgetState) -> None:
+    def _set_key_widgets(self, state: EditableState) -> None:
+        """Habilita ou desabilita a edição enquanto o bot está rodando."""
+        raise NotImplementedError
+
+    def _build_capture_points(self, parent: ttk.Frame) -> None:
+        """Cria a lista e botões para pontos do modo Capture."""
+        raise NotImplementedError
+
+    def _refresh_capture_list(self) -> None:
+        """Redesenha a lista de pontos em uso."""
+        raise NotImplementedError
+
+    def _log_current_capture_points(self) -> None:
+        """Mostra no log os pontos completos após cada alteração."""
+        raise NotImplementedError
+
+    def _add_capture_point(self) -> None:
+        """Adiciona a posição atual do mouse como ponto do modo Capture."""
+        raise NotImplementedError
+
+    def _remove_capture_point(self) -> None:
+        """Remove o ponto selecionado na lista."""
+        raise NotImplementedError
+
+    def _set_capture_widgets(self, state: EditableState) -> None:
         """Habilita ou desabilita a edição enquanto o bot está rodando."""
         raise NotImplementedError
 

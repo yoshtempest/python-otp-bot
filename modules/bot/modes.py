@@ -17,6 +17,7 @@ class BotMode(str, Enum):
     KEYBOARD_MOUSE = "keyboard_mouse"
     KEYBOARD_ONLY = "keyboard_only"
     TESTER = "tester"
+    CAPTURE = "capture"
 
 
 @dataclass(frozen=True)
@@ -70,6 +71,17 @@ MODES: dict[BotMode, ModeConfig] = {
         detect_death=True,
         track_bar_movement=False,
         show_target=True,
+    ),
+    BotMode.CAPTURE: ModeConfig(
+        key=BotMode.CAPTURE,
+        label="Capture",
+        description="Pressiona Z a cada 5s e percorre pontos do mouse com clique esquerdo.",
+        uses_mouse=False,
+        uses_clicks=False,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
     ),
 }
 

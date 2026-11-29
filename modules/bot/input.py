@@ -25,7 +25,11 @@ class InputMixin(BotBase):
             print("\nBOT DESATIVADO")
             return
 
-        if self.state is not State.COMBAT:
+        if self.mode_config.key.value == "capture":
+            self.state = State.CAPTURE
+            self.capture_index = 0
+            self.capture_next_key_at = 0.0
+        elif self.state is not State.COMBAT:
             # Bot foi pausado no meio do loot: volta com estado limpo.
             self._finish_loot()
         self.tracker.set_enabled(True)

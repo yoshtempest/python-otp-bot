@@ -31,6 +31,9 @@ class BotBase:
     mode: BotMode
     mode_config: ModeConfig
     attack_keys: tuple[str, ...]
+    capture_points: tuple[tuple[int, int], ...]
+    capture_index: int
+    capture_next_key_at: float
     on_event: Callable[[str, object], None] | None
 
     _panel: LootPanel | None
@@ -157,6 +160,10 @@ class BotBase:
 
     def _handle_close(self) -> None:
         """Fecha o painel e avisa que a coleta terminou."""
+        raise NotImplementedError
+
+    def _handle_capture(self) -> None:
+        """Executa um passo do modo Capture."""
         raise NotImplementedError
 
     #fluxo do loot

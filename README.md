@@ -19,13 +19,14 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há três modos:
+Há quatro modos:
 
 | Modo | O que faz |
 | --- | --- |
 | **Teclado + mouse (atual)** | U/I/O/P, detecta morte, clica direito nos 3 locais salvos até abrir o painel, coleta e fecha. |
 | **Apenas teclado** | Só U/I/O/P. Não envia cliques e não mexe com loot. |
 | **Tester (marcar alvo)** | U/I/O/P, sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
+| **Capture** | Pressiona `Z` a cada 5s e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -35,6 +36,23 @@ Assim você confere se o ponto está sobre o cadáver. Nesse modo o bot não abr
 loot, não envia cliques e não move o alvo pela barra.
 
 F6 liga/desliga e ESC encerra em todos. O log aparece na própria janela.
+
+### Modo Capture
+
+Na seção **Pontos do modo Capture**, posicione o mouse no local desejado e
+clique em **Adicionar ponto**. O ponto `(x, y)` atual do mouse é salvo na lista
+e registrado no log. Para remover, selecione o ponto na lista e clique em
+**Remover ponto**. Máximo de 10 pontos.
+
+Ao iniciar no modo **Capture**, o bot:
+
+1. Pressiona `Z` a cada 5 segundos.
+2. Para cada ponto marcado, move o cursor com `controller.position`, pressiona
+   `Z` e clica com o botão esquerdo uma vez.
+3. Ao terminar a lista, volta ao primeiro ponto e repete.
+
+A rotina é configurável em `config.py`: `CAPTURE_KEY`, `CAPTURE_KEY_INTERVAL`,
+`CAPTURE_POINTS_MAX`, `CAPTURE_MOUSE_CLICK_BUTTON` e delays.
 
 ### Teclas de ataque na interface
 
