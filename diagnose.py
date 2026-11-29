@@ -7,6 +7,12 @@ import re
 import cv2
 import pytesseract
 
+from modules.dpi import make_dpi_aware
+
+# combat.py importa pyautogui; ajuste o DPI antes para não trocar o espaço de
+# coordenadas da captura.
+make_dpi_aware()
+
 import config
 from modules.combat import CombatController
 from modules.capture.capture import ScreenCapture

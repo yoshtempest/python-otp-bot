@@ -11,6 +11,12 @@ usando o modo padrão, sem janela.
 
 from __future__ import annotations
 
+from modules.dpi import make_dpi_aware
+
+# A janela importa o bot; configure o DPI antes disso para manter cliques e
+# calibração no mesmo espaço de coordenadas.
+make_dpi_aware()
+
 from modules.gui import BotApp, main
 
 __all__ = ["BotApp", "main"]

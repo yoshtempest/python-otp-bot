@@ -35,8 +35,24 @@ class StateMachineMixin(BotBase):
         battle_visible = self.death.enemy_present()
         bar_visible = self.death.target_bar_visible()
         self._track_enemy_movement(bar_visible)
-        # Com o BattleMenu calibrado, a imagem "com inimigo" confirma a seleção.
-        # Sem ele, mantém a confirmação antiga pela barra de vida.
+
+        # Regra do BattleMenu: assim que ele fica diferente da imagem "sem
+        # inimigo", consideramos que há um alvo e armamos a detecção. Isso não
+        # depende da barra nem da confirmação antiga do clique.
+        if (
+            self.death.battle_menu_ready()
+            and battle_visible is True
+            and not self.death.armed
+        ):
+            pending = self.tracker.pending_position
+            self.tracker.clear_pending()
+            if pending is not None:
+                self._on_enemy_selected(pending)
+            else:
+                print("Inimigo visível no BattleMenu; detecção de morte armada.")
+                self.death.arm()
+
+        # Sem BattleMenu calibrado, mantém a confirmação antiga pela barra.
         confirmation = battle_visible if battle_visible is not None else bar_visible
         self.tracker.update(confirmation)
         if self.death.check():

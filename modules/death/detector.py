@@ -48,6 +48,8 @@ class DeathDetector(
         battle_without_template: str | None = None,
         battle_diff_threshold: int = 18,
         battle_margin: float = 0.05,
+        battle_present_fraction: float = 0.25,
+        battle_absent_fraction: float = 0.08,
         health_check_enabled: bool = True,
         bar_search_offset: tuple[int, int, int, int] = (-45, -65, 90, 55),
         bar_color_ranges: ColorRanges = (),
@@ -77,12 +79,17 @@ class DeathDetector(
         self.battle_without_template = battle_without_template
         self.battle_diff_threshold = max(1, int(battle_diff_threshold))
         self.battle_margin = max(0.01, float(battle_margin))
+        self.battle_present_fraction = max(0.01, float(battle_present_fraction))
+        self.battle_absent_fraction = max(
+            0.01, min(float(battle_absent_fraction), self.battle_present_fraction)
+        )
         self._battle_cache = None
         self._battle_sources_key = None
         self._battle_with = None
         self._battle_without = None
         self._battle_mask = None
         self._battle_reference = 0.0
+        self._battle_last_state = None
         self._seen_with_enemy = False
         self.health_check_enabled = health_check_enabled
         self.bar_search_offset = bar_search_offset

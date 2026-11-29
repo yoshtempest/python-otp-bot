@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import numpy as np
+
 from modules.tracker.tracker import MouseTracker
 from modules.capture.capture import ColorRanges, Point, Region, ScreenCapture
 
@@ -30,12 +32,15 @@ class DeathDetectorBase:
     battle_without_template: Path | str | None
     battle_diff_threshold: int
     battle_margin: float
+    battle_present_fraction: float
+    battle_absent_fraction: float
     _battle_cache: tuple[float, bool | None, str] | None
     _battle_sources_key: tuple[object, ...] | None
-    _battle_with: object | None
-    _battle_without: object | None
-    _battle_mask: object | None
+    _battle_with: np.ndarray | None
+    _battle_without: np.ndarray | None
+    _battle_mask: np.ndarray | None
     _battle_reference: float
+    _battle_last_state: bool | None
     _seen_with_enemy: bool
 
     health_check_enabled: bool
@@ -46,7 +51,7 @@ class DeathDetectorBase:
     bar_template_threshold: float
     bar_match_max_distance: float
     _bar_cache: tuple[float, bool | None, Point | None] | None
-    _bar_template: object | None
+    _bar_template: np.ndarray | None
     _bar_template_path: str | None
 
     require_armed: bool

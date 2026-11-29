@@ -19,8 +19,6 @@ from modules.death.detector_base import DeathDetectorBase
 
 _CACHE_SECONDS = 0.08
 _MIN_DIFF_PIXELS = 20
-_REFERENCE_FRACTION = 0.45
-_MAX_PRESENT_LIMIT = 0.15
 
 
 class BattleMenuMixin(DeathDetectorBase):
@@ -51,6 +49,13 @@ class BattleMenuMixin(DeathDetectorBase):
             return cached[1], cached[2]
 
         result = self._classify_battle_menu()
+        previous = self._battle_last_state
+        current = result[0]
+        if current is not None and previous is not None and current != previous:
+            acao = "apareceu" if current else "sumiu"
+            print(f"[BattleMenu] inimigo {acao}: {result[1]}")
+        if current is not None:
+            self._battle_last_state = current
         self._battle_cache = (now, result[0], result[1])
         return result
 
@@ -170,18 +175,22 @@ class BattleMenuMixin(DeathDetectorBase):
             return None, "BattleMenu mudou de tamanho; recalibre"
 
         activity = self._activity(crop, without_image, mask)
-        # Um inimigo diferente do exemplo ainda conta como inimigo: basta que
-        # a faixa calibrada esteja preenchida. A folga evita confundir ruído.
-        present_limit = max(
-            self.battle_margin, min(reference * _REFERENCE_FRACTION, _MAX_PRESENT_LIMIT)
+        # Regra pedida: diferente da imagem "sem inimigo" = inimigo presente;
+        # igual a ela = inimigo ausente. Os limites vêm da diferença entre as
+        # duas imagens calibradas e servem só para não trocar por ruído.
+        present_limit = max(self.battle_margin, reference * self.battle_present_fraction)
+        absent_limit = max(
+            self.battle_margin * 0.5, reference * self.battle_absent_fraction
         )
-        absent_limit = present_limit * 0.5
         detail = (
-            f"atividade={activity:.2f}, "
-            f"presente>={present_limit:.2f}, vazio<={absent_limit:.2f}"
+            f"diferença={activity:.3f}, "
+            f"presente>={present_limit:.3f}, vazio<={absent_limit:.3f}"
         )
-        if activity >= present_limit:
-            return True, f"inimigo visível ({detail})"
-        if activity <= absent_limit:
-            return False, f"inimigo ausente ({detail})"
-        return None, f"BattleMenu incerto ({detail})"
+
+        # Depois que o inimigo apareceu, só volta a "vazio" quando a imagem
+        # ficar bem parecida com battle_menu_no_enemy.png (histerese).
+        if self._battle_last_state is True:
+            present = activity >= absent_limit
+        else:
+            present = activity >= present_limit
+        return present, f"{'inimigo visível' if present else 'inimigo ausente'} ({detail})"

@@ -62,11 +62,40 @@ class InputMixin(BotBase):
         """Envia o clique usando o backend pynput."""
         target = pynput_mouse.Button.left if button == "left" else pynput_mouse.Button.right
         controller = pynput_mouse.Controller()
-        controller.move(int(point[0]), int(point[1]))
-        time.sleep(0.03)
+        self._move_pointer(controller, point)
         controller.press(target)
         time.sleep(cfg.MOUSE_HOLD_SECONDS)
         controller.release(target)
+
+    def _move_pointer(self, controller: pynput_mouse.Controller, point: Point) -> None:
+        """Move o cursor e compensa diferenças de DPI antes do clique."""
+        target_x, target_y = int(point[0]), int(point[1])
+        x, y = target_x, target_y
+        controller.move(x, y)
+        time.sleep(0.03)
+        for _ in range(3):
+            actual = controller.position
+            if actual is None:
+                return
+            dx, dy = target_x - int(actual[0]), target_y - int(actual[1])
+            if abs(dx) <= 2 and abs(dy) <= 2:
+                return
+            # pynput move e position podem usar espaços diferentes quando o DPI
+            # foi fixado depois da importação. Aproxima o alvo passo a passo.
+            x += dx
+            y += dy
+            controller.move(x, y)
+            time.sleep(0.02)
+        actual = controller.position
+        if actual is None or (
+            abs(target_x - int(actual[0])) <= 2
+            and abs(target_y - int(actual[1])) <= 2
+        ):
+            return
+        print(
+            f"AVISO: cursor em {actual} ao tentar {point}; "
+            "verifique se o jogo e o bot usam a mesma escala de DPI."
+        )
 
     def press_escape_safely(self) -> None:
         """ESC do jogo não pode encerrar o bot (é o hotkey global de saída)."""

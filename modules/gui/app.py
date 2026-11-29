@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from modules.bot.modes import DEFAULT_MODE
 from modules.dpi import make_dpi_aware
+
+# runner.py importa o bot (e o pynput). Ajuste o DPI antes disso.
+make_dpi_aware()
+
+from modules.bot.modes import DEFAULT_MODE
 from modules.gui.base import GuiBase
 from modules.gui.layout import LayoutMixin
 from modules.gui.log import LogMixin

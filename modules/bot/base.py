@@ -9,7 +9,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable
 
-from pynput import keyboard as pynput_keyboard
+from pynput import keyboard as pynput_keyboard, mouse as pynput_mouse
 
 from modules.bot.modes import BotMode, ModeConfig
 from modules.bot.states import State
@@ -78,6 +78,10 @@ class BotBase:
 
     def _click_pynput(self, point: Point, button: str) -> None:
         """Envia o clique usando o backend pynput."""
+        raise NotImplementedError
+
+    def _move_pointer(self, controller: pynput_mouse.Controller, point: Point) -> None:
+        """Move o cursor e compensa diferenças de DPI antes do clique."""
         raise NotImplementedError
 
     def press_escape_safely(self) -> None:

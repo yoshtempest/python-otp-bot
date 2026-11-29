@@ -22,3 +22,4 @@ class ArmingMixin(DeathDetectorBase):
         """Zera confirmações e exige ver o inimigo novamente no BattleMenu."""
         self._hits = 0
         self._seen_with_enemy = False
+        self._battle_last_state = None

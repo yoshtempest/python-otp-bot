@@ -8,13 +8,19 @@ from __future__ import annotations
 
 from typing import Any
 
+from modules.dpi import make_dpi_aware
+
+# Feito antes de importar desktop.py: ele importa pyautogui, que por sua vez
+# chama SetProcessDPIAware() e fixaria o processo no modo antigo. Isso faria o
+# pynput clicar em coordenadas diferentes das marcadas na calibração.
+make_dpi_aware()
+
 from modules.capture.capture_base import ScreenCaptureBase
 from modules.capture.debug import DebugMixin
 from modules.capture.desktop import DesktopMixin
 from modules.capture.models import ColorRange, ColorRanges, Point, Region
 from modules.capture.templates import TemplateMixin
 from modules.capture.vision import VisionMixin
-from modules.dpi import make_dpi_aware
 
 __all__ = [
     "ColorRange",
@@ -23,8 +29,6 @@ __all__ = [
     "Region",
     "ScreenCapture",
 ]
-
-make_dpi_aware()
 
 
 class ScreenCapture(

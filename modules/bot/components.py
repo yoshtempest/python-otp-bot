@@ -60,6 +60,8 @@ class ComponentBuilderMixin(BotBase):
             battle_without_template=cfg.BATTLE_MENU_NO_ENEMY_TEMPLATE,
             battle_diff_threshold=cfg.BATTLE_MENU_DIFF_THRESHOLD,
             battle_margin=cfg.BATTLE_MENU_MARGIN,
+            battle_present_fraction=cfg.BATTLE_MENU_PRESENT_FRACTION,
+            battle_absent_fraction=cfg.BATTLE_MENU_ABSENT_FRACTION,
             health_check_enabled=cfg.HEALTH_BAR_CHECK_ENABLED,
             bar_search_offset=cfg.TARGET_BAR_SEARCH_OFFSET,
             bar_color_ranges=cfg.TARGET_BAR_COLOR_RANGES,

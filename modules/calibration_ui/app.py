@@ -6,18 +6,19 @@ from typing import Any
 
 import numpy as np
 
+from modules.dpi import make_dpi_aware
+
+# Mesmo comportamento do antigo interface.py: ajusta o DPI já na importação,
+# antes de qualquer coordenada de tela ser lida ou pyautogui ser importado.
+make_dpi_aware()
+
 from modules.calibration import BOOL_KEYS, load_calibration
 from modules.calibration_ui.actions import ActionsMixin
 from modules.calibration_ui.base import CalibrationBase
 from modules.calibration_ui.layout import LayoutMixin
 from modules.calibration_ui.preview import PreviewMixin
 from modules.capture.capture import ScreenCapture
-from modules.dpi import make_dpi_aware
 from modules.gui.tk import tk, ttk
-
-# Mesmo comportamento do antigo interface.py: ajusta o DPI já na importação,
-# antes de qualquer coordenada de tela ser lida.
-make_dpi_aware()
 
 
 class CalibratorApp(LayoutMixin, PreviewMixin, ActionsMixin, CalibrationBase):

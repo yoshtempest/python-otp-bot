@@ -173,13 +173,23 @@ Na janela:
 5. Preencha **Colunas** e **Linhas** da grade.
 6. Clique em **Salvar tudo**.
 
-Com as duas imagens do BattleMenu, o bot ignora o "Loot of" e a barra: a morte
-é confirmada quando a faixa do inimigo é vista e depois esvazia. **Não precisa
-capturar um tipo de inimigo por imagem**: as duas fotos só ensinam ao bot *onde*
-o inimigo aparece; qualquer nome/barra nessa mesma faixa conta como inimigo.
-Se cada tipo de inimigo aparecesse em uma linha diferente do BattleMenu, aí
-seria preciso ampliar a área capturada. Sem as duas imagens, o bot avisa no
-console e continua com a regra antiga.
+Com as duas imagens do BattleMenu, o bot ignora o "Loot of" e a barra. A regra
+é literal:
+
+- BattleMenu **diferente** de `assets/battle_menu_no_enemy.png` → há inimigo e a
+  detecção é armada;
+- BattleMenu voltou a ser **igual** a `assets/battle_menu_no_enemy.png` → o
+  inimigo morreu e o bot clica direito nos 3 locais salvos.
+
+**Não precisa capturar um tipo de inimigo por imagem**: as duas fotos só ensinam
+ao bot *onde* o inimigo aparece; qualquer nome/barra nessa mesma faixa conta
+como inimigo. Se cada tipo aparecesse em uma linha diferente, aí seria preciso
+ampliar a área capturada. Sem as duas imagens, o bot avisa no console e continua
+com a regra antiga.
+
+No console aparece `[BattleMenu] inimigo apareceu/sumiu ...` quando o estado muda.
+Se ele não aparecer, a imagem calibrada e a área capturada não estão batendo —
+refaça os dois exemplos na interface.
 
 O `calibration.json` guarda preferências (linhas, colunas e caixas), as regiões
 de segurança **Área do jogo (mapa)** e **Chat / log**, os **3 locais de clique**
@@ -316,6 +326,19 @@ painel de loot, cliques do próprio bot e seleções cuja barra de vida não apa
 
 Mover o mouse para o canto superior esquerdo aciona o fail-safe do PyAutoGUI e pausa o bot.
 
+### Cliques caem em outro lugar (DPI)
+
+A calibração e o bot usam **pixels reais** da tela. O `pyautogui` marca o
+processo como "DPI aware" durante a importação, o que pode fazer o `pynput`
+usar pixels escalados e clicar longe do ponto marcado (por exemplo, perto do
+canto inferior direito). Isso já é corrigido: `bot.py`, `bot_gui.py`,
+`interface.py` e `modules/capture/capture.py` chamam `make_dpi_aware()`
+**antes** de importar `pyautogui`/`pynput`.
+
+Se ainda aparecer o aviso `cursor em ... ao tentar ...`, rode o bot e a
+calibração na mesma escala de DPI (não altere a escala do Windows entre um e
+outro) e refaça os 3 pontos em `python interface.py`.
+
 ## Estrutura
 
 ```
@@ -324,7 +347,7 @@ config.py                   todos os parâmetros ajustáveis
 calibrate.py                captura de templates
 modules/combat.py           teclas U/I/O/P
 modules/tracker/            seleção válida do inimigo
-modules/death/              OCR + barra de vida + decisão
+modules/death/              BattleMenu + OCR + barra de vida + decisão
 modules/loot/               painel, botão X e grade
 modules/capture/            captura e visão computacional
 modules/dpi.py              correção de DPI no Windows

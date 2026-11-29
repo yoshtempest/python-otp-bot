@@ -20,7 +20,9 @@ class DecisionMixin(DeathDetectorBase):
         if self.require_armed and not self.armed:
             self._reset_hits()
             return False
-        if self.tracker.last_enemy_position is None:
+        # Com o BattleMenu calibrado, os cliques usam posições fixas: não
+        # precisamos da última posição do inimigo para abrir o loot.
+        if self.tracker.last_enemy_position is None and not self.battle_menu_ready():
             self._reset_hits()
             return False
 

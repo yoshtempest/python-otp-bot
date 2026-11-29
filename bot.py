@@ -9,6 +9,13 @@ from __future__ import annotations
 import sys
 import threading
 
+from modules.dpi import make_dpi_aware
+
+# Antes de qualquer módulo que importe pyautogui/pynput. Sem isso o pyautogui
+# fixa o processo no modo de DPI antigo e os cliques do pynput caem em outro
+# lugar (normalmente mais para o canto inferior direito).
+make_dpi_aware()
+
 from modules.bot.base import BotBase
 from modules.bot.components import ComponentBuilderMixin
 from modules.bot.input import InputMixin

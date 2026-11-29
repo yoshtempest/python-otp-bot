@@ -1,8 +1,9 @@
 """Configuração central do bot.
 
-Todas as coordenadas são em pixels "lógicos" da tela, no formato
-(x, y, largura, altura). Ajuste os valores depois de capturar uma imagem
-do seu cliente com ``python calibrate.py``.
+Todas as coordenadas são em pixels reais da tela, no formato
+(x, y, largura, altura), no mesmo espaço usado pela captura e pelo pynput.
+Ajuste os valores depois de capturar uma imagem do seu cliente com
+``python interface.py`` ou ``python calibrate.py``.
 """
 
 from __future__ import annotations
@@ -93,6 +94,11 @@ BATTLE_MENU_DIFF_THRESHOLD = 18  # diferença mínima entre as duas imagens
 # Folga mínima para considerar a faixa "ocupada". Qualquer inimigo conta, não
 # precisa ser idêntico ao exemplo salvo; o limite sobe com a força do exemplo.
 BATTLE_MENU_MARGIN = 0.05
+# Frações da diferença calibrada (com vs sem inimigo) usadas como limites:
+# "presente" liga quando a tela difere da imagem vazia; "vazio" desliga quando
+# volta a ficar parecida com ela. Valores menores detectam inimigos mais discretos.
+BATTLE_MENU_PRESENT_FRACTION = 0.25
+BATTLE_MENU_ABSENT_FRACTION = 0.08
 
 # OCR da mensagem de morte ("Loot of ..."). None usa o caminho do sistema.
 TESSERACT_CMD = None
