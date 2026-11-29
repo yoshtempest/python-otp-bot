@@ -85,4 +85,7 @@ class InputMixin(BotBase):
         print(f"Inimigo confirmado em {position}; detecção de morte armada.")
         self.death.arm()
         if self.mode_config.show_target:
+            # Guarda o clique original: o marcador não pode usar posição
+            # corrigida pela barra, senão aparece longe do cadáver.
+            self._target_mark_position = position
             self._emit_event("enemy_selected", position)

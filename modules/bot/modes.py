@@ -30,6 +30,7 @@ class ModeConfig:
     uses_clicks: bool      # permite cliques sintéticos do bot
     uses_loot: bool        # abre/coleta/fecha o painel
     detect_death: bool     # procure "Loot of" e barra de vida
+    track_bar_movement: bool  # corrige a posição pelo movimento da barra
     show_target: bool      # desenha o marcador do alvo na tela
 
 
@@ -42,6 +43,7 @@ MODES: dict[BotMode, ModeConfig] = {
         uses_clicks=True,
         uses_loot=True,
         detect_death=True,
+        track_bar_movement=True,
         show_target=False,
     ),
     BotMode.KEYBOARD_ONLY: ModeConfig(
@@ -52,6 +54,7 @@ MODES: dict[BotMode, ModeConfig] = {
         uses_clicks=False,
         uses_loot=False,
         detect_death=False,
+        track_bar_movement=False,
         show_target=False,
     ),
     BotMode.TESTER: ModeConfig(
@@ -62,6 +65,7 @@ MODES: dict[BotMode, ModeConfig] = {
         uses_clicks=False,
         uses_loot=False,
         detect_death=True,
+        track_bar_movement=False,
         show_target=True,
     ),
 }

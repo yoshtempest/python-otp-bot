@@ -35,8 +35,11 @@ class StateMachineMixin(BotBase):
         if self.death.check():
             print("Morte detectada (Loot of + sem barra de vida).")
             position = self.tracker.last_enemy_position
-            if self.mode_config.show_target and position is not None:
-                self._emit_event("enemy_killed", position)
+            if self.mode_config.show_target:
+                position = self._target_mark_position or position
+                if position is not None:
+                    print(f"[tester] marcador em {position}.")
+                    self._emit_event("enemy_killed", position)
             if self.mode_config.uses_loot:
                 self.state = State.OPEN_LOOT
             else:
@@ -44,7 +47,9 @@ class StateMachineMixin(BotBase):
                 self.death.disarm()
 
     def _track_enemy_movement(self, bar_visible: bool | None) -> None:
-        if not cfg.TRACK_BAR_MOVEMENT or bar_visible is False:
+        if not cfg.TRACK_BAR_MOVEMENT or not self.mode_config.track_bar_movement:
+            return
+        if bar_visible is False:
             return
         # Sem a imagem da barra, só corrige quando a cor confirmou localmente.
         # Nunca deixa uma mancha qualquer na tela mover o alvo.

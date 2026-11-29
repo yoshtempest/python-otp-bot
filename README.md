@@ -29,8 +29,10 @@ Há dois modos:
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
-texto **ABATIDO** na posição usada pelo bot. Assim você confere se o ponto está
-sobre o cadáver. Nesse modo o bot não abre loot e não envia cliques.
+texto **ABATIDO** na posição usada pelo bot. O marcador usa o clique original,
+sem a correção da barra de vida, então não aparece deslocado para a direita.
+Assim você confere se o ponto está sobre o cadáver. Nesse modo o bot não abre
+loot, não envia cliques e não move o alvo pela barra.
 
 F6 liga/desliga e ESC encerra em todos. O log aparece na própria janela.
 

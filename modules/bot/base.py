@@ -33,6 +33,7 @@ class BotBase:
 
     _panel: LootPanel | None
     _mouse_before_loot: Point | None
+    _target_mark_position: Point | None
     _hotkeys: pynput_keyboard.GlobalHotKeys | None
     _suppress_exit_until: float
 
