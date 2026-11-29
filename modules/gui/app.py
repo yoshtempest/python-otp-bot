@@ -34,6 +34,8 @@ class BotApp(LayoutMixin, RunnerMixin, KeysMixin, CapturePointsMixin, LogMixin, 
         self._keys_widgets_state = None
         self.capture_points = []
         self._capture_widgets_state = None
+        self._capturing_point = False
+        self._capture_listener = None
         self.fullscreen = False
 
         self._init_logging()

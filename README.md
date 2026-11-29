@@ -39,9 +39,9 @@ F6 liga/desliga e ESC encerra em todos. O log aparece na própria janela.
 
 ### Modo Capture
 
-Na seção **Pontos do modo Capture**, posicione o mouse no local desejado e
-clique em **Adicionar ponto**. O ponto `(x, y)` atual do mouse é salvo na lista
-e registrado no log. Para remover, selecione o ponto na lista e clique em
+Na seção **Pontos do modo Capture**, clique em **Adicionar ponto**: a janela
+fica em segundo plano e o próximo clique esquerdo na tela registra o ponto
+`(x, y)` no log e na lista. Para remover, selecione o ponto na lista e clique em
 **Remover ponto**. Máximo de 10 pontos.
 
 Ao iniciar no modo **Capture**, o bot:

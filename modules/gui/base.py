@@ -51,6 +51,8 @@ class GuiBase:
     add_capture_button: ttk.Button
     remove_capture_button: ttk.Button
     _capture_widgets_state: EditableState | None
+    _capturing_point: bool
+    _capture_listener: Any | None
 
     # ------------------------------------------------------------- contrato
     def _build(self) -> None:

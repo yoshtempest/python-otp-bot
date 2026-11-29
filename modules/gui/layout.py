@@ -111,7 +111,7 @@ class LayoutMixin(GuiBase):
         ttk.Label(
             frame,
             text=(
-                "Posicione o mouse no local desejado e clique em Adicionar. "
+                "Clique em Adicionar ponto, depois clique no local desejado na tela. "
                 f"Máximo: {cfg.CAPTURE_POINTS_MAX} pontos."
             ),
         ).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))

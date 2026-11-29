@@ -23,21 +23,55 @@ class CapturePointsMixin(GuiBase):
         self._append_log(f"[Capture] Pontos atuais: {points or 'nenhum'}\n")
 
     def _add_capture_point(self) -> None:
-        """Adiciona a posição atual do mouse como ponto do modo Capture."""
+        """Esconde a janela e espera o próximo clique do usuário."""
         if len(self.capture_points) >= cfg.CAPTURE_POINTS_MAX:
             self._append_log(
                 f"[Capture] Limite de {cfg.CAPTURE_POINTS_MAX} pontos atingido.\n"
             )
             return
-        position = pynput_mouse.Controller().position
-        if position is None:
-            self._append_log("[Capture] Não foi possível ler a posição do mouse.\n")
+        if getattr(self, "_capturing_point", False):
             return
-        point = (int(position[0]), int(position[1]))
+
+        self._capturing_point = True
+        self._set_capture_widgets("disabled")
+        self._append_log(
+            "[Capture] Clique no local desejado; a janela voltará em seguida.\n"
+        )
+        self.root.withdraw()
+        self.root.after(200, self._start_capture_point_listener)
+
+    def _start_capture_point_listener(self) -> None:
+        """Inicia o listener que captura o próximo clique esquerdo."""
+        def on_click(x: int, y: int, button: pynput_mouse.Button, pressed: bool) -> bool:
+            if not pressed or button != pynput_mouse.Button.left:
+                return True
+            self.root.after(0, lambda px=x, py=y: self._finish_capture_point(px, py))
+            return False
+
+        self._capture_listener = pynput_mouse.Listener(on_click=on_click)
+        self._capture_listener.start()
+
+    def _finish_capture_point(self, x: int, y: int) -> None:
+        """Registra o ponto capturado e restaura a janela."""
+        listener = getattr(self, "_capture_listener", None)
+        self._capture_listener = None
+        if listener is not None:
+            try:
+                listener.stop()
+            except Exception as exc:  # noqa: BLE001 - stop do listener é best-effort
+                print(f"[Capture] Falha ao parar listener: {exc}")
+
+        self._capturing_point = False
+        self.root.deiconify()
+        self.root.lift()
+        self.root.focus_force()
+
+        point = (int(x), int(y))
         self.capture_points.append(point)
         self._refresh_capture_list()
         self._append_log(f"[Capture] Ponto adicionado: ({point[0]}, {point[1]})\n")
         self._log_current_capture_points()
+        self._set_capture_widgets("normal")
 
     def _remove_capture_point(self) -> None:
         """Remove o ponto selecionado na lista."""
