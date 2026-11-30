@@ -36,7 +36,7 @@ class CombatController:
 
     def __init__(
         self,
-        keys: tuple[str, ...] = ("u", "i", "o", "p", "a"),
+        keys: tuple[str, ...] = ("u", "i", "o", "p" ),
         interval: float = 3.0,
         hold_seconds: float = 0.15,
         verbose: bool = True,
@@ -74,30 +74,30 @@ class CombatController:
             print(f"[Teclas] Combate usando: {', '.join(keys)}")
 
     def tick(self, active: bool) -> bool:
-        """Retorna False se as teclas não puderam ser enviadas."""
+        """Executa um ciclo de combate e aguarda 3 segundos."""
         if not active:
             return True
-        now = time.monotonic()
-        if now < self.next_press_at:
-            return True
-        # Consulta o BattleMenu no instante do disparo: o estado pode ter
-        # mudado durante o loot, quando o loop não chama o combate.
+
         if self.keys_callback is not None:
             try:
                 self.set_keys(self.keys_callback())
-            except Exception as exc:  # noqa: BLE001 - detector nunca trava o combate
+            except Exception as exc:
                 print(f"\nErro ao consultar as teclas de ataque: {exc}")
+
         try:
             self.press_once()
         except pyautogui.FailSafeException:
             print("\nCombate interrompido pelo fail-safe do PyAutoGUI.")
             return False
-        except Exception as exc:  # noqa: BLE001 - teclado pode falhar por backend
+        except Exception as exc:
             print(f"\nErro ao enviar teclas: {exc}")
             return False
+
         if self.verbose:
             print(f"Combate: {', '.join(self.keys)}")
-        self.next_press_at = now + self.interval
+
+        time.sleep(self.interval)
+
         return True
 
     def press_once(self) -> None:

@@ -18,10 +18,10 @@ DEBUG_DIR = ROOT / "debug"
 # Etapa 1 — combate e controle global
 # ---------------------------------------------------------------------------
 
-ATTACK_KEYS = ("u", "i", "o", "p", "a")
+ATTACK_KEYS = ("u", "i", "o", "p")
 # Quando o BattleMenu estiver igual a battle_menu_no_enemy.png, só estas teclas
 # são usadas (dentro das teclas permitidas pela interface).
-ATTACK_KEYS_NO_ENEMY = ("o", "u", "a")
+ATTACK_KEYS_NO_ENEMY = ("o", "u")
 # Modo Capture: teclado em intervalo fixo e mouse percorrendo pontos marcados.
 CAPTURE_KEY = "z"
 CAPTURE_KEY_INTERVAL = 5.0
