@@ -53,6 +53,10 @@ class LifecycleMixin(BotBase):
                 f"Tecla '{cfg.CAPTURE_KEY}' a cada {cfg.CAPTURE_KEY_INTERVAL:g}s."
             )
             print(
+                f"Teclas {', '.join(cfg.CAPTURE_EXTRA_KEYS)} a cada "
+                f"{cfg.CAPTURE_EXTRA_KEYS_INTERVAL:g}s (pausa após o lote)."
+            )
+            print(
                 f"{len(self.capture_points)} ponto(s) configurado(s); "
                 "o bot move o mouse, pressiona Z e clica com o botão esquerdo."
             )

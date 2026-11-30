@@ -24,9 +24,10 @@ ATTACK_KEYS = ("u", "i", "o", "p")
 ATTACK_KEYS_NO_ENEMY = ("o", "u")
 # Modo Capture: teclado em intervalo fixo e mouse percorrendo pontos marcados.
 CAPTURE_KEY = "z"
-CAPTURE_KEY_INTERVAL = 5.0
+CAPTURE_KEY_INTERVAL = 5.0   # Z não entra na pausa de 1s (pode tocar sempre)
 CAPTURE_EXTRA_KEYS = ("u", "i", "o")
-CAPTURE_EXTRA_KEYS_INTERVAL = 5.0
+# Pausa depois de pressionar TODAS as teclas extras do ciclo.
+CAPTURE_EXTRA_KEYS_INTERVAL = 1.0
 CAPTURE_POINTS_MAX = 16
 CAPTURE_POINTS_FILE = ROOT / "capture_points.json"
 CAPTURE_MOUSE_CLICK_BUTTON = "left"
@@ -34,9 +35,9 @@ CAPTURE_MOUSE_HOLD_SECONDS = 0.05
 CAPTURE_AFTER_MOVE_DELAY = 0.05
 CAPTURE_AFTER_KEY_DELAY = 0.05
 CAPTURE_AFTER_CLICK_DELAY = 0.05
-ATTACK_INTERVAL = 3.0        # segundos entre o início de cada ciclo
+ATTACK_INTERVAL = 1.0        # pausa após pressionar todas as teclas do ciclo
 KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
-ATTACK_SEQUENTIAL = True     # keyboard.press() uma por vez (código de referência)
+ATTACK_SEQUENTIAL = True     # keyboard.send() (aperta e solta) uma por vez
 KEY_GAP_SECONDS = 0.05       # pausa entre as teclas no modo sequencial
 ESCAPE_BEFORE_ATTACK = True  # fecha campo de texto/chat antes de atacar
 GAME_WINDOW_TITLE = ""       # ex.: "Tibia" — foca a janela antes das teclas

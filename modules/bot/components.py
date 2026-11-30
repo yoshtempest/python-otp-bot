@@ -113,13 +113,9 @@ class ComponentBuilderMixin(BotBase):
     def _build_combat_controller(self) -> CombatController:
         """Cria o agendador com as teclas escolhidas na GUI (ou no config)."""
         keys = tuple(self.attack_keys) or tuple(cfg.ATTACK_KEYS)
-        # Se o usuário adicionar muitas teclas, o ciclo não pode começar antes
-        # de a rodada anterior terminar; sem isso não faria efeito o intervalo.
-        interval = (
-            max(cfg.ATTACK_INTERVAL, len(keys) * cfg.KEY_GAP_SECONDS)
-            if cfg.ATTACK_SEQUENTIAL
-            else cfg.ATTACK_INTERVAL
-        )
+        # ``press_once`` já bloqueia até enviar todas as teclas; aqui o intervalo
+        # é só a pausa depois do lote (padrão: 1s em ATTACK_INTERVAL).
+        interval = cfg.ATTACK_INTERVAL
         return CombatController(
             keys,
             interval,

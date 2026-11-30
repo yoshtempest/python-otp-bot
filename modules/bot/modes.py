@@ -75,7 +75,10 @@ MODES: dict[BotMode, ModeConfig] = {
     BotMode.CAPTURE: ModeConfig(
         key=BotMode.CAPTURE,
         label="Capture",
-        description="Pressiona Z a cada 5s e percorre pontos do mouse com clique esquerdo.",
+        description=(
+            "Z a cada 5s; U, I, O a cada 1s (pausa após o lote); "
+            "percorre pontos do mouse com clique esquerdo."
+        ),
         uses_mouse=False,
         uses_clicks=False,
         uses_loot=False,

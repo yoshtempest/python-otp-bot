@@ -2,7 +2,7 @@
 
 Automação em quatro etapas, orquestrada em um único ciclo:
 
-1. **Controle**: F6 liga/desliga, ESC encerra; U, I, O e P a cada 3 segundos.
+1. **Controle**: F6 liga/desliga, ESC encerra; U, I, O e P em lote, com 1s de pausa antes de repetir.
 2. **Morte**: compara o BattleMenu com duas imagens salvas; quando a informação extra do inimigo some, ele está morto.
 3. **Loot**: localiza o painel em qualquer posição, clica na primeira célula ocupada até esvaziar e fecha pelo X.
 4. **Integração**: ao fechar, volta ao combate imediatamente.
@@ -23,10 +23,10 @@ Há quatro modos:
 
 | Modo | O que faz |
 | --- | --- |
-| **Teclado + mouse (atual)** | U/I/O/P, detecta morte, clica direito nos 3 locais salvos até abrir o painel, coleta e fecha. |
-| **Apenas teclado** | Só U/I/O/P. Não envia cliques e não mexe com loot. |
-| **Tester (marcar alvo)** | U/I/O/P, sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
-| **Capture** | Pressiona `Z` a cada 5s, pressiona `U, I, O` a cada 5s e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
+| **Teclado + mouse (atual)** | U/I/O/P em lote (1s de pausa), detecta morte, clica direito nos 3 locais salvos até abrir o painel, coleta e fecha. |
+| **Apenas teclado** | Só U/I/O/P em lote (1s de pausa). Não envia cliques e não mexe com loot. |
+| **Tester (marcar alvo)** | U/I/O/P em lote (1s de pausa), sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
+| **Capture** | Pressiona `Z` a cada 5s, pressiona `U, I, O` a cada 1s (pausa após o lote) e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -47,8 +47,10 @@ fica em segundo plano e o próximo clique esquerdo na tela registra o ponto
 
 Ao iniciar no modo **Capture**, o bot:
 
-1. Pressiona `Z` a cada 5 segundos.
-2. Pressiona `U, I, O` a cada 5 segundos, mesmo com o clicker `Z` ativo.
+1. Pressiona `Z` a cada 5 segundos e também em cada ponto visitado — o `Z`
+   não entra na pausa de 1s.
+2. Pressiona `U, I, O` em lote, aguarda 1 segundo e repete, mesmo com o
+   clicker `Z` ativo.
 3. Para cada ponto marcado, move o cursor com `controller.position`, pressiona
    `Z` e clica com o botão esquerdo uma vez.
 4. Ao terminar a lista, volta ao primeiro ponto e repete.
@@ -345,9 +347,10 @@ cada correção e o valor exato de `Abrindo loot em (x, y).`.
 
 ### As teclas não funcionam no jogo
 
-O bot usa a biblioteca `keyboard` (`keyboard.press`), a mesma do código de
-referência que funcionou. Se aparece `Combate: u, i, o, p` no console, o bot
-**está enviando** as teclas. Nesse caso, verifique:
+O bot usa a biblioteca `keyboard` (`keyboard.send`, que pressiona **e solta**
+cada tecla; `keyboard.press` sozinho deixaria a tecla presa e o jogo agiria sem
+parar). Se aparece `Combate: u, i, o, p` no console, o bot **está enviando** as
+teclas. Nesse caso, verifique:
 
 1. Teste U/I/O/P manualmente no jogo. Se não fizerem nada, configure essas hotkeys
    no cliente ou troque `ATTACK_KEYS` no `config.py`.
@@ -363,6 +366,9 @@ referência que funcionou. Se aparece `Combate: u, i, o, p` no console, o bot
 
 Por padrão as teclas são enviadas uma por vez (`ATTACK_SEQUENTIAL = True`),
 como no código de referência. Para pressionar todas juntas, mude para `False`.
+Depois do lote completo o bot aguarda `ATTACK_INTERVAL` (1s por padrão) antes
+de repetir; no modo Capture o mesmo vale para `CAPTURE_EXTRA_KEYS`, enquanto
+`Z` continua no seu próprio intervalo (`CAPTURE_KEY_INTERVAL`).
 
 O rastreamento ignora cliques fora da área do jogo, cliques na interface, cliques no
 painel de loot, cliques do próprio bot e seleções cuja barra de vida não apareceu

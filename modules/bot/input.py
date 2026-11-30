@@ -123,7 +123,7 @@ class InputMixin(BotBase):
         """ESC do jogo não pode encerrar o bot (é o hotkey global de saída)."""
         self._suppress_exit_until = time.monotonic() + 0.4
         try:
-            keyboard_lib.press("esc")
+            keyboard_lib.send("esc")
         except Exception as exc:  # noqa: BLE001 - biblioteca de teclado pode falhar
             print(f"Falha ao enviar ESC para o jogo: {exc}")
 

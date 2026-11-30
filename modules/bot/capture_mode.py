@@ -45,28 +45,31 @@ class CaptureModeMixin(BotBase):
         self.capture_index = (self.capture_index + 1) % len(self.capture_points)
 
     def _capture_press_key_if_due(self) -> None:
-        """Pressiona a tecla configurada a cada intervalo fixo."""
+        """Pressiona a tecla configurada a cada intervalo fixo (Z)."""
         now = time.monotonic()
         if now < self.capture_next_key_at:
             return
-        keyboard_lib.press(cfg.CAPTURE_KEY)
+        keyboard_lib.send(cfg.CAPTURE_KEY)
         print(f"[Capture] Tecla '{cfg.CAPTURE_KEY}' enviada.")
         if cfg.CAPTURE_AFTER_KEY_DELAY > 0:
             time.sleep(cfg.CAPTURE_AFTER_KEY_DELAY)
-        self.capture_next_key_at = now + cfg.CAPTURE_KEY_INTERVAL
+        self.capture_next_key_at = time.monotonic() + cfg.CAPTURE_KEY_INTERVAL
 
     def _capture_press_extra_keys_if_due(self) -> None:
-        """Pressiona U, I, O a cada 5s, mesmo com o clicker Z ativo."""
+        """Pressiona todas as teclas extras e aguarda 1s antes de repetir."""
         now = time.monotonic()
         next_at = getattr(self, "capture_next_extra_keys_at", 0.0)
         if now < next_at:
             return
         for key in cfg.CAPTURE_EXTRA_KEYS:
-            keyboard_lib.press(key)
+            keyboard_lib.send(key)
             if cfg.KEY_GAP_SECONDS > 0:
                 time.sleep(cfg.KEY_GAP_SECONDS)
         print(f"[Capture] Teclas {', '.join(cfg.CAPTURE_EXTRA_KEYS)} enviadas.")
-        self.capture_next_extra_keys_at = now + cfg.CAPTURE_EXTRA_KEYS_INTERVAL
+        # A pausa conta a partir do fim do lote, não do início.
+        self.capture_next_extra_keys_at = (
+            time.monotonic() + cfg.CAPTURE_EXTRA_KEYS_INTERVAL
+        )
 
     def _capture_visit_point(self, point: tuple[int, int]) -> None:
         """Move até o ponto, pressiona Z (contexto da ação) e clica esquerdo."""
@@ -75,7 +78,7 @@ class CaptureModeMixin(BotBase):
         if cfg.CAPTURE_AFTER_MOVE_DELAY > 0:
             time.sleep(cfg.CAPTURE_AFTER_MOVE_DELAY)
 
-        keyboard_lib.press(cfg.CAPTURE_KEY)
+        keyboard_lib.send(cfg.CAPTURE_KEY)
         if cfg.CAPTURE_AFTER_KEY_DELAY > 0:
             time.sleep(cfg.CAPTURE_AFTER_KEY_DELAY)
 

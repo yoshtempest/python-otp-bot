@@ -74,14 +74,14 @@ class CombatController:
             print(f"[Teclas] Combate usando: {', '.join(keys)}")
 
     def tick(self, active: bool) -> bool:
-        """Executa um ciclo de combate e aguarda 3 segundos."""
+        """Pressiona todas as teclas e aguarda ``interval`` segundos."""
         if not active:
             return True
 
         if self.keys_callback is not None:
             try:
                 self.set_keys(self.keys_callback())
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - callback pode falhar
                 print(f"\nErro ao consultar as teclas de ataque: {exc}")
 
         try:
@@ -89,29 +89,30 @@ class CombatController:
         except pyautogui.FailSafeException:
             print("\nCombate interrompido pelo fail-safe do PyAutoGUI.")
             return False
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - biblioteca de teclado pode falhar
             print(f"\nErro ao enviar teclas: {exc}")
             return False
 
         if self.verbose:
             print(f"Combate: {', '.join(self.keys)}")
 
+        # Pausa depois do lote completo (padrão: 1s).
         time.sleep(self.interval)
 
         return True
 
     def press_once(self) -> None:
-        """Pressiona U, I, O e P uma vez."""
+        """Pressiona todas as teclas do ciclo uma vez."""
         self._focus_game_window()
         if self.escape_before_attack and self.escape_callback is not None:
             self.escape_callback()
-            time.sleep(0.05)
+            time.sleep(1)
 
         if self.sequential:
-            # Mesmo padrão do código funcional de referência:
-            # keyboard.press() já faz pressionar + soltar.
+            # ``send`` pressiona e solta a tecla; ``press`` sozinho deixa a
+            # tecla presa e o jogo continua agindo sem parar.
             for key in self.keys:
-                keyboard_lib.press(key)
+                keyboard_lib.send(key)
                 if self.gap_seconds > 0:
                     time.sleep(self.gap_seconds)
             return

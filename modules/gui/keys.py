@@ -15,7 +15,7 @@ def _split_keys(text: str) -> list[str]:
     for parte in _SEPARADORES.split(text.strip()):
         if not parte:
             continue
-        # Letras ficam minúsculas como no keyboard.press(); nomes como
+        # Letras ficam minúsculas como no keyboard.send(); nomes como
         # "space", "enter" ou "f1" são mantidos como foram digitados.
         key = parte.lower() if len(parte) == 1 and parte.isalpha() else parte
         if key not in keys:
@@ -40,7 +40,7 @@ class KeysMixin(GuiBase):
         """Adiciona uma ou mais teclas informadas no campo de texto."""
         keys = _split_keys(self.key_entry.get())
         if not keys:
-            self._append_log("[Teclas] Digite uma ou mais teclas (ex.: u i o p a).\n")
+            self._append_log("[Teclas] Digite uma ou mais teclas (ex.: u i o p).\n")
             return
 
         added: list[str] = []
