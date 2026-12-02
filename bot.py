@@ -60,6 +60,12 @@ class Bot(
         self.capture_index = 0
         self.capture_next_key_at = 0.0
         self.capture_next_extra_keys_at = 0.0
+        self.honrado_index = 0
+        self.honrado_order = []
+        self.honrado_used_orders = set()
+        self.honrado_last_order = None
+        self.honrado_next_key_at = 0.0
+        self.honrado_next_point_at = 0.0
         self.on_event = None
 
         self._panel = None
@@ -71,6 +77,8 @@ class Bot(
         self._build_all()
         if self.mode is BotMode.CAPTURE:
             self.state = State.CAPTURE
+        elif self.mode is BotMode.HONRADO:
+            self.state = State.HONRADO
 
 
 def main() -> None:

@@ -18,6 +18,7 @@ class BotMode(str, Enum):
     KEYBOARD_ONLY = "keyboard_only"
     TESTER = "tester"
     CAPTURE = "capture"
+    HONRADO = "honrado"
 
 
 @dataclass(frozen=True)
@@ -78,6 +79,21 @@ MODES: dict[BotMode, ModeConfig] = {
         description=(
             "Z a cada 5s; U, I, O a cada 1s (pausa após o lote); "
             "percorre pontos do mouse com clique esquerdo."
+        ),
+        uses_mouse=False,
+        uses_clicks=False,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+    ),
+    BotMode.HONRADO: ModeConfig(
+        key=BotMode.HONRADO,
+        label="O mais honrado",
+        description=(
+            "Como o Capture, porém com intervalos irregulares (±50ms), "
+            "cliques variando até 10px e ordem dos pontos sorteada a cada "
+            "rodada; somente a tecla Z."
         ),
         uses_mouse=False,
         uses_clicks=False,

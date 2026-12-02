@@ -1,4 +1,4 @@
-"""Edição dos pontos do mouse usados pelo modo Capture."""
+"""Edição dos pontos usados pelos modos Capture e O mais honrado."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from modules.gui.base import EditableState, GuiBase
 
 
 class CapturePointsMixin(GuiBase):
-    """Adiciona e remove pontos (x, y) para o modo Capture."""
+    """Adiciona e remove pontos (x, y) para Capture e O mais honrado."""
 
     def _capture_points_path(self) -> Path:
         return Path(cfg.CAPTURE_POINTS_FILE)

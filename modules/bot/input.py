@@ -11,6 +11,7 @@ from pynput.mouse import Button, Controller
 
 import config as cfg
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 from modules.bot.states import State
 from modules.capture.capture import Point
 
@@ -25,11 +26,17 @@ class InputMixin(BotBase):
             print("\nBOT DESATIVADO")
             return
 
-        if self.mode_config.key.value == "capture":
+        if self.mode is BotMode.CAPTURE:
             self.state = State.CAPTURE
             self.capture_index = 0
             self.capture_next_key_at = 0.0
             self.capture_next_extra_keys_at = 0.0
+        elif self.mode is BotMode.HONRADO:
+            self.state = State.HONRADO
+            self.honrado_index = 0
+            self.honrado_order = []
+            self.honrado_next_key_at = 0.0
+            self.honrado_next_point_at = 0.0
         elif self.state is not State.COMBAT:
             # Bot foi pausado no meio do loot: volta com estado limpo.
             self._finish_loot()

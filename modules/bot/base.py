@@ -35,6 +35,12 @@ class BotBase:
     capture_index: int
     capture_next_key_at: float
     capture_next_extra_keys_at: float
+    honrado_index: int
+    honrado_order: list[int]
+    honrado_used_orders: set[tuple[int, ...]]
+    honrado_last_order: tuple[int, ...] | None
+    honrado_next_key_at: float
+    honrado_next_point_at: float
     on_event: Callable[[str, object], None] | None
 
     _panel: LootPanel | None
@@ -165,6 +171,10 @@ class BotBase:
 
     def _handle_capture(self) -> None:
         """Executa um passo do modo Capture."""
+        raise NotImplementedError
+
+    def _handle_honrado(self) -> None:
+        """Executa um passo do modo O mais honrado."""
         raise NotImplementedError
 
     #fluxo do loot

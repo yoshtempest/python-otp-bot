@@ -48,6 +48,21 @@ class LifecycleMixin(BotBase):
         print(f"Bot pronto. Modo: {self.mode_config.label}")
         print("F6: ligar/desligar | ESC: encerrar")
 
+        if self.mode_config.key.value == "honrado":
+            print(
+                f"Somente a tecla '{cfg.HONRADO_KEY}', a cada "
+                f"{cfg.HONRADO_KEY_INTERVAL:g}s ± "
+                f"{cfg.HONRADO_JITTER_SECONDS * 1000:g}ms, e em cada ponto."
+            )
+            print(
+                f"{len(self.capture_points)} ponto(s), em ordem sorteada a cada "
+                f"rodada; clique varia até {cfg.HONRADO_POSITION_JITTER_PX}px "
+                "em cada direção."
+            )
+            if not self.capture_points:
+                print("AVISO: adicione pontos na GUI antes de iniciar.")
+            return
+
         if self.mode_config.key.value == "capture":
             print(
                 f"Tecla '{cfg.CAPTURE_KEY}' a cada {cfg.CAPTURE_KEY_INTERVAL:g}s."

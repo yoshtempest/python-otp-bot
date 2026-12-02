@@ -11,3 +11,4 @@ class State(str, Enum):
     COLLECT = "coletar"
     CLOSE = "fechar painel"
     CAPTURE = "capture"
+    HONRADO = "o mais honrado"

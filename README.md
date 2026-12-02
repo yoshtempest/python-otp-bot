@@ -19,7 +19,7 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há quatro modos:
+Há cinco modos:
 
 | Modo | O que faz |
 | --- | --- |
@@ -27,6 +27,7 @@ Há quatro modos:
 | **Apenas teclado** | Só U/I/O/P em lote (1s de pausa). Não envia cliques e não mexe com loot. |
 | **Tester (marcar alvo)** | U/I/O/P em lote (1s de pausa), sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
 | **Capture** | Pressiona `Z` a cada 5s, pressiona `U, I, O` a cada 1s (pausa após o lote) e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
+| **O mais honrado** | Como o Capture, mas com intervalos irregulares (±50ms), clique variando até 10px e ordem dos pontos sorteada a cada rodada (todos uma vez, sem repetir combinações); pressiona somente `Z`. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -39,7 +40,7 @@ F6 liga/desliga e ESC encerra em todos. O log aparece na própria janela.
 
 ### Modo Capture
 
-Na seção **Pontos do modo Capture**, clique em **Adicionar ponto**: a janela
+Na seção **Pontos (Capture / O mais honrado)**, clique em **Adicionar ponto**: a janela
 fica em segundo plano e o próximo clique esquerdo na tela registra o ponto
 `(x, y)` no log e na lista. Para remover, selecione o ponto na lista e clique em
 **Remover ponto**. Máximo de 16 pontos. Os pontos ficam salvos em
@@ -58,6 +59,27 @@ Ao iniciar no modo **Capture**, o bot:
 A rotina é configurável em `config.py`: `CAPTURE_KEY`, `CAPTURE_KEY_INTERVAL`,
 `CAPTURE_EXTRA_KEYS`, `CAPTURE_EXTRA_KEYS_INTERVAL`, `CAPTURE_POINTS_MAX`,
 `CAPTURE_POINTS_FILE`, `CAPTURE_MOUSE_CLICK_BUTTON` e delays.
+
+### Modo O mais honrado
+
+Parecido com o Capture, mas sem repetir exatamente os mesmos tempos e posições.
+Usa a mesma lista de pontos do Capture (salva em `capture_points.json`).
+
+1. A cada rodada, sorteia uma ordem nova e visita **todos os pontos uma vez**
+   (nenhum fica de fora e nenhum repete dentro da rodada). A ordem não repete
+   as já usadas; só volta a repetir depois de esgotar todas as combinações.
+2. Pressiona **somente `Z`**, em intervalos que variam ±50ms.
+3. Em cada ponto, move o cursor para uma posição aleatória de até 10px para
+   qualquer lado (x e y independentes), pressiona `Z` e clica com o botão
+   esquerdo.
+4. Os atrasos entre mover, teclar e clicar também variam ±50ms.
+5. Nenhuma outra tecla é enviada: as teclas da interface são ignoradas neste
+   modo.
+
+Configuração em `config.py`: `HONRADO_KEY`, `HONRADO_KEY_INTERVAL`,
+`HONRADO_POINT_INTERVAL`, `HONRADO_JITTER_SECONDS`,
+`HONRADO_POSITION_JITTER_PX`, `HONRADO_MOUSE_HOLD_SECONDS` e os delays
+`HONRADO_AFTER_*`.
 
 ### Teclas de ataque na interface
 

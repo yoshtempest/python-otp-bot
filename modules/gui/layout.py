@@ -102,8 +102,10 @@ class LayoutMixin(GuiBase):
         self._refresh_key_list()
 
     def _build_capture_points(self, parent: ttk.Frame) -> None:
-        """Cria campo, botões e lista de pontos do mouse para o modo Capture."""
-        frame = ttk.LabelFrame(parent, text="Pontos do modo Capture", padding=10)
+        """Cria campo, botões e lista de pontos usados pelo Capture/Honrado."""
+        frame = ttk.LabelFrame(
+            parent, text="Pontos (Capture / O mais honrado)", padding=10
+        )
         frame.pack(fill="x", pady=(8, 0))
         frame.columnconfigure(0, weight=1)
 
@@ -111,7 +113,8 @@ class LayoutMixin(GuiBase):
             frame,
             text=(
                 "Clique em Adicionar ponto, depois clique no local desejado na tela. "
-                f"Máximo: {cfg.CAPTURE_POINTS_MAX} pontos."
+                f"Máximo: {cfg.CAPTURE_POINTS_MAX} pontos. Os dois modos usam "
+                "esta mesma lista."
             ),
         ).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
 

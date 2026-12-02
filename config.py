@@ -35,6 +35,18 @@ CAPTURE_MOUSE_HOLD_SECONDS = 0.05
 CAPTURE_AFTER_MOVE_DELAY = 0.05
 CAPTURE_AFTER_KEY_DELAY = 0.05
 CAPTURE_AFTER_CLICK_DELAY = 0.05
+# Modo "O mais honrado": igual ao Capture, mas com tempos e coordenadas
+# irregulares. Todos os intervalos recebem ±50ms; cada clique pode cair até
+# 10px para qualquer lado em relação ao ponto salvo.
+HONRADO_KEY = "z"
+HONRADO_KEY_INTERVAL = 5.0       # base entre teclas Z
+HONRADO_POINT_INTERVAL = 0.2     # base entre pontos visitados
+HONRADO_JITTER_SECONDS = 0.05    # ±50ms em qualquer intervalo
+HONRADO_POSITION_JITTER_PX = 10  # ±10px em x e em y, de forma independente
+HONRADO_MOUSE_HOLD_SECONDS = 0.05
+HONRADO_AFTER_MOVE_DELAY = 0.05
+HONRADO_AFTER_KEY_DELAY = 0.05
+HONRADO_AFTER_CLICK_DELAY = 0.05
 ATTACK_INTERVAL = 1.0        # pausa após pressionar todas as teclas do ciclo
 KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
 ATTACK_SEQUENTIAL = True     # keyboard.send() (aperta e solta) uma por vez
