@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from './api'
-import CalibrationPanel from './components/CalibrationPanel'
-import ControlPanel from './components/ControlPanel'
-import { HintOverlay, Toast } from './components/Overlays'
-import { BoltIcon, RefreshIcon, SlidersIcon } from './icons'
+import { api } from '../api'
+import CalibrationPanel from '../components/CalibrationPanel'
+import ControlPanel from '../components/ControlPanel'
+import { HintOverlay, Toast } from '../components/Overlays'
+import { BoltIcon, RefreshIcon, SlidersIcon } from '../icons'
+import styles from './styles.module.css'
 
 const MAX_LOG_CHARS = 250_000
 const wait = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds))
+
+const ORB_TONE = {
+  active: styles.statusOrbActive,
+  paused: styles.statusOrbPaused,
+  idle: styles.statusOrbIdle,
+  offline: styles.statusOrbOffline,
+}
 
 function socketUrl() {
   const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
@@ -198,8 +206,8 @@ export default function App() {
 
   if (!state) {
     return (
-      <div className="boot-screen">
-        <span className="brand__mark brand__mark--large">
+      <div className={styles.bootScreen}>
+        <span className={`${styles.brandMark} ${styles.brandMarkLarge}`}>
           <BoltIcon size={28} />
         </span>
         <h1>OTP Bot</h1>
@@ -234,27 +242,27 @@ export default function App() {
         : 'Conectando…'
 
   return (
-    <div className="app-shell">
-      <div className="ambient ambient--one" aria-hidden="true" />
-      <div className="ambient ambient--two" aria-hidden="true" />
+    <div className={styles.appShell}>
+      <div className={`${styles.ambient} ${styles.ambientOne}`} aria-hidden="true" />
+      <div className={`${styles.ambient} ${styles.ambientTwo}`} aria-hidden="true" />
 
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand__mark">
+      <header className={styles.topbar}>
+        <div className={styles.brand}>
+          <span className={styles.brandMark}>
             <BoltIcon size={21} />
           </span>
-          <div className="brand__text">
+          <div className={styles.brandText}>
             <h1>OTP Bot</h1>
             <span>Python + React</span>
           </div>
         </div>
 
-        <nav className="tabs" role="tablist" aria-label="Seções">
+        <nav className={styles.tabs} role="tablist" aria-label="Seções">
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'control'}
-            className={`tab ${tab === 'control' ? 'is-active' : ''}`}
+            className={`${styles.tab} ${tab === 'control' ? styles.isActive : ''}`}
             onClick={() => setTab('control')}
           >
             <BoltIcon size={16} />
@@ -264,27 +272,27 @@ export default function App() {
             type="button"
             role="tab"
             aria-selected={tab === 'calibration'}
-            className={`tab ${tab === 'calibration' ? 'is-active' : ''}`}
+            className={`${styles.tab} ${tab === 'calibration' ? styles.isActive : ''}`}
             onClick={() => setTab('calibration')}
           >
             <SlidersIcon size={16} />
             Calibração
             {missing.length ? (
-              <span className="tab__badge">{missing.length}</span>
+              <span className={styles.tabBadge}>{missing.length}</span>
             ) : null}
           </button>
         </nav>
 
-        <div className="connection">
-          <span className={`status-orb status-orb--${tone}`} />
-          <div className="connection__text">
+        <div className={styles.connection}>
+          <span className={`${styles.statusOrb} ${ORB_TONE[tone]}`} />
+          <div className={styles.connectionText}>
             <strong>{state.status.text}</strong>
             <span>{connectionLabel}</span>
           </div>
         </div>
       </header>
 
-      <main className="page">
+      <main className={styles.page}>
         {tab === 'control' ? (
           <ControlPanel
             state={state}
@@ -312,9 +320,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="footer">
+      <footer className={styles.footer}>
         <span>Interface React servida pela API Python local</span>
-        <span className="footer__keys">
+        <span className={styles.footerKeys}>
           <kbd>F6</kbd> ativar/pausar
           <kbd>ESC</kbd> encerrar
         </span>

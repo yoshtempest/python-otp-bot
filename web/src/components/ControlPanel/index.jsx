@@ -14,8 +14,9 @@ import {
   SlidersIcon,
   StopIcon,
   TrashIcon,
-} from '../icons'
-import LogPanel from './LogPanel'
+} from '../../icons'
+import LogPanel from '../LogPanel'
+import styles from './styles.module.css'
 
 const CAPABILITY_BADGES = [
   { key: 'mouse', label: 'observa mouse', Icon: MouseIcon },
@@ -24,6 +25,12 @@ const CAPABILITY_BADGES = [
   { key: 'death', label: 'morte', Icon: SkullIcon },
   { key: 'target', label: 'marcador', Icon: CrosshairIcon },
 ]
+
+const RUN_TONE = {
+  active: styles.runStatusActive,
+  paused: styles.runStatusPaused,
+  idle: '',
+}
 
 function Spinner() {
   return <span className="button-spinner" aria-hidden="true" />
@@ -36,7 +43,7 @@ function ModeCard({ state, busy, onSelectMode }) {
   )
 
   return (
-    <section className="card mode-card">
+    <section className="card">
       <header className="card__header">
         <div className="card__title">
           <span className="icon-chip">
@@ -56,7 +63,7 @@ function ModeCard({ state, busy, onSelectMode }) {
         </span>
       </header>
 
-      <div className="mode-grid">
+      <div className={styles.modeGrid}>
         {state.modes.map((mode) => {
           const selected = mode.key === state.selected_mode
           const activeBadges = CAPABILITY_BADGES.filter(
@@ -66,26 +73,26 @@ function ModeCard({ state, busy, onSelectMode }) {
             <button
               type="button"
               key={mode.key}
-              className={`mode-option ${selected ? 'is-selected' : ''}`}
+              className={`${styles.modeOption} ${selected ? styles.isSelected : ''}`}
               onClick={() => onSelectMode(mode.key)}
               disabled={running || busy === 'mode'}
               aria-pressed={selected}
             >
-              <span className="mode-option__top">
-                <span className="mode-radio" aria-hidden="true" />
-                <span className="mode-option__label">{mode.label}</span>
+              <span className={styles.modeOptionTop}>
+                <span className={styles.modeRadio} aria-hidden="true" />
+                <span className={styles.modeOptionLabel}>{mode.label}</span>
               </span>
-              <span className="mode-option__description">{mode.description}</span>
-              <span className="mode-option__badges">
+              <span className={styles.modeOptionDescription}>{mode.description}</span>
+              <span className={styles.modeOptionBadges}>
                 {activeBadges.length ? (
                   activeBadges.map(({ key, label, Icon }) => (
-                    <span className="capability" key={key}>
+                    <span className={styles.capability} key={key}>
                       <Icon size={12} />
                       {label}
                     </span>
                   ))
                 ) : (
-                  <span className="capability capability--ghost">
+                  <span className={`${styles.capability} ${styles.capabilityGhost}`}>
                     <KeyboardIcon size={12} />
                     somente teclas
                   </span>
@@ -131,9 +138,9 @@ function KeysCard({ state, busy, onAddKeys, onRemoveKey }) {
         <span className="pill pill--muted">{keys.length}</span>
       </header>
 
-      <div className="key-chips" aria-label="Teclas em uso">
+      <div className={styles.keyChips} aria-label="Teclas em uso">
         {keys.map((key) => (
-          <span className="key-chip" key={key}>
+          <span className={styles.keyChip} key={key}>
             <kbd>{key}</kbd>
             <button
               type="button"
@@ -152,7 +159,7 @@ function KeysCard({ state, busy, onAddKeys, onRemoveKey }) {
         ))}
       </div>
 
-      <form className="inline-form" onSubmit={submit}>
+      <form className={styles.inlineForm} onSubmit={submit}>
         <input
           type="text"
           value={draft}
@@ -199,26 +206,26 @@ function PointsCard({ state, busy, onPickPoint, onRemovePoint }) {
             <p>Locais usados na coleta de loot</p>
           </div>
         </div>
-        <span className={`pill ${full ? 'pill--warning' : 'pill--muted'}`}>
+        <span className={`pill ${full ? styles.pillWarning : 'pill--muted'}`}>
           {points.length}/{max}
         </span>
       </header>
 
-      <div className="point-list-shell">
+      <div className={styles.pointListShell}>
         {points.length ? (
-          <ol className="point-list">
+          <ol className={styles.pointList}>
             {points.map(([x, y], index) => (
-              <li className="point-row" key={`${x}-${y}-${index}`}>
-                <span className="point-row__index">
+              <li className={styles.pointRow} key={`${x}-${y}-${index}`}>
+                <span className={styles.pointRowIndex}>
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <span className="point-row__coord">
+                <span className={styles.pointRowCoord}>
                   x <strong>{x}</strong>
-                  <span className="point-row__sep">·</span>y <strong>{y}</strong>
+                  <span className={styles.pointRowSep}>·</span>y <strong>{y}</strong>
                 </span>
                 <button
                   type="button"
-                  className="icon-button icon-button--danger"
+                  className={`icon-button ${styles.iconButtonDanger}`}
                   onClick={() => onRemovePoint(index)}
                   disabled={running || busy === 'point'}
                   title="Remover ponto"
@@ -230,7 +237,7 @@ function PointsCard({ state, busy, onPickPoint, onRemovePoint }) {
             ))}
           </ol>
         ) : (
-          <div className="empty-state">
+          <div className={styles.emptyState}>
             <CrosshairIcon size={22} />
             <span>Nenhum ponto marcado ainda.</span>
           </div>
@@ -239,7 +246,7 @@ function PointsCard({ state, busy, onPickPoint, onRemovePoint }) {
 
       <button
         type="button"
-        className="button button--secondary button--full"
+        className={`button button--secondary ${styles.buttonFull}`}
         onClick={onPickPoint}
         disabled={running || full || busy === 'point'}
       >
@@ -278,20 +285,20 @@ function ControlsCard({ state, busy, onStart, onStop, onToggle, onOpenCalibratio
         </div>
       </header>
 
-      <div className={`run-status run-status--${tone}`}>
-        <span className="run-status__dot" />
+      <div className={`${styles.runStatus} ${RUN_TONE[tone]}`}>
+        <span className={styles.runStatusDot} />
         <div>
           <strong>{status.text}</strong>
           <span>{selectedMode?.label}</span>
         </div>
       </div>
 
-      <div className="controls-stack">
+      <div className={styles.controlsStack}>
         {status.running ? (
           <>
             <button
               type="button"
-              className="button button--primary button--full"
+              className={`button button--primary ${styles.buttonFull}`}
               onClick={onToggle}
               disabled={busy === 'toggle' || busy === 'stop'}
             >
@@ -306,7 +313,7 @@ function ControlsCard({ state, busy, onStart, onStop, onToggle, onOpenCalibratio
             </button>
             <button
               type="button"
-              className="button button--danger button--full"
+              className={`button ${styles.buttonDanger} ${styles.buttonFull}`}
               onClick={onStop}
               disabled={busy === 'stop' || busy === 'toggle'}
             >
@@ -317,7 +324,7 @@ function ControlsCard({ state, busy, onStart, onStop, onToggle, onOpenCalibratio
         ) : (
           <button
             type="button"
-            className="button button--primary button--full"
+            className={`button button--primary ${styles.buttonFull}`}
             onClick={onStart}
             disabled={busy === 'start'}
           >
@@ -327,16 +334,16 @@ function ControlsCard({ state, busy, onStart, onStop, onToggle, onOpenCalibratio
         )}
       </div>
 
-      <div className="meta-grid">
-        <div className="meta-item">
+      <div className={styles.metaGrid}>
+        <div className={styles.metaItem}>
           <span>Teclas</span>
           <strong>{state.attack_keys.length}</strong>
         </div>
-        <div className="meta-item">
+        <div className={styles.metaItem}>
           <span>Pontos</span>
           <strong>{state.capture_points.length}</strong>
         </div>
-        <div className="meta-item">
+        <div className={styles.metaItem}>
           <span>Calibração</span>
           <strong>
             {calibration ? `${calibration.required_total - missing.length}/${calibration.required_total}` : '—'}
@@ -347,20 +354,20 @@ function ControlsCard({ state, busy, onStart, onStop, onToggle, onOpenCalibratio
       {missing.length ? (
         <button
           type="button"
-          className="calibration-alert"
+          className={styles.calibrationAlert}
           onClick={onOpenCalibration}
         >
-          <span className="calibration-alert__icon">
+          <span className={styles.calibrationAlertIcon}>
             <SkullIcon size={18} />
           </span>
-          <span className="calibration-alert__text">
+          <span className={styles.calibrationAlertText}>
             <strong>Calibração incompleta</strong>
             <span>{missing.length} exemplo(s) obrigatório(s) faltando</span>
           </span>
           <ChevronRightIcon size={17} />
         </button>
       ) : (
-        <div className="calibration-ok">
+        <div className={styles.calibrationOk}>
           <CheckIcon size={17} />
           Calibração obrigatória completa
         </div>
@@ -388,9 +395,9 @@ export default function ControlPanel(props) {
   } = props
 
   return (
-    <div className="control-view">
+    <div className={styles.controlView}>
       <ModeCard state={state} busy={busy} onSelectMode={onSelectMode} />
-      <div className="tri-grid">
+      <div className={styles.triGrid}>
         <KeysCard
           state={state}
           busy={busy}

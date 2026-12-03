@@ -1,0 +1,437 @@
+.controlView {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.triGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.modeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 10px;
+}
+
+.modeOption {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: rgba(148, 163, 184, 0.04);
+  text-align: left;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.modeOption:not(:disabled):hover {
+  border-color: var(--border-strong);
+  background: var(--card-hover);
+  transform: translateY(-1px);
+}
+
+.modeOption.isSelected {
+  border-color: rgba(56, 225, 162, 0.55);
+  background: linear-gradient(160deg, rgba(56, 225, 162, 0.13), rgba(56, 225, 162, 0.03));
+  box-shadow: inset 0 0 0 1px rgba(56, 225, 162, 0.12);
+}
+
+.modeOption:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.modeOptionTop {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.modeRadio {
+  position: relative;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  transition: border-color 0.18s ease;
+}
+
+.modeOption.isSelected .modeRadio {
+  border-color: var(--accent);
+}
+
+.modeOption.isSelected .modeRadio::after {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(56, 225, 162, 0.7);
+  content: "";
+}
+
+.modeOptionLabel {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.modeOptionDescription {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.modeOptionBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.capability {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.05);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.modeOption.isSelected .capability {
+  border-color: rgba(56, 225, 162, 0.22);
+  color: #9deacd;
+}
+
+.capabilityGhost {
+  color: var(--subtle);
+}
+
+.keyChips {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 7px;
+  min-height: 38px;
+}
+
+.keyChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px 3px 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.keyChip kbd {
+  min-width: 30px;
+  border: 0;
+  background: rgba(56, 225, 162, 0.1);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.keyChip button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--subtle);
+}
+
+.keyChip button:not(:disabled):hover {
+  background: rgba(255, 107, 122, 0.12);
+  color: #ff9aa4;
+}
+
+.keyChip button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.inlineForm {
+  display: flex;
+  gap: 8px;
+}
+
+.inlineForm input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(5, 8, 14, 0.55);
+  color: var(--text);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.inlineForm input::placeholder {
+  color: var(--subtle);
+}
+
+.inlineForm input:focus {
+  border-color: rgba(56, 225, 162, 0.5);
+  box-shadow: 0 0 0 3px rgba(56, 225, 162, 0.1);
+}
+
+.pointListShell {
+  flex: 1;
+  min-height: 96px;
+  max-height: 190px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(5, 8, 14, 0.35);
+}
+
+.pointList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.pointRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.pointRow:hover {
+  background: rgba(148, 163, 184, 0.07);
+}
+
+.pointRowIndex {
+  color: var(--subtle);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.pointRowCoord {
+  flex: 1;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.pointRowCoord strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pointRowSep {
+  padding: 0 7px;
+  color: var(--subtle);
+}
+
+.pointRow :global(.icon-button) {
+  width: 28px;
+  height: 28px;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 96px;
+  padding: 14px;
+  color: var(--subtle);
+  font-size: 12px;
+  text-align: center;
+}
+
+.runStatus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.runStatusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--subtle);
+}
+
+.runStatus strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.runStatus span {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.runStatusActive {
+  border-color: rgba(56, 225, 162, 0.3);
+  background: rgba(56, 225, 162, 0.07);
+}
+
+.runStatusActive .runStatusDot {
+  background: var(--accent);
+  box-shadow: 0 0 14px rgba(56, 225, 162, 0.7);
+}
+
+.runStatusPaused {
+  border-color: rgba(245, 183, 78, 0.3);
+  background: rgba(245, 183, 78, 0.07);
+}
+
+.runStatusPaused .runStatusDot {
+  background: var(--amber);
+}
+
+.controlsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.metaItem span {
+  color: var(--subtle);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metaItem strong {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calibrationAlert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(245, 183, 78, 0.25);
+  border-radius: 11px;
+  background: rgba(245, 183, 78, 0.08);
+  color: var(--amber);
+  text-align: left;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.calibrationAlert:hover {
+  border-color: rgba(245, 183, 78, 0.42);
+  background: rgba(245, 183, 78, 0.13);
+}
+
+.calibrationAlertIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.calibrationAlertText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.calibrationAlertText strong {
+  font-size: 12.5px;
+}
+
+.calibrationAlertText span {
+  color: rgba(245, 183, 78, 0.75);
+  font-size: 11px;
+}
+
+.calibrationOk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(56, 225, 162, 0.22);
+  border-radius: 11px;
+  background: rgba(56, 225, 162, 0.06);
+  color: #8fe8c6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pillWarning {
+  border: 1px solid rgba(245, 183, 78, 0.3);
+  background: rgba(245, 183, 78, 0.12);
+  color: var(--amber);
+}
+
+.buttonDanger {
+  border-color: rgba(255, 107, 122, 0.28);
+  background: rgba(255, 107, 122, 0.12);
+  color: #ff9aa4;
+}
+
+.buttonDanger:not(:disabled):hover {
+  background: rgba(255, 107, 122, 0.2);
+}
+
+.buttonFull {
+  width: 100%;
+}
+
+.iconButtonDanger:not(:disabled):hover {
+  border-color: rgba(255, 107, 122, 0.35);
+  background: rgba(255, 107, 122, 0.14);
+  color: #ff9aa4;
+}
+
+@media (max-width: 1120px) {
+  .triGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .triGrid {
+    grid-template-columns: 1fr;
+  }
+}

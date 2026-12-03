@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../api'
+import { api } from '../../api'
 import {
   AlertIcon,
   CheckIcon,
@@ -7,10 +7,17 @@ import {
   CrosshairIcon,
   RefreshIcon,
   SlidersIcon,
-} from '../icons'
+} from '../../icons'
+import styles from './styles.module.css'
 
 const wait = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds))
+
+const TEMPLATE_TONE = {
+  ok: styles.templateStateOk,
+  pending: styles.templateStatePending,
+  missing: styles.templateStateMissing,
+}
 
 function clampInt(value, min, max, fallback) {
   const parsed = Number.parseInt(value, 10)
@@ -47,28 +54,28 @@ function CalibrationCard({ field, cal, busyKey, disabled, onPick, onClear }) {
   }
 
   return (
-    <article className={`cal-card ${field.value ? 'is-measured' : ''}`}>
-      <div className="cal-card__head">
+    <article className={`${styles.calCard} ${field.value ? styles.isMeasured : ''}`}>
+      <div className={styles.calCardHead}>
         <div>
           <h3>{field.label}</h3>
-          <span className="cal-card__mode">
+          <span className={styles.calCardMode}>
             {field.mode === 'point' ? 'ponto' : 'região'}
             {field.use_region ? ' · usa área do BattleMenu' : ''}
           </span>
         </div>
         {field.required ? (
-          <span className="pill pill--accent">obrigatório</span>
+          <span className={`pill ${styles.pillAccent}`}>obrigatório</span>
         ) : null}
       </div>
 
-      <div className={`cal-card__value ${field.value ? 'has-value' : ''}`}>
+      <div className={`${styles.calCardValue} ${field.value ? styles.hasValue : ''}`}>
         <CrosshairIcon size={15} />
         <span>{formatValue(field)}</span>
       </div>
 
       {field.template ? (
-        <div className="template-preview">
-          <div className="template-preview__thumb">
+        <div className={styles.templatePreview}>
+          <div className={styles.templatePreviewThumb}>
             {field.asset_url ? (
               <img
                 src={field.asset_url}
@@ -79,19 +86,19 @@ function CalibrationCard({ field, cal, busyKey, disabled, onPick, onClear }) {
               <span>sem PNG</span>
             )}
           </div>
-          <div className="template-preview__meta">
+          <div className={styles.templatePreviewMeta}>
             <code>{field.template}</code>
-            <span className={`template-state template-state--${templateTone}`}>
+            <span className={`${styles.templateState} ${TEMPLATE_TONE[templateTone]}`}>
               {templateState}
             </span>
           </div>
         </div>
       ) : null}
 
-      <div className="cal-card__actions">
+      <div className={styles.calCardActions}>
         <button
           type="button"
-          className="button button--secondary button--sm"
+          className={`button button--secondary ${styles.buttonSm}`}
           onClick={() => onPick(field)}
           disabled={disabled || busy}
           title={disabled ? 'Pare o bot antes de selecionar' : 'Arrastar na tela'}
@@ -101,7 +108,7 @@ function CalibrationCard({ field, cal, busyKey, disabled, onPick, onClear }) {
         </button>
         <button
           type="button"
-          className="button button--ghost button--sm"
+          className={`button ${styles.buttonGhost} ${styles.buttonSm}`}
           onClick={() => onClear(field)}
           disabled={disabled || busy || (!field.value && !pending)}
         >
@@ -255,7 +262,7 @@ export default function CalibrationPanel({
 
   if (loading && !cal) {
     return (
-      <div className="calibration-loading">
+      <div className={styles.calibrationLoading}>
         <span className="button-spinner" />
         Carregando calibração…
       </div>
@@ -264,7 +271,7 @@ export default function CalibrationPanel({
 
   if (!cal) {
     return (
-      <div className="error-banner">
+      <div className={styles.errorBanner}>
         <AlertIcon size={18} />
         <div>
           <strong>Não foi possível carregar a calibração.</strong>
@@ -279,27 +286,27 @@ export default function CalibrationPanel({
   }
 
   return (
-    <div className="calibration-view">
-      <section className="card calibration-intro">
-        <div className="calibration-intro__text">
+    <div className={styles.calibrationView}>
+      <section className={`card ${styles.calibrationIntro}`}>
+        <div className={styles.calibrationIntroText}>
           <h2>Calibração visual</h2>
           <p>
             Abra o jogo com o painel de loot visível e o BattleMenu na tela.
             Clique em <strong>Selecionar</strong> e arraste sobre cada elemento.
             O navegador minimiza sozinho para o recorte não capturar a interface.
           </p>
-          <div className="calibration-steps">
+          <div className={styles.calibrationSteps}>
             <span><b>1</b> Marque a borda do painel, o X e uma célula vazia.</span>
             <span><b>2</b> Marque a área do BattleMenu e capture com/sem inimigo.</span>
             <span><b>3</b> Ajuste a grade e clique em Salvar tudo.</span>
           </div>
         </div>
-        <div className="calibration-intro__side">
+        <div className={styles.calibrationIntroSide}>
           <span className="pill pill--muted">{cal.fields.length} campos</span>
           <span className="pill pill--muted">{cal.file}</span>
           <button
             type="button"
-            className="button button--ghost button--sm"
+            className={`button ${styles.buttonGhost} ${styles.buttonSm}`}
             onClick={load}
             disabled={loading || saving || busyKey !== null}
           >
@@ -310,7 +317,7 @@ export default function CalibrationPanel({
       </section>
 
       {running ? (
-        <div className="notice notice--warning">
+        <div className={`${styles.notice} ${styles.noticeWarning}`}>
           <AlertIcon size={17} />
           O bot está em execução. As alterações salvas valem para a próxima
           execução; seleções na tela ficam bloqueadas até parar.
@@ -318,13 +325,13 @@ export default function CalibrationPanel({
       ) : null}
 
       {error ? (
-        <div className="notice notice--error">
+        <div className={`${styles.notice} ${styles.noticeError}`}>
           <AlertIcon size={17} />
           {error}
         </div>
       ) : null}
 
-      <div className="cal-grid">
+      <div className={styles.calGrid}>
         {cal.fields.map((field) => (
           <CalibrationCard
             key={field.key}
@@ -338,7 +345,7 @@ export default function CalibrationPanel({
         ))}
       </div>
 
-      <div className="cal-bottom-grid">
+      <div className={styles.calBottomGrid}>
         <section className="card">
           <header className="card__header">
             <div className="card__title">
@@ -352,8 +359,8 @@ export default function CalibrationPanel({
             </div>
           </header>
 
-          <div className="option-grid">
-            <label className="field">
+          <div className={styles.optionGrid}>
+            <label className={styles.field}>
               <span>Colunas</span>
               <input
                 type="number"
@@ -363,7 +370,7 @@ export default function CalibrationPanel({
                 onChange={(event) => setCols(event.target.value)}
               />
             </label>
-            <label className="field">
+            <label className={styles.field}>
               <span>Linhas</span>
               <input
                 type="number"
@@ -375,9 +382,9 @@ export default function CalibrationPanel({
             </label>
           </div>
 
-          <div className="checkbox-list">
+          <div className={styles.checkboxList}>
             {cal.bool_keys.map((key) => (
-              <label className="checkbox" key={key}>
+              <label className={styles.checkbox} key={key}>
                 <input
                   type="checkbox"
                   checked={Boolean(options[key])}
@@ -388,14 +395,14 @@ export default function CalibrationPanel({
                     }))
                   }
                 />
-                <span className="checkbox__box" aria-hidden="true" />
+                <span className={styles.checkboxBox} aria-hidden="true" />
                 <span>{cal.option_labels[key] ?? key}</span>
               </label>
             ))}
           </div>
         </section>
 
-        <section className="card preview-card">
+        <section className={`card ${styles.previewCard}`}>
           <header className="card__header">
             <div className="card__title">
               <span className="icon-chip">
@@ -407,7 +414,7 @@ export default function CalibrationPanel({
               </div>
             </div>
           </header>
-          <pre className="preview-list">
+          <pre className={styles.previewList}>
             {preview.length ? preview.join('\n') : 'Nada calibrado ainda.'}
           </pre>
           <p className="card__footnote">
@@ -417,8 +424,8 @@ export default function CalibrationPanel({
         </section>
       </div>
 
-      <div className="save-bar">
-        <div className="save-bar__info">
+      <div className={styles.saveBar}>
+        <div className={styles.saveBarInfo}>
           <strong>
             {cal.missing.length
               ? `Faltam ${cal.missing.length} exemplo(s) obrigatório(s)`

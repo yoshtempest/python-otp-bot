@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { DownloadIcon, RefreshIcon, TerminalIcon, TrashIcon } from '../icons'
+import { DownloadIcon, RefreshIcon, TerminalIcon, TrashIcon } from '../../icons'
+import styles from './styles.module.css'
 
 export default function LogPanel({ text, connected, onClear }) {
   const consoleRef = useRef(null)
@@ -31,7 +32,7 @@ export default function LogPanel({ text, connected, onClear }) {
   const lines = text ? text.split('\n').length : 0
 
   return (
-    <section className="card log-card">
+    <section className={`card ${styles.logCard}`}>
       <header className="card__header">
         <div className="card__title">
           <span className="icon-chip">
@@ -42,9 +43,9 @@ export default function LogPanel({ text, connected, onClear }) {
             <p>{lines} linha{lines === 1 ? '' : 's'} · stdout do Python</p>
           </div>
         </div>
-        <div className="log-card__tools">
-          <span className={`live-pill ${connected ? 'is-live' : ''}`}>
-            <span className="live-pill__dot" />
+        <div className={styles.logCardTools}>
+          <span className={`${styles.livePill} ${connected ? styles.isLive : ''}`}>
+            <span className={styles.livePillDot} />
             {connected ? 'ao vivo' : 'offline'}
           </span>
           <button
@@ -81,10 +82,10 @@ export default function LogPanel({ text, connected, onClear }) {
         </div>
       </header>
 
-      <div className="log-card__shell">
+      <div className={styles.logCardShell}>
         <pre
           ref={consoleRef}
-          className="log-console"
+          className={styles.logConsole}
           onScroll={handleScroll}
           aria-label="Saída do bot"
         >
@@ -94,7 +95,7 @@ export default function LogPanel({ text, connected, onClear }) {
         {!stick && text ? (
           <button
             type="button"
-            className="log-card__jump"
+            className={styles.logCardJump}
             onClick={() => setStick(true)}
           >
             Rolar para o fim

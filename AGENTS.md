@@ -108,9 +108,10 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `server/desktop.py` | minimizar/restaurar navegador e selecionar na tela |
 | `server/overlay.py` | overlay do tester em thread Tk própria |
 | `web/src/api.js` | todas as chamadas HTTP do React |
-| `web/src/App.jsx` | estado global, abas e WebSocket |
-| `web/src/components/` | `ControlPanel`, `CalibrationPanel`, `LogPanel`, overlays |
-| `web/src/styles.css` | tema escuro e layout (variáveis em `:root`) |
+| `web/src/App/` | `index.jsx` com estado global, abas e WebSocket |
+| `web/src/components/` | `index.jsx` por componente (`ControlPanel`, `CalibrationPanel`, `LogPanel`, `Overlays`) |
+| `web/src/styles.css` | estilos globais e compartilhados por 2+ componentes (variáveis em `:root`) |
+| `web/src/**/styles.module.css` | estilos exclusivos de cada componente |
 | `captcha/` | subprojeto separado; não faz parte do fluxo principal |
 | `python` | artefato vazio de 0 bytes; ignore (não delete sem pedir) |
 
@@ -158,8 +159,10 @@ Regras ao mexer no backend:
 - O estado global vem de `GET /api/state` + WebSocket (`hello`/`status`); ações
   retornam o estado novo e atualizam a tela.
 - Textos e mensagens em português (pt-BR), tom direto.
-- CSS: variáveis em `:root`, classes BEM-like (`card__header`, `button--primary`).
-  Respeite `prefers-reduced-motion` e foco visível.
+- CSS: cada componente tem seu `styles.module.css`; no JSX use
+  `styles.classe`. Só estilos usados por 2+ componentes ficam em `styles.css`.
+  Use variáveis de `:root`, classes BEM-like (`card__header`, `button--primary`)
+  e respeite `prefers-reduced-motion` e foco visível.
 - Ícones são SVG locais em `src/icons.jsx`; não adicione biblioteca de ícones.
 - Calibração: ao selecionar/limpar, o snapshot novo atualiza os campos, mas não
   descarte edições locais de colunas/linhas/opções (não sincronize esses

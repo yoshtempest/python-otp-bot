@@ -5,6 +5,11 @@ import react from '@vitejs/plugin-react'
 // FastAPI (web_server.py) na 8000. Em produção o próprio FastAPI serve dist/.
 export default defineConfig({
   plugins: [react()],
+  css: {
+    modules: {
+      localsConvention: 'camelCaseOnly',
+    },
+  },
   server: {
     host: '127.0.0.1',
     port: 5173,
