@@ -1,21 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../../api'
 import {
-  AlertIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  RefreshIcon,
-  SlidersIcon,
-} from '../../icons'
-import styles from './styles.module.css'
+  Check,
+  ChevronRight,
+  RefreshCw,
+  SlidersHorizontal,
+  TriangleAlert,
+} from 'lucide-react'
+import { api } from '../../api'
+import { Spinner } from '../Spinner'
 import { CalibrationCard } from './Card'
 import { clampInt } from './functions/clampInit'
-
-import { Spinner } from './functions/spinner'
-
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
+import { wait } from './functions/wait'
+import styles from './styles.module.css'
 
 export default function CalibrationPanel({
   running,
@@ -170,13 +166,13 @@ export default function CalibrationPanel({
   if (!cal) {
     return (
       <div className={styles.errorBanner}>
-        <AlertIcon size={18} />
+        <TriangleAlert size={18} />
         <div>
           <strong>Não foi possível carregar a calibração.</strong>
           <span>{error}</span>
         </div>
         <button type="button" className="button button--secondary" onClick={load}>
-          <RefreshIcon size={16} />
+          <RefreshCw size={16} />
           Tentar de novo
         </button>
       </div>
@@ -208,7 +204,7 @@ export default function CalibrationPanel({
             onClick={load}
             disabled={loading || saving || busyKey !== null}
           >
-            {loading ? <span className="button-spinner" /> : <RefreshIcon size={15} />}
+            {loading ? <span className="button-spinner" /> : <RefreshCw size={15} />}
             Recarregar
           </button>
         </div>
@@ -216,7 +212,7 @@ export default function CalibrationPanel({
 
       {running ? (
         <div className={`${styles.notice} ${styles.noticeWarning}`}>
-          <AlertIcon size={17} />
+          <TriangleAlert size={17} />
           O bot está em execução. As alterações salvas valem para a próxima
           execução; seleções na tela ficam bloqueadas até parar.
         </div>
@@ -224,7 +220,7 @@ export default function CalibrationPanel({
 
       {error ? (
         <div className={`${styles.notice} ${styles.noticeError}`}>
-          <AlertIcon size={17} />
+          <TriangleAlert size={17} />
           {error}
         </div>
       ) : null}
@@ -248,7 +244,7 @@ export default function CalibrationPanel({
           <header className="card__header">
             <div className="card__title">
               <span className="icon-chip">
-                <SlidersIcon size={17} />
+                <SlidersHorizontal size={17} />
               </span>
               <div>
                 <h2>Grade e opções</h2>
@@ -304,7 +300,7 @@ export default function CalibrationPanel({
           <header className="card__header">
             <div className="card__title">
               <span className="icon-chip">
-                <ChevronRightIcon size={17} />
+                <ChevronRight size={17} />
               </span>
               <div>
                 <h2>Valores que serão usados</h2>
@@ -341,7 +337,7 @@ export default function CalibrationPanel({
           onClick={save}
           disabled={saving || busyKey !== null}
         >
-          {saving ? <Spinner /> : <CheckIcon size={17} />}
+          {saving ? <Spinner /> : <Check size={17} />}
           Salvar tudo
         </button>
       </div>

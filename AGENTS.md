@@ -109,7 +109,7 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `server/overlay.py` | overlay do tester em thread Tk própria |
 | `web/src/api.js` | todas as chamadas HTTP do React |
 | `web/src/App/` | `index.jsx` com estado global, abas e WebSocket |
-| `web/src/components/` | `index.jsx` por componente (`ControlPanel`, `CalibrationPanel`, `LogPanel`, `Overlays`) |
+| `web/src/components/` | `index.jsx` por componente; subcomponentes e helpers em pastas próprias (`Card/`, `functions/`) |
 | `web/src/styles.css` | estilos globais e compartilhados por 2+ componentes (variáveis em `:root`) |
 | `web/src/**/styles.module.css` | estilos exclusivos de cada componente |
 | `captcha/` | subprojeto separado; não faz parte do fluxo principal |
@@ -163,7 +163,8 @@ Regras ao mexer no backend:
   `styles.classe`. Só estilos usados por 2+ componentes ficam em `styles.css`.
   Use variáveis de `:root`, classes BEM-like (`card__header`, `button--primary`)
   e respeite `prefers-reduced-motion` e foco visível.
-- Ícones são SVG locais em `src/icons.jsx`; não adicione biblioteca de ícones.
+- Ícones vêm de `lucide-react`; não recrie SVGs locais nem adicione outra
+  biblioteca de ícones.
 - Calibração: ao selecionar/limpar, o snapshot novo atualiza os campos, mas não
   descarte edições locais de colunas/linhas/opções (não sincronize esses
   estados em `pick`/`clear`).

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { DownloadIcon, RefreshIcon, TerminalIcon, TrashIcon } from '../../icons'
+import { Terminal } from 'lucide-react'
+import { downloadLog } from './functions/downloadLog'
+import LogToolbar from './LogToolbar'
 import styles from './styles.module.css'
 
 export default function LogPanel({ text, connected, onClear }) {
@@ -19,16 +21,6 @@ export default function LogPanel({ text, connected, onClear }) {
     setStick(distance < 32)
   }
 
-  const download = () => {
-    const blob = new Blob([text || ''], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `otp-bot-log-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.txt`
-    anchor.click()
-    URL.revokeObjectURL(url)
-  }
-
   const lines = text ? text.split('\n').length : 0
 
   return (
@@ -36,50 +28,20 @@ export default function LogPanel({ text, connected, onClear }) {
       <header className="card__header">
         <div className="card__title">
           <span className="icon-chip">
-            <TerminalIcon size={17} />
+            <Terminal size={17} />
           </span>
           <div>
             <h2>Log em tempo real</h2>
             <p>{lines} linha{lines === 1 ? '' : 's'} · stdout do Python</p>
           </div>
         </div>
-        <div className={styles.logCardTools}>
-          <span className={`${styles.livePill} ${connected ? styles.isLive : ''}`}>
-            <span className={styles.livePillDot} />
-            {connected ? 'ao vivo' : 'offline'}
-          </span>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={() => {
-              setStick(true)
-            }}
-            title="Rolar para o fim"
-            aria-label="Rolar para o fim"
-          >
-            <RefreshIcon size={16} />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={download}
-            title="Baixar log"
-            aria-label="Baixar log"
-            disabled={!text}
-          >
-            <DownloadIcon size={16} />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={onClear}
-            title="Limpar log"
-            aria-label="Limpar log"
-            disabled={!text}
-          >
-            <TrashIcon size={16} />
-          </button>
-        </div>
+        <LogToolbar
+          connected={connected}
+          hasText={Boolean(text)}
+          onScrollEnd={() => setStick(true)}
+          onDownload={() => downloadLog(text)}
+          onClear={onClear}
+        />
       </header>
 
       <div className={styles.logCardShell}>

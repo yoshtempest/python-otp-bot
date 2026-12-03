@@ -3,24 +3,13 @@ import { api } from '../api'
 import CalibrationPanel from '../components/CalibrationPanel'
 import ControlPanel from '../components/ControlPanel'
 import { HintOverlay, Toast } from '../components/Overlays'
-import { BoltIcon, RefreshIcon, SlidersIcon } from '../icons'
+import { MAX_LOG_CHARS } from './constants'
+import BootScreen from './BootScreen'
+import Footer from './Footer'
+import Topbar from './Topbar'
+import { socketUrl } from './functions/socketUrl'
+import { wait } from './functions/wait'
 import styles from './styles.module.css'
-
-const MAX_LOG_CHARS = 250_000
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const ORB_TONE = {
-  active: styles.statusOrbActive,
-  paused: styles.statusOrbPaused,
-  idle: styles.statusOrbIdle,
-  offline: styles.statusOrbOffline,
-}
-
-function socketUrl() {
-  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
-  return `${protocol}://${window.location.host}/ws`
-}
 
 export default function App() {
   const [state, setState] = useState(null)
@@ -205,24 +194,7 @@ export default function App() {
   }, [run, showToast])
 
   if (!state) {
-    return (
-      <div className={styles.bootScreen}>
-        <span className={`${styles.brandMark} ${styles.brandMarkLarge}`}>
-          <BoltIcon size={28} />
-        </span>
-        <h1>OTP Bot</h1>
-        <p>
-          {connection === 'offline'
-            ? 'Não foi possível falar com a API Python. Rode python web_server.py.'
-            : 'Conectando à API Python…'}
-        </p>
-        <span className="button-spinner" />
-        <button type="button" className="button button--secondary" onClick={refresh}>
-          <RefreshIcon size={16} />
-          Tentar novamente
-        </button>
-      </div>
-    )
+    return <BootScreen connection={connection} onRetry={refresh} />
   }
 
   const missing = state.calibration?.missing ?? []
@@ -246,51 +218,14 @@ export default function App() {
       <div className={`${styles.ambient} ${styles.ambientOne}`} aria-hidden="true" />
       <div className={`${styles.ambient} ${styles.ambientTwo}`} aria-hidden="true" />
 
-      <header className={styles.topbar}>
-        <div className={styles.brand}>
-          <span className={styles.brandMark}>
-            <BoltIcon size={21} />
-          </span>
-          <div className={styles.brandText}>
-            <h1>OTP Bot</h1>
-            <span>Python + React</span>
-          </div>
-        </div>
-
-        <nav className={styles.tabs} role="tablist" aria-label="Seções">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'control'}
-            className={`${styles.tab} ${tab === 'control' ? styles.isActive : ''}`}
-            onClick={() => setTab('control')}
-          >
-            <BoltIcon size={16} />
-            Controle
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'calibration'}
-            className={`${styles.tab} ${tab === 'calibration' ? styles.isActive : ''}`}
-            onClick={() => setTab('calibration')}
-          >
-            <SlidersIcon size={16} />
-            Calibração
-            {missing.length ? (
-              <span className={styles.tabBadge}>{missing.length}</span>
-            ) : null}
-          </button>
-        </nav>
-
-        <div className={styles.connection}>
-          <span className={`${styles.statusOrb} ${ORB_TONE[tone]}`} />
-          <div className={styles.connectionText}>
-            <strong>{state.status.text}</strong>
-            <span>{connectionLabel}</span>
-          </div>
-        </div>
-      </header>
+      <Topbar
+        tab={tab}
+        onTabChange={setTab}
+        statusText={state.status.text}
+        connectionLabel={connectionLabel}
+        tone={tone}
+        missingCount={missing.length}
+      />
 
       <main className={styles.page}>
         {tab === 'control' ? (
@@ -320,13 +255,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className={styles.footer}>
-        <span>Interface React servida pela API Python local</span>
-        <span className={styles.footerKeys}>
-          <kbd>F6</kbd> ativar/pausar
-          <kbd>ESC</kbd> encerrar
-        </span>
-      </footer>
+      <Footer />
 
       <Toast toast={toast} onClose={() => setToast(null)} />
       <HintOverlay text={hint} />

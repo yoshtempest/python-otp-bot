@@ -1,8 +1,7 @@
+import { Crosshair } from 'lucide-react'
+import { Spinner } from '../../Spinner'
 import { formatValue } from '../functions/formatValue'
-import styles from "../styles.module.css"
-import {
-  CrosshairIcon,
-} from '../../../icons'
+import styles from '../styles.module.css'
 
 const TEMPLATE_TONE = {
   ok: styles.templateStateOk,
@@ -41,7 +40,7 @@ export function CalibrationCard({ field, cal, busyKey, disabled, onPick, onClear
       </div>
 
       <div className={`${styles.calCardValue} ${field.value ? styles.hasValue : ''}`}>
-        <CrosshairIcon size={15} />
+        <Crosshair size={15} />
         <span>{formatValue(field)}</span>
       </div>
 
@@ -75,7 +74,7 @@ export function CalibrationCard({ field, cal, busyKey, disabled, onPick, onClear
           disabled={disabled || busy}
           title={disabled ? 'Pare o bot antes de selecionar' : 'Arrastar na tela'}
         >
-          {busy ? <Spinner /> : <CrosshairIcon size={15} />}
+          {busy ? <Spinner /> : <Crosshair size={15} />}
           Selecionar
         </button>
         <button
