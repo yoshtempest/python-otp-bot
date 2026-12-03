@@ -2,6 +2,6 @@ import pyautogui
 import keyboard
 
 while True:
-    keyboard.wait("q")
-    print(pyautogui.locateOnScreen("regiao.png", confidence=0.9))
-    
+    # keyboard.wait('h')
+    # print(pyautogui.position())
+    print(pyautogui.locateOnScreen('imgs/regiao.png', confidence=0.8))
