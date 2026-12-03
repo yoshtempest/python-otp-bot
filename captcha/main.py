@@ -7,7 +7,7 @@ DESAFIO_REGIAO = (186, 387, 204, 67)
 BOTAO_CONFIRMAR = (1008, 619)
 BOTAO_PLAY = (1344, 750)
 
-def take_photo(posicao):
+def tirar_foto(posicao):
     print(posicao)
     x, y = posicao
     foto = pg.screenshot(region=(x - 25, y - 25, 50, 50))
@@ -37,7 +37,7 @@ while True:
         pg.moveTo(BOTAO_PLAY)
         pg.click()
         for posicao in IMG_SUPERIOR:
-            imagem_carregada = take_photo(posicao)
+            imagem_carregada = tirar_foto(posicao)
             imagem_procurada = False
             for grau in range(361):
                 imagem_rotacionada = rotacionar_foto(imagem_carregada, grau)
@@ -71,5 +71,4 @@ while True:
         pg.sleep(2)
         pg.moveTo(BOTAO_PLAY)
         pg.click()
-
 
