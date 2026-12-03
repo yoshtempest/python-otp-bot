@@ -56,6 +56,21 @@ def save_calibration(data: dict[str, Any], path: Path | None = None) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def usable_crop(crop: Any) -> bool:
+    """Recusa recortes vazios, uniformes ou quase brancos.
+
+    Uma imagem assim casa com qualquer lugar da tela e normalmente é a
+    própria janela da interface, não o painel do jogo.
+    """
+    import numpy as np
+
+    if not getattr(crop, "size", 0):
+        return False
+    colors = len(np.unique(crop.reshape(-1, 3), axis=0))
+    light_and_plain = colors < 12 and float(crop.mean()) > 180
+    return float(crop.std()) >= 1.0 and not light_and_plain
+
+
 def _region(data: dict[str, Any], key: str) -> tuple[int, int, int, int] | None:
     """Converte a tupla salva em região (x, y, largura, altura)."""
     value = data.get(key)

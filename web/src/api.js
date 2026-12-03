@@ -1,0 +1,58 @@
+/** Chamadas à API em Python (mesma origem ou proxy do Vite). */
+
+async function request(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.headers ?? {}),
+    },
+  })
+
+  const raw = await response.text()
+  let data = null
+  if (raw) {
+    try {
+      data = JSON.parse(raw)
+    } catch {
+      data = { detail: raw }
+    }
+  }
+
+  if (!response.ok) {
+    const detail = data?.detail
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : detail
+          ? JSON.stringify(detail)
+          : `Erro ${response.status}`
+    throw new Error(message)
+  }
+
+  return data
+}
+
+const json = (method, body) => ({
+  method,
+  body: JSON.stringify(body),
+})
+
+export const api = {
+  state: () => request('/api/state'),
+  setMode: (mode) => request('/api/mode', json('PUT', { mode })),
+  setAttackKeys: (keys) => request('/api/attack-keys', json('PUT', { keys })),
+  pickPoint: () => request('/api/capture-points/pick', { method: 'POST' }),
+  removePoint: (index) =>
+    request(`/api/capture-points/${index}`, { method: 'DELETE' }),
+  start: () => request('/api/bot/start', { method: 'POST' }),
+  stop: () => request('/api/bot/stop', { method: 'POST' }),
+  toggle: () => request('/api/bot/toggle', { method: 'POST' }),
+  calibration: () => request('/api/calibration'),
+  preview: (body) => request('/api/calibration/preview', json('POST', body)),
+  pickRegion: (key) => request('/api/calibration/pick', json('POST', { key })),
+  clearRegion: (key) =>
+    request('/api/calibration/clear', json('POST', { key })),
+  saveCalibration: (body) =>
+    request('/api/calibration/save', json('POST', body)),
+}

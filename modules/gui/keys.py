@@ -2,25 +2,8 @@
 
 from __future__ import annotations
 
-import re
-
+from modules.attack_keys import split_keys
 from modules.gui.base import EditableState, GuiBase
-
-_SEPARADORES = re.compile(r"[\s,;+]+")
-
-
-def _split_keys(text: str) -> list[str]:
-    """Transforma o texto digitado em uma lista de teclas, sem repetições."""
-    keys: list[str] = []
-    for parte in _SEPARADORES.split(text.strip()):
-        if not parte:
-            continue
-        # Letras ficam minúsculas como no keyboard.send(); nomes como
-        # "space", "enter" ou "f1" são mantidos como foram digitados.
-        key = parte.lower() if len(parte) == 1 and parte.isalpha() else parte
-        if key not in keys:
-            keys.append(key)
-    return keys
 
 
 class KeysMixin(GuiBase):
@@ -38,7 +21,7 @@ class KeysMixin(GuiBase):
 
     def _add_keys(self) -> None:
         """Adiciona uma ou mais teclas informadas no campo de texto."""
-        keys = _split_keys(self.key_entry.get())
+        keys = split_keys(self.key_entry.get())
         if not keys:
             self._append_log("[Teclas] Digite uma ou mais teclas (ex.: u i o p).\n")
             return
@@ -61,7 +44,7 @@ class KeysMixin(GuiBase):
     def _remove_key(self) -> None:
         """Remove a tecla selecionada na lista (ou as teclas digitadas)."""
         selected = self.key_list.curselection()
-        typed = _split_keys(self.key_entry.get())
+        typed = split_keys(self.key_entry.get())
         if selected:
             names = [
                 self.attack_keys[index]

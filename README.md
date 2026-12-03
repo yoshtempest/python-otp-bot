@@ -11,7 +11,42 @@ Automação em quatro etapas, orquestrada em um único ciclo:
 
 ## Como iniciar
 
-Para escolher o tipo de bot numa janela:
+### Interface React (recomendado)
+
+A lógica continua toda em Python; o React é só a tela. O servidor FastAPI
+executa o bot, a calibração e transmite o log por WebSocket.
+
+```powershell
+python web_server.py
+```
+
+O navegador abre sozinho em `http://127.0.0.1:8000`. Na primeira vez (ou depois
+de mudar o visual), compile o frontend:
+
+```powershell
+cd web
+npm install
+npm run build
+```
+
+Para editar o visual com recarga automática, deixe o servidor Python rodando e,
+em outro terminal:
+
+```powershell
+cd web
+npm run dev
+```
+
+O Vite sobe em `http://127.0.0.1:5173` e encaminha `/api` e `/ws` para o Python.
+A tela tem duas abas:
+
+- **Controle**: modo, teclas de ataque, pontos de clique, iniciar/ativar/parar e
+  o log em tempo real.
+- **Calibração**: os mesmos campos, opções e prévia de `python interface.py`.
+  Ao clicar em **Selecionar**, o navegador é minimizado, você arrasta a região
+  no jogo e o Python grava a medida e o recorte.
+
+Para usar a janela antiga, os comandos abaixo continuam funcionando:
 
 ```powershell
 python bot_gui.py
@@ -125,6 +160,13 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/components.py` | cria captura, tracker, detectores, combate e coletor |
 | `modules/bot/input.py` | F6/ESC, cliques sintéticos e ESC seguro |
 | `modules/bot/modes.py` | tipos de bot e capacidades de cada modo |
+| `web_server.py` | ponto de entrada da API que serve a interface React |
+| `server/api.py` | rotas REST, WebSocket e arquivos compilados do React |
+| `server/controller.py` | estado, ações do bot, pontos e log em tempo real |
+| `server/calibration_service.py` | calibração visual exposta para a web |
+| `server/desktop.py` | minimiza o navegador e seleciona regiões na tela |
+| `server/overlay.py` | marcador do modo tester em uma thread Tk própria |
+| `web/` | interface React (Vite): controle, calibração e log |
 | `bot_gui.py` | ponto de entrada da janela (reexporta `BotApp` e `main`) |
 | `modules/gui/tk.py` | importação única do Tkinter com mensagem amigável |
 | `modules/gui/base.py` | contrato compartilhado pelos mixins da interface |
@@ -416,6 +458,9 @@ mesma resolução/escala do Windows e refaça os 3 pontos em `python interface.p
 ## Estrutura
 
 ```
+web_server.py               API + interface React (FastAPI/uvicorn)
+server/                     estado do bot, calibração e WebSocket
+web/                        interface React (Vite)
 bot.py                      montagem e F6/ESC
 config.py                   todos os parâmetros ajustáveis
 calibrate.py                captura de templates

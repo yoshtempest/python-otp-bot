@@ -13,6 +13,7 @@ from modules.calibration import (
     LOOT_CLICK_KEYS,
     ROOT,
     save_calibration,
+    usable_crop,
 )
 from modules.calibration_ui.base import CalibrationBase
 from modules.calibration_ui.fields import FIELDS, REQUIRED_TEMPLATES
@@ -25,16 +26,8 @@ class ActionsMixin(CalibrationBase):
 
     @staticmethod
     def _usable_crop(crop: np.ndarray) -> bool:
-        """Recusa recortes vazios, uniformes ou quase brancos.
-
-        Uma imagem assim casa com qualquer lugar da tela e normalmente é a
-        própria janela do Tkinter, não o painel do jogo.
-        """
-        if not crop.size:
-            return False
-        colors = len(np.unique(crop.reshape(-1, 3), axis=0))
-        light_and_plain = colors < 12 and float(crop.mean()) > 180
-        return float(crop.std()) >= 1.0 and not light_and_plain
+        """Recusa recortes vazios, uniformes ou quase brancos."""
+        return usable_crop(crop)
 
     @staticmethod
     def _saved_region(value: object) -> tuple[int, int, int, int] | None:
