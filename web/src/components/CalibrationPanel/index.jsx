@@ -4,120 +4,18 @@ import {
   AlertIcon,
   CheckIcon,
   ChevronRightIcon,
-  CrosshairIcon,
   RefreshIcon,
   SlidersIcon,
 } from '../../icons'
 import styles from './styles.module.css'
+import { CalibrationCard } from './Card'
+import { clampInt } from './functions/clampInit'
+
+import { Spinner } from './functions/spinner'
 
 const wait = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds))
 
-const TEMPLATE_TONE = {
-  ok: styles.templateStateOk,
-  pending: styles.templateStatePending,
-  missing: styles.templateStateMissing,
-}
-
-function clampInt(value, min, max, fallback) {
-  const parsed = Number.parseInt(value, 10)
-  if (Number.isNaN(parsed)) return fallback
-  return Math.min(max, Math.max(min, parsed))
-}
-
-function formatValue(field) {
-  if (!Array.isArray(field.value)) return 'não medido'
-  const [x, y, width, height] = field.value
-  if (field.mode === 'point') {
-    return `x ${x} · y ${y}`
-  }
-  return `${width} × ${height} px · em (${x}, ${y})`
-}
-
-function Spinner() {
-  return <span className="button-spinner" aria-hidden="true" />
-}
-
-function CalibrationCard({ field, cal, busyKey, disabled, onPick, onClear }) {
-  const pending = field.template ? cal.pending.includes(field.template) : false
-  const busy = busyKey === field.key
-  let templateState = 'arquivo ausente'
-  let templateTone = 'missing'
-  if (pending) {
-    templateState = field.template_exists
-      ? 'novo recorte pendente'
-      : 'recorte pendente (salve)'
-    templateTone = 'pending'
-  } else if (field.template_exists) {
-    templateState = 'arquivo em assets'
-    templateTone = 'ok'
-  }
-
-  return (
-    <article className={`${styles.calCard} ${field.value ? styles.isMeasured : ''}`}>
-      <div className={styles.calCardHead}>
-        <div>
-          <h3>{field.label}</h3>
-          <span className={styles.calCardMode}>
-            {field.mode === 'point' ? 'ponto' : 'região'}
-            {field.use_region ? ' · usa área do BattleMenu' : ''}
-          </span>
-        </div>
-        {field.required ? (
-          <span className={`pill ${styles.pillAccent}`}>obrigatório</span>
-        ) : null}
-      </div>
-
-      <div className={`${styles.calCardValue} ${field.value ? styles.hasValue : ''}`}>
-        <CrosshairIcon size={15} />
-        <span>{formatValue(field)}</span>
-      </div>
-
-      {field.template ? (
-        <div className={styles.templatePreview}>
-          <div className={styles.templatePreviewThumb}>
-            {field.asset_url ? (
-              <img
-                src={field.asset_url}
-                alt={`Exemplo ${field.template}`}
-                loading="lazy"
-              />
-            ) : (
-              <span>sem PNG</span>
-            )}
-          </div>
-          <div className={styles.templatePreviewMeta}>
-            <code>{field.template}</code>
-            <span className={`${styles.templateState} ${TEMPLATE_TONE[templateTone]}`}>
-              {templateState}
-            </span>
-          </div>
-        </div>
-      ) : null}
-
-      <div className={styles.calCardActions}>
-        <button
-          type="button"
-          className={`button button--secondary ${styles.buttonSm}`}
-          onClick={() => onPick(field)}
-          disabled={disabled || busy}
-          title={disabled ? 'Pare o bot antes de selecionar' : 'Arrastar na tela'}
-        >
-          {busy ? <Spinner /> : <CrosshairIcon size={15} />}
-          Selecionar
-        </button>
-        <button
-          type="button"
-          className={`button ${styles.buttonGhost} ${styles.buttonSm}`}
-          onClick={() => onClear(field)}
-          disabled={disabled || busy || (!field.value && !pending)}
-        >
-          Limpar
-        </button>
-      </div>
-    </article>
-  )
-}
 
 export default function CalibrationPanel({
   running,
