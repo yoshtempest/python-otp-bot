@@ -66,8 +66,6 @@ class Bot(
         self.honrado_last_order = None
         self.honrado_next_key_at = 0.0
         self.honrado_next_point_at = 0.0
-        self.gatuno_anchor = None
-        self.gatuno_current_start = None
         self.gatuno_next_combo_at = 0.0
         self.on_event = None
 

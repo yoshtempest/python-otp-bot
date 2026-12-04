@@ -63,7 +63,7 @@ Há seis modos:
 | **Tester (marcar alvo)** | U/I/O/P em lote (1s de pausa), sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
 | **Capture** | Pressiona `Z` a cada 5s, pressiona `U, I, O` a cada 1s (pausa após o lote) e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
 | **O mais honrado** | Como o Capture, mas com intervalos irregulares (±50ms), clique variando até 10px e ordem dos pontos sorteada a cada rodada (todos uma vez, sem repetir combinações); pressiona somente `Z`. |
-| **Gatuno** | A cada 0,5-1s pressiona `Ctrl+S` ou `Ctrl+A`, depois `E` (até 50ms), sobe 30-40px, anda 80-120px para a direita, dá 4 cliques direitos (10-20ms) e volta ao início com até 5px de desvio compensado no ciclo seguinte. |
+| **Gatuno** | A cada 0,5-1s pressiona `Ctrl+S` ou `Ctrl+A`, depois `E` (até 50ms) e mais 4 `E` com 0-100ms entre cada. Somente teclado. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -119,23 +119,18 @@ Configuração em `config.py`: `HONRADO_KEY`, `HONRADO_KEY_INTERVAL`,
 
 ### Modo Gatuno
 
-Não usa pontos nem leitura de tela: só teclado e mouse, no cursor atual.
+Não usa mouse, pontos nem leitura de tela: só teclado.
 
 1. A cada intervalo aleatório de 0,5s a 1s, pressiona `Ctrl+S` ou `Ctrl+A`
    (sorteado).
 2. Entre 0 e 50ms depois, pressiona `E`.
-3. Move o cursor 30-40px para cima e 80-120px para a direita.
-4. Dá 4 cliques com o botão direito, em intervalos aleatórios de 10-20ms.
-5. Volta ao ponto inicial com até 5px de desvio para qualquer lado. Se o
-   cursor parar deslocado, o ciclo seguinte compensa: 5px à esquerda, por
-   exemplo, faz o próximo deslocamento para a direita sortear 85-120px.
+3. Em seguida pressiona `E` mais 4 vezes, com intervalos aleatórios de 0 a
+   100ms entre cada repetição.
 
 Configuração em `config.py`: `GATUNO_INTERVAL_MIN`, `GATUNO_INTERVAL_MAX`,
 `GATUNO_CTRL_KEYS`, `GATUNO_FOLLOW_UP_KEY`, `GATUNO_AFTER_CTRL_DELAY_MIN`,
-`GATUNO_AFTER_CTRL_DELAY_MAX`, `GATUNO_UP_MIN`, `GATUNO_UP_MAX`,
-`GATUNO_RIGHT_MIN`, `GATUNO_RIGHT_MAX`, `GATUNO_RIGHT_CLICKS`,
-`GATUNO_CLICK_INTERVAL_MIN`, `GATUNO_CLICK_INTERVAL_MAX` e
-`GATUNO_RETURN_JITTER_PX`.
+`GATUNO_AFTER_CTRL_DELAY_MAX`, `GATUNO_EXTRA_KEY_PRESSES`,
+`GATUNO_EXTRA_KEY_DELAY_MIN` e `GATUNO_EXTRA_KEY_DELAY_MAX`.
 
 ### Teclas de ataque na interface
 

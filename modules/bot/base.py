@@ -41,8 +41,6 @@ class BotBase:
     honrado_last_order: tuple[int, ...] | None
     honrado_next_key_at: float
     honrado_next_point_at: float
-    gatuno_anchor: Point | None
-    gatuno_current_start: Point | None
     gatuno_next_combo_at: float
     on_event: Callable[[str, object], None] | None
 
@@ -182,10 +180,6 @@ class BotBase:
 
     def _handle_gatuno(self) -> None:
         """Executa um passo do modo Gatuno."""
-        raise NotImplementedError
-
-    def _gatuno_prepare(self) -> None:
-        """Marca a posição inicial usada pelo modo Gatuno."""
         raise NotImplementedError
 
     #fluxo do loot
