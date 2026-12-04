@@ -5,7 +5,7 @@ IMG_SUPERIOR = [(213, 359), (284,356), (351,354)]
 IMG_INFERIOR = [(215, 426), (279, 423), (354, 422)]
 DESAFIO_REGIAO = (186, 387, 204, 67)
 BOTAO_CONFIRMAR = (1008, 619)
-BOTAO_PLAY = (1344, 750)
+# BOTAO_PLAY = (1344, 750)
 
 def tirar_foto(posicao):
     print(posicao)
@@ -34,7 +34,7 @@ while True:
     imagem_encontrada = []
     imagem_nao_encontrada = []
     if captcha_na_tela != None:
-        pg.moveTo(BOTAO_PLAY)
+        # pg.moveTo(BOTAO_PLAY)
         pg.click()
         for posicao in IMG_SUPERIOR:
             imagem_carregada = tirar_foto(posicao)
@@ -69,6 +69,6 @@ while True:
         pg.moveTo(BOTAO_CONFIRMAR)
         pg.click()
         pg.sleep(2)
-        pg.moveTo(BOTAO_PLAY)
+        # pg.moveTo(BOTAO_PLAY)
         pg.click()
 
