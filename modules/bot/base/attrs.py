@@ -1,0 +1,54 @@
+"""Atributos compartilhados do Bot."""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Callable
+
+from pynput import keyboard as pynput_keyboard
+from pynput import mouse as pynput_mouse
+
+from modules.bot.modes import BotMode, ModeConfig
+from modules.bot.states import State
+from modules.capture.capture import Point, ScreenCapture
+from modules.combat import CombatController
+from modules.death.detector import DeathDetector
+from modules.loot.collector import LootCollector
+from modules.loot.detector import LootDetector, LootPanel
+from modules.tracker.tracker import MouseTracker
+
+
+class BotAttrs:
+    """Atributos compartilhados."""
+    running: threading.Event
+    shutdown: threading.Event
+    state: State
+    mode: BotMode
+    mode_config: ModeConfig
+    attack_keys: tuple[str, ...]
+    capture_points: tuple[tuple[int, int], ...]
+    capture_index: int
+    capture_next_key_at: float
+    capture_next_extra_keys_at: float
+    honrado_index: int
+    honrado_order: list[int]
+    honrado_used_orders: set[tuple[int, ...]]
+    honrado_last_order: tuple[int, ...] | None
+    honrado_next_key_at: float
+    honrado_next_point_at: float
+    gatuno_next_combo_at: float
+    bobby_next_detect_at: float
+    bobby_template: object | None
+    bobby_template_warned: bool
+    on_event: Callable[[str, object], None] | None
+    _panel: LootPanel | None
+    _mouse_before_loot: Point | None
+    _target_mark_position: Point | None
+    _hotkeys: pynput_keyboard.GlobalHotKeys | None
+    _suppress_exit_until: float
+    capture: ScreenCapture
+    tracker: MouseTracker
+    death: DeathDetector
+    detector: LootDetector
+    combat: CombatController
+    collector: LootCollector

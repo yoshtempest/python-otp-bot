@@ -1,0 +1,40 @@
+"""Composição do controlador."""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+import threading
+from typing import Any
+
+import config as cfg
+from modules.attack_keys import normalize_keys
+from modules.bot.modes import DEFAULT_MODE, BotMode, ModeConfig, available_modes
+from server.calibration_service import CalibrationService
+from server.controller.actions import ActionsMixin
+from server.controller.points import PointsMixin
+from server.controller.runtime import RuntimeMixin
+from server.controller.state import StateMixin
+from server.overlay import ThreadedOverlay
+
+
+class AppController(StateMixin, ActionsMixin, PointsMixin, RuntimeMixin):
+    """Guarda escolhas da tela, executa o bot e publica o log em tempo real."""
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self._clients: set[asyncio.Queue[dict[str, Any]]] = set()
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._last_status: dict[str, Any] | None = None
+        self._picking_point = False
+        self._console = sys.stdout
+
+        self.modes: list[ModeConfig] = available_modes()
+        self.selected_mode: BotMode = DEFAULT_MODE
+        self.attack_keys: list[str] = normalize_keys(cfg.ATTACK_KEYS)
+        self.capture_points: list[tuple[int, int]] = self._load_capture_points()
+
+        self.bot = None
+        self.thread: threading.Thread | None = None
+        self.overlay = ThreadedOverlay()
+        self.calibration = CalibrationService()

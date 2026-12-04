@@ -1,0 +1,64 @@
+"""Rotas do bot."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI, HTTPException
+
+from server.api.models import KeysPayload, ModePayload
+from server.controller import AppController, ControllerError
+
+
+def register_bot_routes(app: FastAPI, controller: AppController) -> None:
+    @app.get("/api/health")
+    def health() -> dict[str, bool]:
+        return {"ok": True}
+
+    @app.get("/api/state")
+    def get_state():
+        return controller.state_payload()
+
+    @app.put("/api/mode")
+    def set_mode(payload: ModePayload):
+        try:
+            return controller.set_mode(payload.mode)
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.put("/api/attack-keys")
+    def set_attack_keys(payload: KeysPayload):
+        try:
+            return controller.set_attack_keys(payload.keys)
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/capture-points/pick")
+    def pick_capture_point():
+        try:
+            return controller.pick_capture_point()
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.delete("/api/capture-points/{index}")
+    def remove_capture_point(index: int):
+        try:
+            return controller.remove_capture_point(index)
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/bot/start")
+    def start_bot():
+        try:
+            return controller.start()
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/bot/stop")
+    def stop_bot():
+        return controller.stop()
+
+    @app.post("/api/bot/toggle")
+    def toggle_bot():
+        try:
+            return controller.toggle()
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc

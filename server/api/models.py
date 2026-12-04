@@ -1,0 +1,23 @@
+"""Payloads Pydantic da API."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class ModePayload(BaseModel):
+    mode: str
+
+
+class KeysPayload(BaseModel):
+    keys: list[str] = Field(default_factory=list)
+
+
+class KeyPayload(BaseModel):
+    key: str
+
+
+class CalibrationOptionsPayload(BaseModel):
+    cols: int = 5
+    rows: int = 4
+    options: dict[str, bool] = Field(default_factory=dict)

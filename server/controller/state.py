@@ -1,0 +1,61 @@
+"""Estado, eventos e snapshot para a API."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+from typing import Any
+
+import config as cfg
+
+
+class StateMixin:
+    def state_payload(self) -> dict[str, Any]:
+        """Monta o retrato enviado a cada atualização da interface."""
+        with self._lock:
+            running = self.thread is not None and self.thread.is_alive()
+            active = bool(self.bot is not None and self.bot.running.is_set())
+            status_text = "Parado." if not running else ("Ativo — F6 pausa." if active else "Pausado — F6 retoma.")
+            return {
+                "modes": [
+                    {"key": m.key.value, "label": m.label, "description": m.description,
+                     "capabilities": {"mouse": m.uses_mouse, "clicks": m.uses_clicks, "loot": m.uses_loot, "death": m.detect_death, "target": m.show_target}}
+                    for m in self.modes
+                ],
+                "selected_mode": self.selected_mode.value,
+                "attack_keys": list(self.attack_keys),
+                "capture_points": [list(point) for point in self.capture_points],
+                "capture_points_max": int(cfg.CAPTURE_POINTS_MAX),
+                "capture_points_file": str(cfg.CAPTURE_POINTS_FILE),
+                "status": {"running": running, "active": active, "paused": running and not active, "text": status_text},
+                "calibration": self.calibration.summary(),
+            }
+
+    def attach_loop(self, loop: asyncio.AbstractEventLoop) -> None:
+        self._loop = loop
+
+    async def subscribe(self) -> asyncio.Queue[dict[str, Any]]:
+        queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
+        self._clients.add(queue)
+        return queue
+
+    def unsubscribe(self, queue: asyncio.Queue[dict[str, Any]]) -> None:
+        self._clients.discard(queue)
+
+    def broadcast(self, message: dict[str, Any]) -> None:
+        for queue in list(self._clients):
+            queue.put_nowait(message)
+
+    def publish(self, message: dict[str, Any]) -> None:
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return
+        with contextlib.suppress(RuntimeError):
+            loop.call_soon_threadsafe(self.broadcast, message)
+
+    def log(self, text: str, echo: bool = False) -> None:
+        if echo:
+            with contextlib.suppress(Exception):
+                self._console.write(text)
+                self._console.flush()
+        self.publish({"type": "log", "text": text})

@@ -1,87 +1,14 @@
-"""Leitura, escrita e cálculo das medidas capturadas pela interface."""
+"""Deriva valores de config a partir das medidas salvas."""
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import Any
 
-from modules.bobby.positions import (
-    BOTTOM_KEYS as BOBBY_BOTTOM_KEYS,
-    CHALLENGE_KEY as BOBBY_CHALLENGE_KEY,
-    CONFIRM_KEY as BOBBY_CONFIRM_KEY,
-    TOP_KEYS as BOBBY_TOP_KEYS,
-    as_point,
-    as_region,
-)
-
-ROOT = Path(__file__).resolve().parent.parent
-CALIBRATION_FILE = ROOT / "calibration.json"
-
-REGION_KEYS = (
-    "GAME_VIEW_REGION",
-    "PANEL_REGION",
-    "PANEL_TEMPLATE_REGION",
-    "CLOSE_BUTTON_REGION",
-    "EMPTY_SLOT_REGION",
-    "SECOND_SLOT_REGION",
-    "LOG_REGION",
-    "TARGET_BAR_REGION",
-    "ENEMY_CLICK_POINT",
-    "LOOT_CLICK_1",
-    "LOOT_CLICK_2",
-    "LOOT_CLICK_3",
-    "BATTLE_MENU_REGION",
-    "BATTLE_MENU_WITH_ENEMY",
-    "BATTLE_MENU_NO_ENEMY",
-) + BOBBY_TOP_KEYS + BOBBY_BOTTOM_KEYS + (BOBBY_CHALLENGE_KEY,)
-
-# Pontos fixos de clique no loot, na ordem em que o bot deve tentá-los.
-LOOT_CLICK_KEYS = ("LOOT_CLICK_1", "LOOT_CLICK_2", "LOOT_CLICK_3")
-
-BOOL_KEYS = (
-    "REQUIRE_BAR_CONFIRMATION",
-    "HEALTH_BAR_CHECK_ENABLED",
-    "DEATH_REQUIRE_BOTH",
-)
-
-
-def load_calibration(path: Path | None = None) -> dict[str, Any]:
-    """Lê calibration.json; devolve um dicionário vazio se não existir."""
-    path = path or CALIBRATION_FILE
-    if not path.is_file():
-        return {}
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"calibration.json inválido ({exc}); usando padrões do config.py.")
-        return {}
-
-
-def save_calibration(data: dict[str, Any], path: Path | None = None) -> None:
-    """Grava calibration.json com os valores da interface."""
-    path = path or CALIBRATION_FILE
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-
-
-def usable_crop(crop: Any) -> bool:
-    """Recusa recortes vazios, uniformes ou quase brancos.
-
-    Uma imagem assim casa com qualquer lugar da tela e normalmente é a
-    própria janela da interface, não o painel do jogo.
-    """
-    import numpy as np
-
-    if not getattr(crop, "size", 0):
-        return False
-    colors = len(np.unique(crop.reshape(-1, 3), axis=0))
-    light_and_plain = colors < 12 and float(crop.mean()) > 180
-    return float(crop.std()) >= 1.0 and not light_and_plain
-
+from modules.calibration.constants import BOBBY_BOTTOM_KEYS, BOBBY_TOP_KEYS
+from modules.calibration.io import BOOL_KEYS, LOOT_CLICK_KEYS
 
 def _region(data: dict[str, Any], key: str) -> tuple[int, int, int, int] | None:
-    """Converte a tupla salva em região (x, y, largura, altura)."""
+    """Converte a tupla salva em regi├úo (x, y, largura, altura)."""
     value = data.get(key)
     if not isinstance(value, (list, tuple)) or len(value) < 2:
         return None
@@ -89,7 +16,7 @@ def _region(data: dict[str, Any], key: str) -> tuple[int, int, int, int] | None:
         numbers = [int(v) for v in value[:4]]
     except (TypeError, ValueError):
         return None
-    # Pontos são salvos como [x, y, 1, 1], mas só o x e o y interessam.
+    # Pontos s├úo salvos como [x, y, 1, 1], mas s├│ o x e o y interessam.
     if key == "ENEMY_CLICK_POINT" or key in LOOT_CLICK_KEYS:
         return (numbers[0], numbers[1], 1, 1)
     if len(numbers) < 4:
@@ -98,13 +25,13 @@ def _region(data: dict[str, Any], key: str) -> tuple[int, int, int, int] | None:
 
 
 def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
-    """Converte as regiões capturadas em valores usados pelo config.py."""
+    """Converte as regi├Áes capturadas em valores usados pelo config.py."""
     overrides: dict[str, Any] = {}
 
-    # Posições de elementos não são mais usadas como âncora: o painel, o X e
-    # a grade são encontrados por imagem. Duas regiões continuam úteis como
-    # *limite de clique*: a área do mapa e o chat. Elas impedem que um clique
-    # perdido vá para a interface. Se a janela mudar de lugar, recalibre.
+    # Posi├º├Áes de elementos n├úo s├úo mais usadas como ├óncora: o painel, o X e
+    # a grade s├úo encontrados por imagem. Duas regi├Áes continuam ├║teis como
+    # *limite de clique*: a ├írea do mapa e o chat. Elas impedem que um clique
+    # perdido v├í para a interface. Se a janela mudar de lugar, recalibre.
     game = _region(data, "GAME_VIEW_REGION")
     if game is not None:
         overrides["GAME_VIEW_REGION"] = game
@@ -113,7 +40,7 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
     if log is not None:
         overrides["IGNORED_CLICK_REGIONS"] = [log]
 
-    # BattleMenu: as duas imagens precisam ser do mesmo retângulo. A área
+    # BattleMenu: as duas imagens precisam ser do mesmo ret├óngulo. A ├írea
     # escolhida no primeiro campo vale para as duas capturas.
     battle = _region(data, "BATTLE_MENU_REGION")
     if battle is None:
@@ -143,8 +70,8 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
             except (TypeError, ValueError):
                 pass
 
-    # BobbyFischer: as três superiores e as três inferiores são posições
-    # absolutas medidas uma vez; o desafio e o botão confirmar completam o set.
+    # BobbyFischer: as tr├¬s superiores e as tr├¬s inferiores s├úo posi├º├Áes
+    # absolutas medidas uma vez; o desafio e o bot├úo confirmar completam o set.
     bobby_tops = tuple(
         region for region in (as_region(data.get(key)) for key in BOBBY_TOP_KEYS)
         if region is not None
@@ -171,17 +98,17 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
 
         top = _region(data, "PANEL_TEMPLATE_REGION")
         if top is not None:
-            # O detector soma este offset à posição encontrada do template.
+            # O detector soma este offset ├á posi├º├úo encontrada do template.
             overrides["OCR_ANCHOR_OFFSET"] = (panel[0] - top[0], panel[1] - top[1])
 
         close = _region(data, "CLOSE_BUTTON_REGION")
         if close is not None:
-            # Só o tamanho é estável; a posição do X é achada pelo template.
+            # S├│ o tamanho ├® est├ível; a posi├º├úo do X ├® achada pelo template.
             overrides["CLOSE_BUTTON_SIZE"] = (close[2], close[3])
 
         slot = _region(data, "EMPTY_SLOT_REGION")
         if slot is not None:
-            # Só o tamanho é estável; a origem da grade é medida pelo template.
+            # S├│ o tamanho ├® est├ível; a origem da grade ├® medida pelo template.
             overrides["LOOT_CELL_SIZE"] = (slot[2], slot[3])
 
             slot2 = _region(data, "SECOND_SLOT_REGION")
@@ -196,8 +123,3 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
     return overrides
 
 
-def apply_to_config(module: Any, data: dict[str, Any] | None = None) -> None:
-    """Sobrescreve as constantes do config.py com as medidas salvas."""
-    data = load_calibration() if data is None else data
-    for key, value in derive_overrides(data).items():
-        setattr(module, key, value)
