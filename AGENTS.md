@@ -101,7 +101,9 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `modules/calibration_ui/` | campos, picker, layout e ações da calibração Tk |
 | `modules/gui/` | GUI Tk de controle, runner, log e pontos |
 | `modules/attack_keys.py` | parsing único de teclas (`split_keys`) |
+| `modules/bobby/` | posições e casamento das imagens do captcha do BobbyFischer |
 | `modules/ui/target_overlay.py` | marcador azul/vermelho do modo tester |
+| `bobby_calibrate.py` | assistente de terminal para medir as 8 posições do Bobby |
 | `server/controller.py` | estado, ações do bot, pontos e broadcast |
 | `server/api.py` | rotas REST, WebSocket e arquivos do React |
 | `server/calibration_service.py` | calibração visual via web |

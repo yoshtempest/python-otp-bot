@@ -40,6 +40,11 @@ class InputMixin(BotBase):
         elif self.mode is BotMode.GATUNO:
             self.state = State.GATUNO
             self.gatuno_next_combo_at = 0.0
+        elif self.mode is BotMode.BOBBY_FISCHER:
+            self.state = State.BOBBY_FISCHER
+            self.gatuno_next_combo_at = 0.0
+            self.bobby_next_detect_at = 0.0
+            self.bobby_template_warned = False
         elif self.state is not State.COMBAT:
             # Bot foi pausado no meio do loot: volta com estado limpo.
             self._finish_loot()

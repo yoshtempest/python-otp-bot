@@ -35,7 +35,10 @@ class GatunoModeMixin(BotBase):
         if self.mode_config.key.value != "gatuno":
             self.state = State.COMBAT
             return
+        self._gatuno_tick()
 
+    def _gatuno_tick(self) -> None:
+        """Executa o Gatuno; o BobbyFischer reaproveita este mesmo passo."""
         if not self._can_work():
             return
 

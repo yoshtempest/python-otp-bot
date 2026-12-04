@@ -82,7 +82,9 @@ export default function CalibrationPanel({
     }
     setBusyKey(field.key)
     setHint(
-      'Arraste sobre o elemento no jogo. O navegador será minimizado e volta assim que você soltar o mouse.',
+      field.mode === 'point'
+        ? 'Clique no ponto no jogo. O navegador será minimizado e volta assim que você clicar.'
+        : 'Arraste sobre o elemento no jogo. O navegador será minimizado e volta assim que você soltar o mouse.',
     )
     await wait(900)
     try {
@@ -193,6 +195,7 @@ export default function CalibrationPanel({
             <span><b>1</b> Marque a borda do painel, o X e uma célula vazia.</span>
             <span><b>2</b> Marque a área do BattleMenu e capture com/sem inimigo.</span>
             <span><b>3</b> Ajuste a grade e clique em Salvar tudo.</span>
+            <span><b>4</b> Para o BobbyFischer, marque as 3 imagens superiores, as 3 inferiores, a área do desafio e o botão confirmar.</span>
           </div>
         </div>
         <div className={styles.calibrationIntroSide}>

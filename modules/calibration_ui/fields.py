@@ -7,7 +7,24 @@ Um campo é um dicionário com ``key`` (nome no calibration.json), ``label``
 
 from __future__ import annotations
 
+from modules.bobby.positions import (
+    BOTTOM_KEYS as BOBBY_BOTTOM_KEYS,
+    CHALLENGE_KEY as BOBBY_CHALLENGE_KEY,
+    CONFIRM_KEY as BOBBY_CONFIRM_KEY,
+    LABELS as BOBBY_LABELS,
+    TOP_KEYS as BOBBY_TOP_KEYS,
+)
+
 Field = dict[str, str]
+
+# Campos do BobbyFischer usam as mesmas chaves do calibration.json. As seis
+# imagens são regiões (posição + tamanho); o confirmar é um ponto.
+BOBBY_FIELDS: tuple[Field, ...] = tuple(
+    {"key": key, "label": BOBBY_LABELS[key], "mode": "region"}
+    for key in BOBBY_TOP_KEYS + BOBBY_BOTTOM_KEYS + (BOBBY_CHALLENGE_KEY,)
+) + (
+    {"key": BOBBY_CONFIRM_KEY, "label": BOBBY_LABELS[BOBBY_CONFIRM_KEY], "mode": "point"},
+)
 
 FIELDS: tuple[Field, ...] = (
     {"key": "GAME_VIEW_REGION", "label": "Área do jogo (mapa)", "mode": "region"},
@@ -25,7 +42,7 @@ FIELDS: tuple[Field, ...] = (
     {"key": "BATTLE_MENU_NO_ENEMY", "label": "BattleMenu sem inimigo", "mode": "region", "template": "battle_menu_no_enemy.png", "use_region": "BATTLE_MENU_REGION"},
     {"key": "TARGET_BAR_REGION", "label": "Barra de vida do alvo", "mode": "region", "template": "target_bar.png"},
     {"key": "LOG_REGION", "label": "Chat / log", "mode": "region"},
-)
+) + BOBBY_FIELDS
 
 # Texto explicativo de cada caixa de seleção (BOOL_KEYS em modules/calibration.py).
 OPTION_LABELS: dict[str, str] = {

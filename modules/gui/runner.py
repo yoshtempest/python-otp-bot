@@ -5,8 +5,10 @@ from __future__ import annotations
 import queue
 import threading
 
+import config as cfg
 from bot import Bot
 from modules.bot.modes import BotMode
+from modules.calibration import apply_to_config
 from modules.gui.base import GuiBase
 from modules.gui.tk import messagebox
 from modules.ui.target_overlay import TargetOverlay
@@ -41,6 +43,8 @@ class RunnerMixin(GuiBase):
         if mode is None:
             return
 
+        # Relê a calibração salva (o assistente do Bobby grava em outro processo).
+        apply_to_config(cfg)
         self.bot = Bot(
             mode=mode,
             attack_keys=tuple(self.attack_keys),

@@ -6,6 +6,15 @@ import json
 from pathlib import Path
 from typing import Any
 
+from modules.bobby.positions import (
+    BOTTOM_KEYS as BOBBY_BOTTOM_KEYS,
+    CHALLENGE_KEY as BOBBY_CHALLENGE_KEY,
+    CONFIRM_KEY as BOBBY_CONFIRM_KEY,
+    TOP_KEYS as BOBBY_TOP_KEYS,
+    as_point,
+    as_region,
+)
+
 ROOT = Path(__file__).resolve().parent.parent
 CALIBRATION_FILE = ROOT / "calibration.json"
 
@@ -25,7 +34,7 @@ REGION_KEYS = (
     "BATTLE_MENU_REGION",
     "BATTLE_MENU_WITH_ENEMY",
     "BATTLE_MENU_NO_ENEMY",
-)
+) + BOBBY_TOP_KEYS + BOBBY_BOTTOM_KEYS + (BOBBY_CHALLENGE_KEY,)
 
 # Pontos fixos de clique no loot, na ordem em que o bot deve tentá-los.
 LOOT_CLICK_KEYS = ("LOOT_CLICK_1", "LOOT_CLICK_2", "LOOT_CLICK_3")
@@ -133,6 +142,27 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
                 overrides[key] = max(1, int(data[key]))
             except (TypeError, ValueError):
                 pass
+
+    # BobbyFischer: as três superiores e as três inferiores são posições
+    # absolutas medidas uma vez; o desafio e o botão confirmar completam o set.
+    bobby_tops = tuple(
+        region for region in (as_region(data.get(key)) for key in BOBBY_TOP_KEYS)
+        if region is not None
+    )
+    if len(bobby_tops) == 3:
+        overrides["BOBBY_TOP_REGIONS"] = bobby_tops
+    bobby_bottoms = tuple(
+        region for region in (as_region(data.get(key)) for key in BOBBY_BOTTOM_KEYS)
+        if region is not None
+    )
+    if len(bobby_bottoms) == 3:
+        overrides["BOBBY_BOTTOM_REGIONS"] = bobby_bottoms
+    bobby_challenge = as_region(data.get(BOBBY_CHALLENGE_KEY))
+    if bobby_challenge is not None:
+        overrides["BOBBY_CHALLENGE_REGION"] = bobby_challenge
+    bobby_confirm = as_point(data.get(BOBBY_CONFIRM_KEY))
+    if bobby_confirm is not None:
+        overrides["BOBBY_CONFIRM_POINT"] = bobby_confirm
 
     panel = _region(data, "PANEL_REGION")
     if panel is not None:

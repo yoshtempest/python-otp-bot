@@ -76,6 +76,27 @@ class LifecycleMixin(BotBase):
             )
             return
 
+        if self.mode_config.key.value == "bobby_fischer":
+            from modules.bobby.positions import from_config
+
+            positions = from_config(cfg)
+            print(
+                "Gatuno contínuo; ao detectar inicio_captcha, pareia as "
+                "3 imagens superiores com as 3 inferiores e confirma."
+            )
+            print(
+                f"Cliques a cada {cfg.BOBBY_CLICK_INTERVAL:g}s ± "
+                f"{cfg.BOBBY_CLICK_TIME_JITTER * 1000:g}ms, com posição "
+                f"±{cfg.BOBBY_CLICK_POSITION_JITTER_PX}px."
+            )
+            if not positions.ready:
+                print(
+                    "AVISO: faltam "
+                    + ", ".join(positions.missing)
+                    + ". Rode `python bobby_calibrate.py` ou use a aba Calibração."
+                )
+            return
+
         if self.mode_config.key.value == "capture":
             print(
                 f"Tecla '{cfg.CAPTURE_KEY}' a cada {cfg.CAPTURE_KEY_INTERVAL:g}s."

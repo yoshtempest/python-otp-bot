@@ -42,6 +42,9 @@ class BotBase:
     honrado_next_key_at: float
     honrado_next_point_at: float
     gatuno_next_combo_at: float
+    bobby_next_detect_at: float
+    bobby_template: object | None
+    bobby_template_warned: bool
     on_event: Callable[[str, object], None] | None
 
     _panel: LootPanel | None
@@ -180,6 +183,14 @@ class BotBase:
 
     def _handle_gatuno(self) -> None:
         """Executa um passo do modo Gatuno."""
+        raise NotImplementedError
+
+    def _gatuno_tick(self) -> None:
+        """Executa um passo do Gatuno (também usado pelo BobbyFischer)."""
+        raise NotImplementedError
+
+    def _handle_bobby(self) -> None:
+        """Executa um passo do modo BobbyFischer."""
         raise NotImplementedError
 
     #fluxo do loot

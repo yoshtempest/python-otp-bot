@@ -67,6 +67,9 @@ class Bot(
         self.honrado_next_key_at = 0.0
         self.honrado_next_point_at = 0.0
         self.gatuno_next_combo_at = 0.0
+        self.bobby_next_detect_at = 0.0
+        self.bobby_template = None
+        self.bobby_template_warned = False
         self.on_event = None
 
         self._panel = None
@@ -82,6 +85,8 @@ class Bot(
             self.state = State.HONRADO
         elif self.mode is BotMode.GATUNO:
             self.state = State.GATUNO
+        elif self.mode is BotMode.BOBBY_FISCHER:
+            self.state = State.BOBBY_FISCHER
 
 
 def main() -> None:

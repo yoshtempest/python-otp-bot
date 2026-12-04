@@ -61,6 +61,28 @@ GATUNO_EXTRA_KEY_PRESSES = 4     # quantas vezes E é repetido depois
 GATUNO_EXTRA_KEY_DELAY_MIN = 0.0     # espera antes de cada E extra
 GATUNO_EXTRA_KEY_DELAY_MAX = 0.10
 
+# Modo BobbyFischer: usa o Gatuno enquanto procura o captcha de imagens.
+# As oito posições são medidas uma única vez pela calibração (React/Tk) ou pelo
+# assistente `python bobby_calibrate.py` e ficam salvas em calibration.json.
+BOBBY_TOP_REGIONS: tuple[tuple[int, int, int, int], ...] = ()
+BOBBY_BOTTOM_REGIONS: tuple[tuple[int, int, int, int], ...] = ()
+BOBBY_CONFIRM_POINT: tuple[int, int] | None = None
+BOBBY_CHALLENGE_REGION: tuple[int, int, int, int] | None = None
+BOBBY_CAPTCHA_TEMPLATE = str(ROOT / "captcha" / "imgs" / "inicio_captcha.png")
+BOBBY_CAPTCHA_THRESHOLD = 0.80
+BOBBY_DETECT_INTERVAL = 0.40       # intervalo entre leituras da tela
+BOBBY_RETRY_INTERVAL = 2.0         # espera quando o pareamento falha
+BOBBY_AFTER_SOLVE_DELAY = 1.0      # espera antes de voltar a observar a tela
+BOBBY_MATCH_THRESHOLD = 0.70       # similaridade mínima de cada par
+BOBBY_ROTATION_STEP = 2            # graus por tentativa (0-359)
+BOBBY_SEARCH_PADDING = 30          # margem ao redor de cada imagem inferior
+BOBBY_CLICK_INTERVAL = 0.5         # base entre um clique e o próximo
+BOBBY_CLICK_TIME_JITTER = 0.015    # ±15ms em cada intervalo
+BOBBY_CLICK_POSITION_JITTER_PX = 10  # ±10px em x e y, independentes
+BOBBY_MOUSE_HOLD_SECONDS = 0.05
+BOBBY_AFTER_MOVE_DELAY = 0.03
+BOBBY_AFTER_CONFIRM_DELAY = 0.5
+
 ATTACK_INTERVAL = 1.0        # pausa após pressionar todas as teclas do ciclo
 KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
 ATTACK_SEQUENTIAL = True     # keyboard.send() (aperta e solta) uma por vez

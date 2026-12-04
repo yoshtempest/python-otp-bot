@@ -72,7 +72,13 @@ export function CalibrationCard({ field, cal, busyKey, disabled, onPick, onClear
           className={`button button--secondary ${styles.buttonSm}`}
           onClick={() => onPick(field)}
           disabled={disabled || busy}
-          title={disabled ? 'Pare o bot antes de selecionar' : 'Arrastar na tela'}
+          title={
+            disabled
+              ? 'Pare o bot antes de selecionar'
+              : field.mode === 'point'
+                ? 'Clique no ponto'
+                : 'Arraste na tela'
+          }
         >
           {busy ? <Spinner /> : <Crosshair size={15} />}
           Selecionar

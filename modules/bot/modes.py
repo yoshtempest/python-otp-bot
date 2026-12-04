@@ -20,6 +20,7 @@ class BotMode(str, Enum):
     CAPTURE = "capture"
     HONRADO = "honrado"
     GATUNO = "gatuno"
+    BOBBY_FISCHER = "bobby_fischer"
 
 
 @dataclass(frozen=True)
@@ -112,6 +113,21 @@ MODES: dict[BotMode, ModeConfig] = {
         ),
         uses_mouse=False,
         uses_clicks=False,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+    ),
+    BotMode.BOBBY_FISCHER: ModeConfig(
+        key=BotMode.BOBBY_FISCHER,
+        label="BobbyFischer",
+        description=(
+            "Gatuno enquanto procura o captcha; ao detectar, pausa, "
+            "pareia as 3 imagens superiores com as 3 inferiores girando-as, "
+            "clica nos pares e confirma."
+        ),
+        uses_mouse=False,
+        uses_clicks=True,
         uses_loot=False,
         detect_death=False,
         track_bar_movement=False,

@@ -14,6 +14,7 @@ import config as cfg
 from bot import Bot
 from modules.attack_keys import normalize_keys
 from modules.bot.modes import DEFAULT_MODE, BotMode, ModeConfig, available_modes, mode_config
+from modules.calibration import apply_to_config
 from server.calibration_service import CalibrationService
 from server.desktop import hide_browser, pick_mouse_point, restore_window
 from server.overlay import ThreadedOverlay
@@ -206,6 +207,9 @@ class AppController:
                 raise ControllerError("O bot já está em execução.")
             mode = self.selected_mode
             config = mode_config(mode)
+            # O assistente do BobbyFischer pode ter gravado calibration.json em
+            # outro processo; relê o arquivo para o bot já nascer com as medidas.
+            apply_to_config(cfg)
             bot = Bot(
                 mode=mode,
                 attack_keys=tuple(self.attack_keys),

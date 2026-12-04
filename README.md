@@ -54,7 +54,7 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há seis modos:
+Há sete modos:
 
 | Modo | O que faz |
 | --- | --- |
@@ -64,6 +64,7 @@ Há seis modos:
 | **Capture** | Pressiona `Z` a cada 5s, pressiona `U, I, O` a cada 1s (pausa após o lote) e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
 | **O mais honrado** | Como o Capture, mas com intervalos irregulares (±50ms), clique variando até 10px e ordem dos pontos sorteada a cada rodada (todos uma vez, sem repetir combinações); pressiona somente `Z`. |
 | **Gatuno** | A cada 0,5-1s pressiona `Ctrl+S` ou `Ctrl+A`, depois `E` (até 50ms) e mais 4 `E` com 0-100ms entre cada. Somente teclado. |
+| **BobbyFischer** | Roda o Gatuno enquanto observa a tela; ao detectar `inicio_captcha`, pausa o Gatuno, pareia as 3 imagens superiores com as 3 inferiores, clica em cada par e confirma. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -131,6 +132,57 @@ Configuração em `config.py`: `GATUNO_INTERVAL_MIN`, `GATUNO_INTERVAL_MAX`,
 `GATUNO_CTRL_KEYS`, `GATUNO_FOLLOW_UP_KEY`, `GATUNO_AFTER_CTRL_DELAY_MIN`,
 `GATUNO_AFTER_CTRL_DELAY_MAX`, `GATUNO_EXTRA_KEY_PRESSES`,
 `GATUNO_EXTRA_KEY_DELAY_MIN` e `GATUNO_EXTRA_KEY_DELAY_MAX`.
+
+### Modo BobbyFischer
+
+O BobbyFischer reaproveita o Gatuno: continua enviando as teclas do Gatuno
+enquanto observa a tela e, quando encontra `captcha/imgs/inicio_captcha.png`,
+pausa o Gatuno, resolve o captcha e volta ao ciclo.
+
+Antes de usar, meça uma única vez as oito posições. Você pode usar a aba
+**Calibração** da interface React/Tk ou o assistente:
+
+```powershell
+python bobby_calibrate.py
+```
+
+O assistente pede, na ordem:
+
+1. as três imagens superiores (arraste um retângulo em volta de cada uma);
+2. as três imagens inferiores;
+3. a área do desafio;
+4. o botão confirmar (um clique).
+
+Cada seleção é salva na hora em `calibration.json`; nas próximas execuções as
+posições já medidas são puladas. Use `--force` para refazer todas. Depois que as
+oito posições existem, o bot não pergunta mais nada.
+
+Mantenha o jogo em primeiro plano e a janela do captcha no mesmo tamanho e
+posição usados na calibração; o bot recorta as imagens exatamente pelas medidas
+salvas. Para as seis imagens, arraste um retângulo em volta de cada uma (um
+quadrado de tamanho parecido em todas ajuda no casamento).
+
+Se a interface web já estiver aberta quando você usar o assistente, reinicie o
+servidor para a aba Calibração mostrar os valores novos. O bot relê o
+`calibration.json` ao iniciar, então as medidas já valem para a próxima execução
+mesmo sem reiniciar.
+
+Ao detectar o captcha, o BobbyFischer:
+
+1. recorta as três superiores e as três inferiores usando posição e tamanho
+   salvos;
+2. gira cada superior de 2 em 2 graus e procura a melhor correspondência em
+   uma janela ao redor de cada inferior, limitada pela área do desafio;
+3. escolhe a combinação de três pares com maior similaridade, sem repetir uma
+   inferior;
+4. clica na superior e depois na inferior de cada par, com intervalo base de
+   0,5s variando ±15ms e posição variando até 10px em x/y;
+5. clica no botão confirmar e volta a procurar o `inicio_captcha`.
+
+Se o pareamento não atingir a similaridade mínima, ele não clica em nada e
+tenta de novo alguns segundos depois. O template do `inicio_captcha` e os
+limites ficam em `config.py` (`BOBBY_*`). A lógica de casamento está em
+`modules/bobby/` e o comportamento do modo em `modules/bot/bobby_mode.py`.
 
 ### Teclas de ataque na interface
 
@@ -202,6 +254,11 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/state_machine.py` | transições combate → loot → coleta → fechar |
 | `modules/bot/loot_flow.py` | abertura do cadáver e retorno ao combate |
 | `modules/bot/lifecycle.py` | listeners, console e loop principal |
+| `modules/bot/gatuno_mode.py` | ciclo de teclas do Gatuno |
+| `modules/bot/bobby_mode.py` | Gatuno + detecção e resolução do captcha |
+| `modules/bobby/positions.py` | chaves e leitura das posições salvas |
+| `modules/bobby/solver.py` | rotação, casamento e escolha dos três pares |
+| `bobby_calibrate.py` | assistente de primeira execução do BobbyFischer |
 | `modules/loot/models.py` | `LootPanel`, `LootCell` e `CollectResult` |
 | `modules/loot/detector_base.py` | contrato compartilhado pelos mixins do detector |
 | `modules/loot/templates.py` | casamento por imagens salvas (modo legado) |
