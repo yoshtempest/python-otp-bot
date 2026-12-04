@@ -19,6 +19,7 @@ class BotMode(str, Enum):
     TESTER = "tester"
     CAPTURE = "capture"
     HONRADO = "honrado"
+    GATUNO = "gatuno"
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,21 @@ MODES: dict[BotMode, ModeConfig] = {
         ),
         uses_mouse=False,
         uses_clicks=False,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+    ),
+    BotMode.GATUNO: ModeConfig(
+        key=BotMode.GATUNO,
+        label="Gatuno",
+        description=(
+            "Ctrl+S ou Ctrl+A, depois E (0-50ms), sobe 30-40px, anda "
+            "80-120px para a direita, dá 4 cliques direitos (10-20ms) e "
+            "volta ao início com até 5px de desvio."
+        ),
+        uses_mouse=False,
+        uses_clicks=True,
         uses_loot=False,
         detect_death=False,
         track_bar_movement=False,

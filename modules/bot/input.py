@@ -37,6 +37,9 @@ class InputMixin(BotBase):
             self.honrado_order = []
             self.honrado_next_key_at = 0.0
             self.honrado_next_point_at = 0.0
+        elif self.mode is BotMode.GATUNO:
+            self.state = State.GATUNO
+            self._gatuno_prepare()
         elif self.state is not State.COMBAT:
             # Bot foi pausado no meio do loot: volta com estado limpo.
             self._finish_loot()

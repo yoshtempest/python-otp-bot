@@ -12,3 +12,4 @@ class State(str, Enum):
     CLOSE = "fechar painel"
     CAPTURE = "capture"
     HONRADO = "o mais honrado"
+    GATUNO = "gatuno"

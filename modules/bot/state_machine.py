@@ -7,11 +7,12 @@ from collections.abc import Callable
 import config as cfg
 from modules.bot.base import BotBase
 from modules.bot.capture_mode import CaptureModeMixin
+from modules.bot.gatuno_mode import GatunoModeMixin
 from modules.bot.honrado_mode import HonradoModeMixin
 from modules.bot.states import State
 
 
-class StateMachineMixin(HonradoModeMixin, CaptureModeMixin, BotBase):
+class StateMachineMixin(GatunoModeMixin, HonradoModeMixin, CaptureModeMixin, BotBase):
     """Executa um passo por ciclo e delega o trabalho para os outros mixins."""
 
     def _step(self) -> None:
@@ -24,6 +25,7 @@ class StateMachineMixin(HonradoModeMixin, CaptureModeMixin, BotBase):
             State.CLOSE: self._handle_close,
             State.CAPTURE: self._handle_capture,
             State.HONRADO: self._handle_honrado,
+            State.GATUNO: self._handle_gatuno,
         }
         handlers[self.state]()
 

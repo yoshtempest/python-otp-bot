@@ -63,6 +63,22 @@ class LifecycleMixin(BotBase):
                 print("AVISO: adicione pontos na GUI antes de iniciar.")
             return
 
+        if self.mode_config.key.value == "gatuno":
+            print(
+                f"Ctrl+S ou Ctrl+A a cada "
+                f"{cfg.GATUNO_INTERVAL_MIN:g}-{cfg.GATUNO_INTERVAL_MAX:g}s, "
+                f"depois E em até {cfg.GATUNO_AFTER_CTRL_DELAY_MAX * 1000:g}ms."
+            )
+            print(
+                f"Sobe {cfg.GATUNO_UP_MIN}-{cfg.GATUNO_UP_MAX}px, anda "
+                f"{cfg.GATUNO_RIGHT_MIN}-{cfg.GATUNO_RIGHT_MAX}px para a "
+                f"direita, dá {cfg.GATUNO_RIGHT_CLICKS} cliques direitos "
+                f"({cfg.GATUNO_CLICK_INTERVAL_MIN * 1000:g}-"
+                f"{cfg.GATUNO_CLICK_INTERVAL_MAX * 1000:g}ms) e volta com "
+                f"até {cfg.GATUNO_RETURN_JITTER_PX}px de desvio."
+            )
+            return
+
         if self.mode_config.key.value == "capture":
             print(
                 f"Tecla '{cfg.CAPTURE_KEY}' a cada {cfg.CAPTURE_KEY_INTERVAL:g}s."

@@ -47,6 +47,26 @@ HONRADO_MOUSE_HOLD_SECONDS = 0.05
 HONRADO_AFTER_MOVE_DELAY = 0.05
 HONRADO_AFTER_KEY_DELAY = 0.05
 HONRADO_AFTER_CLICK_DELAY = 0.05
+
+# Modo Gatuno: combos de teclado e movimentos irregulares do mouse.
+# O personagem aperta Ctrl+S ou Ctrl+A, depois E, sobe 30-40px, anda
+# 80-120px para a direita, dá 4 cliques direitos e volta ao início (com até
+# 5px de desvio, compensado no ciclo seguinte).
+GATUNO_INTERVAL_MIN = 0.5        # intervalo mínimo entre combos (segundos)
+GATUNO_INTERVAL_MAX = 1.0        # intervalo máximo entre combos (segundos)
+GATUNO_CTRL_KEYS = ("ctrl+s", "ctrl+a")
+GATUNO_FOLLOW_UP_KEY = "e"
+GATUNO_AFTER_CTRL_DELAY_MIN = 0.0    # espera até o E
+GATUNO_AFTER_CTRL_DELAY_MAX = 0.05
+GATUNO_UP_MIN = 30               # deslocamento para cima (px)
+GATUNO_UP_MAX = 40
+GATUNO_RIGHT_MIN = 80            # deslocamento para a direita (px)
+GATUNO_RIGHT_MAX = 120
+GATUNO_RIGHT_CLICKS = 4          # cliques direitos no destino
+GATUNO_CLICK_INTERVAL_MIN = 0.010    # intervalo entre cliques (segundos)
+GATUNO_CLICK_INTERVAL_MAX = 0.020
+GATUNO_RETURN_JITTER_PX = 5      # desvio da posição inicial ao voltar
+
 ATTACK_INTERVAL = 1.0        # pausa após pressionar todas as teclas do ciclo
 KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
 ATTACK_SEQUENTIAL = True     # keyboard.send() (aperta e solta) uma por vez
