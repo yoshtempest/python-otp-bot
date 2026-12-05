@@ -137,9 +137,21 @@
     1
   ],
   "BOBBY_CHALLENGE_REGION": [
-    556,
-    248,
-    243,
-    245
-  ]
+    578,
+    267,
+    213,
+    218
+  ],
+  "PANEL_REQUIRE_FRAME": false,
+  "USE_CLOSE_TEMPLATE_AS_PANEL_ANCHOR": false,
+  "USE_CONTOUR_FALLBACK": false,
+  "TRACK_BAR_MOVEMENT": false,
+  "BATTLE_MENU_CHECK_ENABLED": false,
+  "OCR_ENABLED": false,
+  "PYAUTOGUI_FAILSAFE": false,
+  "SAVE_DEBUG_IMAGES": false,
+  "RESET_AFTER_LOOT": false,
+  "RETRY_OPEN_LOOT": false,
+  "RELOCATE_PANEL_EACH_CLICK": false,
+  "USE_OCR_PANEL_ANCHOR": false
 }
