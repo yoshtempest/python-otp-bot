@@ -67,15 +67,14 @@ class GatunoModeMixin(BotBase):
             keyboard_lib.release("ctrl")
         print(f"[Gatuno] Tecla '{combo}' enviada.")
 
-        delay = random.uniform(cfg.GATUNO_AFTER_CTRL_DELAY_MIN, cfg.GATUNO_AFTER_CTRL_DELAY_MAX)
-        if not self._gatuno_wait(delay):
+        if not self._gatuno_wait(random.uniform(cfg.GATUNO_AFTER_CTRL_DELAY_MIN, cfg.GATUNO_AFTER_CTRL_DELAY_MAX)):
             return False
         keyboard_lib.send(cfg.GATUNO_FOLLOW_UP_KEY)
         print(f"[Gatuno] Tecla '{cfg.GATUNO_FOLLOW_UP_KEY}' enviada.")
-        for _ in range(cfg.GATUNO_EXTRA_KEY_PRESSES):
-            delay = random.uniform(cfg.GATUNO_EXTRA_KEY_DELAY_MIN, cfg.GATUNO_EXTRA_KEY_DELAY_MAX)
-            if not self._gatuno_wait(delay):
+        extra_presses = random.randint(cfg.GATUNO_EXTRA_KEY_PRESSES_MIN, cfg.GATUNO_EXTRA_KEY_PRESSES_MAX)
+        for _ in range(extra_presses):
+            if not self._gatuno_wait(random.uniform(cfg.GATUNO_EXTRA_KEY_DELAY_MIN, cfg.GATUNO_EXTRA_KEY_DELAY_MAX)):
                 return False
             keyboard_lib.send(cfg.GATUNO_FOLLOW_UP_KEY)
-        print(f"[Gatuno] Tecla '{cfg.GATUNO_FOLLOW_UP_KEY}' repetida {cfg.GATUNO_EXTRA_KEY_PRESSES} vez(es).")
+        print(f"[Gatuno] Tecla '{cfg.GATUNO_FOLLOW_UP_KEY}' repetida {extra_presses} vez(es).")
         return True
