@@ -4,8 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from modules.calibration.constants import BOBBY_BOTTOM_KEYS, BOBBY_TOP_KEYS
-from modules.calibration.io import BOOL_KEYS, LOOT_CLICK_KEYS
+from modules.calibration.constants import (
+    BOBBY_BOTTOM_KEYS,
+    BOBBY_TOP_KEYS,
+    BOOL_KEYS,
+    LOOT_CLICK_KEYS,
+)
 
 
 def _point(value: object) -> tuple[int, int] | None:
