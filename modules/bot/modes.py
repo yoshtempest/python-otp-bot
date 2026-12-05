@@ -108,7 +108,7 @@ MODES: dict[BotMode, ModeConfig] = {
         key=BotMode.GATUNO,
         label="Gatuno",
         description=(
-            "Somente teclado: Ctrl+S/+A a cada 0,5-1s, E em até "
+            "Somente teclado: Ctrl+S/A/W/D a cada 0,5-1s, E em até "
             "50ms e mais 4 E com 0-100ms entre eles."
         ),
         uses_mouse=False,

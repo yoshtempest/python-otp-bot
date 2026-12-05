@@ -61,7 +61,7 @@ class GatunoModeMixin(BotBase):
         self._gatuno_schedule_next()
 
     def _gatuno_run_combo(self) -> bool:
-        """Envia Ctrl+S/Ctrl+A, o primeiro E e mais quatro E espaçados."""
+        """Envia Ctrl+S/A/W/D, o primeiro E e mais quatro E espaçados."""
         combo = random.choice(cfg.GATUNO_CTRL_KEYS)
         keyboard_lib.send(combo)
         print(f"[Gatuno] Tecla '{combo}' enviada.")

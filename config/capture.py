@@ -30,11 +30,11 @@ HONRADO_AFTER_KEY_DELAY = 0.05
 HONRADO_AFTER_CLICK_DELAY = 0.05
 
 # Modo Gatuno: somente teclado.
-# A cada 0,5-1s aperta Ctrl+S ou Ctrl+A; logo depois (0-50ms) aperta E e
+# A cada 0,5-1s aperta Ctrl+S/A/W/D; logo depois (0-50ms) aperta E e
 # repete E mais 4 vezes, com 0-100ms entre cada repetição.
 GATUNO_INTERVAL_MIN = 0.5        # intervalo mínimo entre combos (segundos)
 GATUNO_INTERVAL_MAX = 1.0        # intervalo máximo entre combos (segundos)
-GATUNO_CTRL_KEYS = ("ctrl+s", "ctrl+a")
+GATUNO_CTRL_KEYS = ("ctrl+s", "ctrl+a", "ctrl+w", "ctrl+d")
 GATUNO_FOLLOW_UP_KEY = "e"
 GATUNO_AFTER_CTRL_DELAY_MIN = 0.0    # espera até o primeiro E
 GATUNO_AFTER_CTRL_DELAY_MAX = 0.05

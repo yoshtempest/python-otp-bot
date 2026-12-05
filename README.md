@@ -63,7 +63,7 @@ Há sete modos:
 | **Tester (marcar alvo)** | U/I/O/P em lote (1s de pausa), sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
 | **Capture** | Pressiona `Z` a cada 5s, pressiona `U, I, O` a cada 1s (pausa após o lote) e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
 | **O mais honrado** | Como o Capture, mas com intervalos irregulares (±50ms), clique variando até 10px e ordem dos pontos sorteada a cada rodada (todos uma vez, sem repetir combinações); pressiona somente `Z`. |
-| **Gatuno** | A cada 0,5-1s pressiona `Ctrl+S` ou `Ctrl+A`, depois `E` (até 50ms) e mais 4 `E` com 0-100ms entre cada. Somente teclado. |
+| **Gatuno** | A cada 0,5-1s pressiona Ctrl+S, Ctrl+A, Ctrl+W ou Ctrl+D, depois E (até 50ms) e mais 4 E com 0-100ms entre cada. Somente teclado. |
 | **BobbyFischer** | Roda o Gatuno enquanto observa a tela; ao detectar `inicio_captcha`, pausa o Gatuno, pareia as 3 imagens superiores com as 3 inferiores, clica em cada par e confirma. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.

@@ -7,6 +7,15 @@ from typing import Any
 from modules.calibration.constants import BOBBY_BOTTOM_KEYS, BOBBY_TOP_KEYS
 from modules.calibration.io import BOOL_KEYS, LOOT_CLICK_KEYS
 
+def _point(value: object) -> tuple[int, int] | None:
+    if not isinstance(value, (list, tuple)) or len(value) < 2:
+        return None
+    try:
+        return int(value[0]), int(value[1])
+    except (TypeError, ValueError):
+        return None
+
+
 def _region(data: dict[str, Any], key: str) -> tuple[int, int, int, int] | None:
     """Converte a tupla salva em regi├úo (x, y, largura, altura)."""
     value = data.get(key)
@@ -72,22 +81,33 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
 
     # BobbyFischer: as tr├¬s superiores e as tr├¬s inferiores s├úo posi├º├Áes
     # absolutas medidas uma vez; o desafio e o bot├úo confirmar completam o set.
+    def _region_value(value: object) -> tuple[int, int, int, int] | None:
+        if not isinstance(value, (list, tuple)):
+            return None
+        if len(value) >= 4:
+            x, y, w, h = value[:4]
+            return int(x), int(y), int(w), int(h)
+        if len(value) == 2:
+            x, y = value
+            return int(x), int(y), 1, 1
+        return None
+
     bobby_tops = tuple(
-        region for region in (as_region(data.get(key)) for key in BOBBY_TOP_KEYS)
+        region for region in (_region_value(data.get(key)) for key in BOBBY_TOP_KEYS)
         if region is not None
     )
     if len(bobby_tops) == 3:
         overrides["BOBBY_TOP_REGIONS"] = bobby_tops
     bobby_bottoms = tuple(
-        region for region in (as_region(data.get(key)) for key in BOBBY_BOTTOM_KEYS)
+        region for region in (_region_value(data.get(key)) for key in BOBBY_BOTTOM_KEYS)
         if region is not None
     )
     if len(bobby_bottoms) == 3:
         overrides["BOBBY_BOTTOM_REGIONS"] = bobby_bottoms
-    bobby_challenge = as_region(data.get(BOBBY_CHALLENGE_KEY))
+    bobby_challenge = _region_value(data.get("BOBBY_CHALLENGE_REGION"))
     if bobby_challenge is not None:
         overrides["BOBBY_CHALLENGE_REGION"] = bobby_challenge
-    bobby_confirm = as_point(data.get(BOBBY_CONFIRM_KEY))
+    bobby_confirm = _point(data.get("BOBBY_CONFIRM_POINT"))
     if bobby_confirm is not None:
         overrides["BOBBY_CONFIRM_POINT"] = bobby_confirm
 
