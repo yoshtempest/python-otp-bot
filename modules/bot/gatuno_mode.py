@@ -56,12 +56,13 @@ class GatunoModeMixin(BotBase):
         self._gatuno_schedule_next()
 
     def _gatuno_run_combo(self) -> bool:
-        """Segura Ctrl, aperta S/A/W/D, solta Ctrl após 1-15ms e envia os E."""
+        """Segura Ctrl, aperta S/A/W/D, espera 1-15ms e só então solta Ctrl."""
         combo = random.choice(cfg.GATUNO_CTRL_KEYS)
         _, key = combo.split("+", 1)
         keyboard_lib.press("ctrl")
         try:
-            keyboard_lib.send(key)
+            time.sleep(0.005)  # garante que Ctrl esteja registrado antes da letra
+            keyboard_lib.press_and_release(key)
             time.sleep(random.uniform(cfg.GATUNO_CTRL_RELEASE_MIN, cfg.GATUNO_CTRL_RELEASE_MAX))
         finally:
             keyboard_lib.release("ctrl")
