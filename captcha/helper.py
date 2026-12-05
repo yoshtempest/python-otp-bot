@@ -1,5 +1,4 @@
 import pyautogui
-import keyboard
 
 while True:
     # keyboard.wait('h')

@@ -7,6 +7,7 @@ from typing import Any
 from modules.calibration.derive import derive_overrides
 from modules.calibration.io import load_calibration
 
+
 def apply_to_config(module: Any, data: dict[str, Any] | None = None) -> None:
     """Sobrescreve as constantes do config.py com as medidas salvas."""
     data = load_calibration() if data is None else data

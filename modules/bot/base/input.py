@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pynput import mouse as pynput_mouse
+
 from modules.bot.base.attrs import BotAttrs
 from modules.capture.capture import Point
 

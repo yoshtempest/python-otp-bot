@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-CALIBRATION_FILE = Path(__file__).resolve().parents[2] / "calibration.json"
+ROOT = Path(__file__).resolve().parents[2]
+CALIBRATION_FILE = ROOT / "calibration.json"
 
 # Ordem importa: clique 1 marca a borda do loot e clique 3 marca o primeiro item.
 LOOT_CLICK_KEYS = ("LOOT_CLICK_TOP_LEFT", "LOOT_CLICK_TOP_RIGHT", "LOOT_CLICK_FIRST_ITEM")

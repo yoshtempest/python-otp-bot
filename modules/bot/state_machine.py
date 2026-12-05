@@ -1,19 +1,6 @@
 """M├íquina de estados: combate ÔåÆ abrir loot ÔåÆ coletar ÔåÆ fechar."""
 
-from __future__ import annotations
-
-from collections.abc import Callable
-
-import config as cfg
-from modules.bot.base import BotBase
-from modules.bot.bobby_mode import BobbyModeMixin
-from modules.bot.capture_mode import CaptureModeMixin
-from modules.bot.gatuno_mode import GatunoModeMixin
-from modules.bot.honrado_mode import HonradoModeMixin
-from modules.bot.states import State
-
-
-class StateMachineMixin(
+from __future__ import annotationsfrom collections.abc import Callableimport config as cfgfrom modules.bot.base import BotBasefrom modules.bot.bobby_mode import BobbyModeMixinfrom modules.bot.capture_mode import CaptureModeMixinfrom modules.bot.gatuno_mode import GatunoModeMixinfrom modules.bot.honrado_mode import HonradoModeMixinfrom modules.bot.states import Stateclass StateMachineMixin(
     GatunoModeMixin, BobbyModeMixin, HonradoModeMixin, CaptureModeMixin, BotBase
 ):
     """Executa um passo por ciclo e delega o trabalho para os outros mixins."""

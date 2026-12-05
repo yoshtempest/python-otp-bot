@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import time
+import threading
+from typing import Any
 
-from pynput import mouse
-from screeninfo import get_monitors
-
-from modules.capture.capture import ScreenCapture
+from pynput import mouse as pynput_mouse
 
 
 def pick_region(bounds: tuple[int, int, int, int], mode: str) -> tuple[int, ...] | None:
@@ -26,23 +24,16 @@ def pick_region(bounds: tuple[int, int, int, int], mode: str) -> tuple[int, ...]
     finally:
         try:
             root.destroy()
-        except Exception:  # noqa: BLE001 - o Tk já pode ter sido destruído
+        except Exception:  # noqa: BLE001,S110 - o Tk já pode ter sido destruído
             pass
 
 
 def pick_mouse_point(timeout: float = 45.0) -> tuple[int, int] | None:
     """Espera o próximo clique esquerdo e devolve a posição absoluta."""
-    from pynput import mouse as pynput_mouse
-
     result: dict[str, tuple[int, int]] = {}
     done = threading.Event()
 
-    def on_click(
-        x: int,
-        y: int,
-        button: Any,
-        pressed: bool,
-    ) -> bool:
+    def on_click(x: int, y: int, button: Any, pressed: bool) -> bool:
         if not pressed or button != pynput_mouse.Button.left:
             return True
         result["point"] = (int(x), int(y))
@@ -57,6 +48,6 @@ def pick_mouse_point(timeout: float = 45.0) -> tuple[int, int] | None:
     finally:
         try:
             listener.stop()
-        except Exception:  # noqa: BLE001 - stop do listener é best-effort
+        except Exception:  # noqa: BLE001,S110 - stop do listener é best-effort
             pass
     return result.get("point")

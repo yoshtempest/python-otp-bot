@@ -7,6 +7,7 @@ from typing import Any
 from modules.calibration.constants import BOBBY_BOTTOM_KEYS, BOBBY_TOP_KEYS
 from modules.calibration.io import BOOL_KEYS, LOOT_CLICK_KEYS
 
+
 def _point(value: object) -> tuple[int, int] | None:
     if not isinstance(value, (list, tuple)) or len(value) < 2:
         return None

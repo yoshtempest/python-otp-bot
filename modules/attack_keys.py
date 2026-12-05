@@ -7,7 +7,7 @@ As telas Tkinter e React compartilham esta regra para que ``u i o p``,
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from collections.abc import Iterable
 
 _SEPARADORES = re.compile(r"[\s,;+]+")
 

@@ -9,9 +9,17 @@ from __future__ import annotations
 
 from modules.bobby.positions import (
     BOTTOM_KEYS as BOBBY_BOTTOM_KEYS,
+)
+from modules.bobby.positions import (
     CHALLENGE_KEY as BOBBY_CHALLENGE_KEY,
+)
+from modules.bobby.positions import (
     CONFIRM_KEY as BOBBY_CONFIRM_KEY,
+)
+from modules.bobby.positions import (
     LABELS as BOBBY_LABELS,
+)
+from modules.bobby.positions import (
     TOP_KEYS as BOBBY_TOP_KEYS,
 )
 

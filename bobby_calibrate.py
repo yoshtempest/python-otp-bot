@@ -30,8 +30,12 @@ from modules.bobby.positions import (
     as_region,
     from_calibration,
 )
-from modules.calibration import CALIBRATION_FILE, apply_to_config, save_calibration
-from modules.calibration import load_calibration
+from modules.calibration import (
+    CALIBRATION_FILE,
+    apply_to_config,
+    load_calibration,
+    save_calibration,
+)
 from modules.calibration_ui.fields import FIELDS
 from modules.capture.capture import ScreenCapture
 from server.desktop import hide_browser, pick_region, restore_window

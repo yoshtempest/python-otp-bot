@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from modules.calibration.constants import BOOL_KEYS, CALIBRATION_FILE, LOOT_CLICK_KEYS
+from modules.calibration.constants import CALIBRATION_FILE
 
 
 def load_calibration(path: Path | None = None) -> dict[str, Any]:

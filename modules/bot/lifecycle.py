@@ -1,17 +1,6 @@
 """Inicializa├º├úo, loop principal e encerramento do bot."""
 
-from __future__ import annotations
-
-import time
-
-from pynput import keyboard as pynput_keyboard
-
-import config as cfg
-from modules.bot.base import BotBase
-from modules.bot.states import State
-
-
-class LifecycleMixin(BotBase):
+from __future__ import annotationsimport timefrom pynput import keyboard as pynput_keyboardimport config as cfgfrom modules.bot.base import BotBasefrom modules.bot.states import Stateclass LifecycleMixin(BotBase):
     """Controla listeners, console e o la├ºo de execu├º├úo."""
 
     def run(self) -> None:

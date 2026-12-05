@@ -9,9 +9,7 @@ from __future__ import annotations
 
 import ctypes
 import platform
-import threading
 import time
-from typing import Any
 
 from modules.dpi import make_dpi_aware
 

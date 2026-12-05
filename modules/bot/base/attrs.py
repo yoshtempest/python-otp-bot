@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
+
 from pynput import keyboard as pynput_keyboard
-from pynput import mouse as pynput_mouse
+
 from modules.bot.modes import BotMode, ModeConfig
 from modules.bot.states import State
 from modules.capture.capture import Point, ScreenCapture

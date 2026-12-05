@@ -6,8 +6,6 @@ import platform
 import sys
 from pathlib import Path
 
-from config.death import TESSERACT_CMD
-
 
 def apply_saved_calibration() -> None:
     """Sobrescreve constantes com as medidas salvas pela calibração visual."""

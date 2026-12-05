@@ -89,9 +89,9 @@ class ThreadedOverlay:
         finally:
             try:
                 overlay.destroy()
-            except Exception:  # noqa: BLE001 - janela já pode ter sido destruída
+            except Exception:  # noqa: BLE001,S110 - janela já pode ter sido destruída
                 pass
             try:
                 root.destroy()
-            except Exception:  # noqa: BLE001 - o loop já pode ter encerrado
+            except Exception:  # noqa: BLE001,S110 - o loop já pode ter encerrado
                 pass

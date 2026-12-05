@@ -1,8 +1,9 @@
-import pyautogui
+import os
 import random
 import winsound
-import os
 from datetime import datetime
+
+import pyautogui
 
 # X_BELLOSOM = 888
 # Y_BELLOSOM = 597

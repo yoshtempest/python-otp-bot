@@ -1,7 +1,18 @@
 import pyautogui
-
-from actions import beep, check_battle, check_poke_position, click_fish, close_game, get_loot, poke_atack, print_screen, send_msg, turn_off, use_fishing_rod, use_pokeball
-from send import load_img, send_watsapp_msg 
+from actions import (
+    beep,
+    check_battle,
+    check_poke_position,
+    click_fish,
+    close_game,
+    get_loot,
+    poke_atack,
+    print_screen,
+    send_msg,
+    use_fishing_rod,
+    use_pokeball,
+)
+from send import load_img, send_watsapp_msg
 
 X_FISH = 138
 Y_FISH = 42

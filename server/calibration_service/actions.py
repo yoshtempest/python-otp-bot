@@ -8,7 +8,12 @@ from typing import Any
 import cv2
 
 import config as cfg
-from modules.calibration import BOOL_KEYS, CALIBRATION_FILE, LOOT_CLICK_KEYS, save_calibration
+from modules.calibration import (
+    BOOL_KEYS,
+    CALIBRATION_FILE,
+    LOOT_CLICK_KEYS,
+    save_calibration,
+)
 from modules.calibration_ui.fields import REQUIRED_TEMPLATES
 from server.calibration_service.errors import CalibrationError
 

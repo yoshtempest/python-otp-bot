@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from modules.bobby.positions import Region, BobbyPositions
+from modules.bobby.positions import BobbyPositions, Region
 
 
 @dataclass(frozen=True)
