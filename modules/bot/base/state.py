@@ -2,34 +2,63 @@
 
 from __future__ import annotations
 
+import threading
+from collections.abc import Callable
+
+from pynput import keyboard as pynput_keyboard
+from pynput import mouse as pynput_mouse
+
+from modules.bot.modes import BotMode, ModeConfig
+from modules.bot.states import State
+from modules.capture.capture import Point, ScreenCapture
+from modules.combat import CombatController
+from modules.death.detector import DeathDetector
+from modules.loot.collector import LootCollector
+from modules.loot.detector import LootDetector, LootPanel
+from modules.tracker.tracker import MouseTracker
+
 from modules.bot.base.attrs import BotAttrs
 
 
 class BotStateBase(BotAttrs):
-        raise NotImplementedError
+    def _step(self) -> None:
 
-
-
-    def _build_all(self) -> None:
-
-        """Cria todos os componentes usados pelo bot."""
+        """Executa o tratador correspondente ao estado atual."""
 
         raise NotImplementedError
 
+    def _handle_combat(self) -> None:
 
-
-    #controle de entrada
-
-    def toggle(self) -> None:
-
-        """Liga ou pausa o bot (tecla F6)."""
+        """Envia as teclas de ataque e verifica se o alvo morreu."""
 
         raise NotImplementedError
 
+    def resolve_attack_keys(self) -> tuple[str, ...]:
 
+        """Teclas v├ílidas agora, consultadas a cada disparo do combate."""
 
-    def _pause(self) -> None:
+        raise NotImplementedError
 
-        """Pausa o bot e avisa o usu├írio no log."""
+    def _track_enemy_movement(self, bar_visible: bool | None) -> None:
+
+        """Corrige a posi├º├úo do alvo pelo movimento da barra."""
+
+        raise NotImplementedError
+
+    def _handle_open_loot(self) -> None:
+
+        """Abre o cad├íver e procura o painel de loot."""
+
+        raise NotImplementedError
+
+    def _handle_collect(self) -> None:
+
+        """Coleta um item por vez enquanto o painel estiver aberto."""
+
+        raise NotImplementedError
+
+    def _handle_close(self) -> None:
+
+        """Fecha o painel e avisa que a coleta terminou."""
 
         raise NotImplementedError

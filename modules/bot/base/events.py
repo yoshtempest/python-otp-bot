@@ -2,40 +2,57 @@
 
 from __future__ import annotations
 
+import threading
+from collections.abc import Callable
+
+from pynput import keyboard as pynput_keyboard
+from pynput import mouse as pynput_mouse
+
+from modules.bot.modes import BotMode, ModeConfig
+from modules.bot.states import State
+from modules.capture.capture import Point, ScreenCapture
+from modules.combat import CombatController
+from modules.death.detector import DeathDetector
+from modules.loot.collector import LootCollector
+from modules.loot.detector import LootDetector, LootPanel
+from modules.tracker.tracker import MouseTracker
+
 from modules.bot.base.attrs import BotAttrs
 
 
 class BotEventsBase(BotAttrs):
-    mode_config: ModeConfig
+    def _emit_event(self, name: str, payload: object = None) -> None:
 
-    attack_keys: tuple[str, ...]
+        """Avisa a interface sobre algo que aconteceu, sem depender dela."""
 
-    capture_points: tuple[tuple[int, int], ...]
+        if self.on_event is None:
 
-    capture_index: int
+            return
 
-    capture_next_key_at: float
+        try:
 
-    capture_next_extra_keys_at: float
+            self.on_event(name, payload)
 
-    honrado_index: int
+        except Exception as exc:  # noqa: BLE001 - a interface nunca para o bot
 
-    honrado_order: list[int]
+            print(f"[interface] evento {name} falhou: {exc}")
 
-    honrado_used_orders: set[tuple[int, ...]]
 
-    honrado_last_order: tuple[int, ...] | None
 
-    honrado_next_key_at: float
+    #montagem
 
-    honrado_next_point_at: float
+    def _configure_pyautogui(self) -> None:
 
-    gatuno_next_combo_at: float
+        """Aplica pausa e fail-safe do PyAutoGUI a partir do config."""
 
-    bobby_next_detect_at: float
+        raise NotImplementedError
 
-    bobby_template: object | None
+    def _build_all(self) -> None:
 
-    bobby_template_warned: bool
+        """Cria todos os componentes usados pelo bot."""
 
-    on_event: Callable[[str, object], None] | None
+        raise NotImplementedError
+
+
+
+    #controle de entrada

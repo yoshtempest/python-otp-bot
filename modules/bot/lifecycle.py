@@ -1,187 +1,187 @@
-"""Inicialização, loop principal e encerramento do bot."""
-
-from __future__ import annotations
-
-import time
-
-from pynput import keyboard as pynput_keyboard
-
-import config as cfg
-from modules.bot.base import BotBase
-from modules.bot.states import State
-
-
-class LifecycleMixin(BotBase):
-    """Controla listeners, console e o laço de execução."""
-
-    def run(self) -> None:
-        """Inicia os listeners e mantém o loop principal até o usuário sair."""
-        self._warn_calibration()
-        self._start_listeners()
-        self._print_instructions()
-        try:
-            self._main_loop()
-        finally:
-            self.running.clear()
-            self.shutdown.set()
-            self._stop_listeners()
-            print("Bot encerrado.")
-
-    def _start_listeners(self) -> None:
-        """Registra F6, ESC e o listener de cliques do mouse."""
-        if self.mode_config.uses_mouse:
-            self.tracker.start()
-        self._hotkeys = pynput_keyboard.GlobalHotKeys(
-            {cfg.TOGGLE_HOTKEY: self.toggle, cfg.EXIT_HOTKEY: self._request_exit}
-        )
-        self._hotkeys.start()
-
-    def _stop_listeners(self) -> None:
-        """Remove os listeners para não deixar teclas presas."""
-        self.tracker.stop()
-        if self._hotkeys is not None:
-            self._hotkeys.stop()
-            self._hotkeys = None
-
-    def _print_instructions(self) -> None:
-        """Mostra no console como usar o modo escolhido."""
-        print(f"Bot pronto. Modo: {self.mode_config.label}")
-        print("F6: ligar/desligar | ESC: encerrar")
-
-        if self.mode_config.key.value == "honrado":
-            print(
-                f"Somente a tecla '{cfg.HONRADO_KEY}', a cada "
-                f"{cfg.HONRADO_KEY_INTERVAL:g}s ± "
-                f"{cfg.HONRADO_JITTER_SECONDS * 1000:g}ms, e em cada ponto."
-            )
-            print(
-                f"{len(self.capture_points)} ponto(s), em ordem sorteada a cada "
-                f"rodada; clique varia até {cfg.HONRADO_POSITION_JITTER_PX}px "
-                "em cada direção."
-            )
-            if not self.capture_points:
-                print("AVISO: adicione pontos na GUI antes de iniciar.")
-            return
-
-        if self.mode_config.key.value == "gatuno":
-            print(
-                f"Ctrl+S/+A a cada "
-                f"{cfg.GATUNO_INTERVAL_MIN:g}-{cfg.GATUNO_INTERVAL_MAX:g}s, "
-                f"depois E em até {cfg.GATUNO_AFTER_CTRL_DELAY_MAX * 1000:g}ms."
-            )
-            print(
-                f"Em seguida, E mais {cfg.GATUNO_EXTRA_KEY_PRESSES} vezes, "
-                f"com {cfg.GATUNO_EXTRA_KEY_DELAY_MIN * 1000:g}-"
-                f"{cfg.GATUNO_EXTRA_KEY_DELAY_MAX * 1000:g}ms entre cada."
-            )
-            return
-
-        if self.mode_config.key.value == "bobby_fischer":
-            from modules.bobby.positions import from_config
-
-            positions = from_config(cfg)
-            print(
-                "Gatuno contínuo; ao detectar inicio_captcha, pareia as "
-                "3 imagens superiores com as 3 inferiores e confirma."
-            )
-            print(
-                f"Cliques a cada {cfg.BOBBY_CLICK_INTERVAL:g}s ± "
-                f"{cfg.BOBBY_CLICK_TIME_JITTER * 1000:g}ms, com posição "
-                f"±{cfg.BOBBY_CLICK_POSITION_JITTER_PX}px."
-            )
-            if not positions.ready:
-                print(
-                    "AVISO: faltam "
-                    + ", ".join(positions.missing)
-                    + ". Rode `python bobby_calibrate.py` ou use a aba Calibração."
-                )
-            return
-
-        if self.mode_config.key.value == "capture":
-            print(
-                f"Tecla '{cfg.CAPTURE_KEY}' a cada {cfg.CAPTURE_KEY_INTERVAL:g}s."
-            )
-            print(
-                f"Teclas {', '.join(cfg.CAPTURE_EXTRA_KEYS)} a cada "
-                f"{cfg.CAPTURE_EXTRA_KEYS_INTERVAL:g}s (pausa após o lote)."
-            )
-            print(
-                f"{len(self.capture_points)} ponto(s) configurado(s); "
-                "o bot move o mouse, pressiona Z e clica com o botão esquerdo."
-            )
-            if not self.capture_points:
-                print("AVISO: adicione pontos na GUI antes de iniciar.")
-            return
-
-        if self.mode_config.detect_death:
-            if self.death.battle_menu_ready():
-                print(
-                    "1) Selecione o inimigo; o BattleMenu com inimigo confirma o alvo."
-                )
-                print(
-                    "2) Quando o BattleMenu ficar como a imagem 'sem inimigo', "
-                    "a morte é confirmada."
-                )
-            else:
-                print(
-                    "AVISO: BattleMenu não calibrado. Capture as imagens 'com inimigo' "
-                    "e 'sem inimigo' em python interface.py."
-                )
-                print("Até lá, uso a regra antiga: 'Loot of' + barra de vida.")
-
-        if self.mode_config.uses_loot:
-            points = tuple(cfg.LOOT_CLICK_POINTS)
-            print("Selecione o inimigo com clique dentro da área do jogo.")
-            if len(points) == 3:
-                print(
-                    "Ao morrer, clico direito em "
-                    + ", ".join(str(point) for point in points)
-                    + " e paro no que abrir o painel."
-                )
-            else:
-                print(
-                    f"AVISO: {len(points)}/3 locais de clique calibrados. "
-                    "Defina os 3 em python interface.py."
-                )
-                print("Até lá, clico na última posição conhecida do inimigo.")
-        elif self.mode_config.detect_death:
-            print("Modo tester: ao abater, um quadrado vermelho marca o inimigo.")
-            print("Nenhum loot será aberto e nenhum clique será enviado.")
-        else:
-            print("Modo apenas teclado: nenhum clique será enviado pelo bot.")
-        print("PyAutoGUI: mouse no canto superior esquerdo pausa o bot.")
-
-    def _warn_calibration(self) -> None:
-        """Avisa quando falta algum exemplo de imagem em assets/."""
-        if self.mode_config.detect_death and not self.death.battle_menu_ready():
-            print(
-                "AVISO: faltam as imagens do BattleMenu (com e sem inimigo) "
-                "em python interface.py; morte usará a regra antiga."
-            )
-        if not self.mode_config.uses_loot:
-            return
-        pw, ph = cfg.PANEL_SIZE_FROM_TEMPLATE
-        ox, oy = cfg.LOOT_GRID_OFFSET
-        cw, ch = cfg.LOOT_CELL_SIZE
-        gx, gy = cfg.LOOT_CELL_GAP
-        needed_w = ox + cfg.LOOT_GRID_COLS * cw + (cfg.LOOT_GRID_COLS - 1) * gx
-        needed_h = oy + cfg.LOOT_GRID_ROWS * ch + (cfg.LOOT_GRID_ROWS - 1) * gy
-        if needed_w > pw or needed_h > ph:
-            print(
-                f"AVISO: a grade precisa de {needed_w}x{needed_h} px, "
-                f"mas o painel calibrado tem {pw}x{ph} px. "
-                "Refaça a calibração do painel/células na interface."
-            )
-
-    def _main_loop(self) -> None:
-        """Repete o passo atual até o usuário pedir para sair."""
-        while not self.shutdown.is_set():
-            if self.running.is_set():
-                try:
-                    self._step()
-                except Exception as exc:  # noqa: BLE001 - loop nunca deve morrer
-                    print(f"\nErro no ciclo ({exc}); bot pausado.")
-                    if self.state is not State.COMBAT:
-                        self._finish_loot()
-                    self._pause()
-            time.sleep(cfg.LOOP_TICK)
+"""Inicializa├º├úo, loop principal e encerramento do bot."""
+
+from __future__ import annotations
+
+import time
+
+from pynput import keyboard as pynput_keyboard
+
+import config as cfg
+from modules.bot.base import BotBase
+from modules.bot.states import State
+
+
+class LifecycleMixin(BotBase):
+    """Controla listeners, console e o la├ºo de execu├º├úo."""
+
+    def run(self) -> None:
+        """Inicia os listeners e mant├®m o loop principal at├® o usu├írio sair."""
+        self._warn_calibration()
+        self._start_listeners()
+        self._print_instructions()
+        try:
+            self._main_loop()
+        finally:
+            self.running.clear()
+            self.shutdown.set()
+            self._stop_listeners()
+            print("Bot encerrado.")
+
+    def _start_listeners(self) -> None:
+        """Registra F6, ESC e o listener de cliques do mouse."""
+        if self.mode_config.uses_mouse:
+            self.tracker.start()
+        self._hotkeys = pynput_keyboard.GlobalHotKeys(
+            {cfg.TOGGLE_HOTKEY: self.toggle, cfg.EXIT_HOTKEY: self._request_exit}
+        )
+        self._hotkeys.start()
+
+    def _stop_listeners(self) -> None:
+        """Remove os listeners para n├úo deixar teclas presas."""
+        self.tracker.stop()
+        if self._hotkeys is not None:
+            self._hotkeys.stop()
+            self._hotkeys = None
+
+    def _print_instructions(self) -> None:
+        """Mostra no console como usar o modo escolhido."""
+        print(f"Bot pronto. Modo: {self.mode_config.label}")
+        print("F6: ligar/desligar | ESC: encerrar")
+
+        if self.mode_config.key.value == "honrado":
+            print(
+                f"Somente a tecla '{cfg.HONRADO_KEY}', a cada "
+                f"{cfg.HONRADO_KEY_INTERVAL:g}s ┬▒ "
+                f"{cfg.HONRADO_JITTER_SECONDS * 1000:g}ms, e em cada ponto."
+            )
+            print(
+                f"{len(self.capture_points)} ponto(s), em ordem sorteada a cada "
+                f"rodada; clique varia at├® {cfg.HONRADO_POSITION_JITTER_PX}px "
+                "em cada dire├º├úo."
+            )
+            if not self.capture_points:
+                print("AVISO: adicione pontos na GUI antes de iniciar.")
+            return
+
+        if self.mode_config.key.value == "gatuno":
+            print(
+                f"Ctrl+S/+A a cada "
+                f"{cfg.GATUNO_INTERVAL_MIN:g}-{cfg.GATUNO_INTERVAL_MAX:g}s, "
+                f"depois E em at├® {cfg.GATUNO_AFTER_CTRL_DELAY_MAX * 1000:g}ms."
+            )
+            print(
+                f"Em seguida, E mais {cfg.GATUNO_EXTRA_KEY_PRESSES} vezes, "
+                f"com {cfg.GATUNO_EXTRA_KEY_DELAY_MIN * 1000:g}-"
+                f"{cfg.GATUNO_EXTRA_KEY_DELAY_MAX * 1000:g}ms entre cada."
+            )
+            return
+
+        if self.mode_config.key.value == "bobby_fischer":
+            from modules.bobby.positions import from_config
+
+            positions = from_config(cfg)
+            print(
+                "Gatuno cont├¡nuo; ao detectar inicio_captcha, pareia as "
+                "3 imagens superiores com as 3 inferiores e confirma."
+            )
+            print(
+                f"Cliques a cada {cfg.BOBBY_CLICK_INTERVAL:g}s ┬▒ "
+                f"{cfg.BOBBY_CLICK_TIME_JITTER * 1000:g}ms, com posi├º├úo "
+                f"┬▒{cfg.BOBBY_CLICK_POSITION_JITTER_PX}px."
+            )
+            if not positions.ready:
+                print(
+                    "AVISO: faltam "
+                    + ", ".join(positions.missing)
+                    + ". Rode `python bobby_calibrate.py` ou use a aba Calibra├º├úo."
+                )
+            return
+
+        if self.mode_config.key.value == "capture":
+            print(
+                f"Tecla '{cfg.CAPTURE_KEY}' a cada {cfg.CAPTURE_KEY_INTERVAL:g}s."
+            )
+            print(
+                f"Teclas {', '.join(cfg.CAPTURE_EXTRA_KEYS)} a cada "
+                f"{cfg.CAPTURE_EXTRA_KEYS_INTERVAL:g}s (pausa ap├│s o lote)."
+            )
+            print(
+                f"{len(self.capture_points)} ponto(s) configurado(s); "
+                "o bot move o mouse, pressiona Z e clica com o bot├úo esquerdo."
+            )
+            if not self.capture_points:
+                print("AVISO: adicione pontos na GUI antes de iniciar.")
+            return
+
+        if self.mode_config.detect_death:
+            if self.death.battle_menu_ready():
+                print(
+                    "1) Selecione o inimigo; o BattleMenu com inimigo confirma o alvo."
+                )
+                print(
+                    "2) Quando o BattleMenu ficar como a imagem 'sem inimigo', "
+                    "a morte ├® confirmada."
+                )
+            else:
+                print(
+                    "AVISO: BattleMenu n├úo calibrado. Capture as imagens 'com inimigo' "
+                    "e 'sem inimigo' em python interface.py."
+                )
+                print("At├® l├í, uso a regra antiga: 'Loot of' + barra de vida.")
+
+        if self.mode_config.uses_loot:
+            points = tuple(cfg.LOOT_CLICK_POINTS)
+            print("Selecione o inimigo com clique dentro da ├írea do jogo.")
+            if len(points) == 3:
+                print(
+                    "Ao morrer, clico direito em "
+                    + ", ".join(str(point) for point in points)
+                    + " e paro no que abrir o painel."
+                )
+            else:
+                print(
+                    f"AVISO: {len(points)}/3 locais de clique calibrados. "
+                    "Defina os 3 em python interface.py."
+                )
+                print("At├® l├í, clico na ├║ltima posi├º├úo conhecida do inimigo.")
+        elif self.mode_config.detect_death:
+            print("Modo tester: ao abater, um quadrado vermelho marca o inimigo.")
+            print("Nenhum loot ser├í aberto e nenhum clique ser├í enviado.")
+        else:
+            print("Modo apenas teclado: nenhum clique ser├í enviado pelo bot.")
+        print("PyAutoGUI: mouse no canto superior esquerdo pausa o bot.")
+
+    def _warn_calibration(self) -> None:
+        """Avisa quando falta algum exemplo de imagem em assets/."""
+        if self.mode_config.detect_death and not self.death.battle_menu_ready():
+            print(
+                "AVISO: faltam as imagens do BattleMenu (com e sem inimigo) "
+                "em python interface.py; morte usar├í a regra antiga."
+            )
+        if not self.mode_config.uses_loot:
+            return
+        pw, ph = cfg.PANEL_SIZE_FROM_TEMPLATE
+        ox, oy = cfg.LOOT_GRID_OFFSET
+        cw, ch = cfg.LOOT_CELL_SIZE
+        gx, gy = cfg.LOOT_CELL_GAP
+        needed_w = ox + cfg.LOOT_GRID_COLS * cw + (cfg.LOOT_GRID_COLS - 1) * gx
+        needed_h = oy + cfg.LOOT_GRID_ROWS * ch + (cfg.LOOT_GRID_ROWS - 1) * gy
+        if needed_w > pw or needed_h > ph:
+            print(
+                f"AVISO: a grade precisa de {needed_w}x{needed_h} px, "
+                f"mas o painel calibrado tem {pw}x{ph} px. "
+                "Refa├ºa a calibra├º├úo do painel/c├®lulas na interface."
+            )
+
+    def _main_loop(self) -> None:
+        """Repete o passo atual at├® o usu├írio pedir para sair."""
+        while not self.shutdown.is_set():
+            if self.running.is_set():
+                try:
+                    self._step()
+                except Exception as exc:  # noqa: BLE001 - loop nunca deve morrer
+                    print(f"\nErro no ciclo ({exc}); bot pausado.")
+                    if self.state is not State.COMBAT:
+                        self._finish_loot()
+                    self._pause()
+            time.sleep(cfg.LOOP_TICK)

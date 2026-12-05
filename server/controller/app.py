@@ -15,10 +15,11 @@ from server.controller.actions import ActionsMixin
 from server.controller.points import PointsMixin
 from server.controller.runtime import RuntimeMixin
 from server.controller.state import StateMixin
+from server.controller.watch import WatchMixin
 from server.overlay import ThreadedOverlay
 
 
-class AppController(StateMixin, ActionsMixin, PointsMixin, RuntimeMixin):
+class AppController(StateMixin, WatchMixin, ActionsMixin, PointsMixin, RuntimeMixin):
     """Guarda escolhas da tela, executa o bot e publica o log em tempo real."""
 
     def __init__(self) -> None:

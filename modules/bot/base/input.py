@@ -3,32 +3,37 @@
 from __future__ import annotations
 
 from pynput import mouse as pynput_mouse
-from modules.capture.capture import Point
 from modules.bot.base.attrs import BotAttrs
+from modules.capture.capture import Point
 
 
 class BotInputBase(BotAttrs):
+    def toggle(self) -> None:
+        raise NotImplementedError
 
-    _panel: LootPanel | None
+    def _pause(self) -> None:
+        raise NotImplementedError
 
-    _mouse_before_loot: Point | None
+    def click(self, point: Point, button: str) -> None:
+        raise NotImplementedError
 
-    _target_mark_position: Point | None
+    def _click_pynput(self, point: Point, button: str) -> None:
+        raise NotImplementedError
 
-    _hotkeys: pynput_keyboard.GlobalHotKeys | None
+    def move_pointer(self, point: Point) -> None:
+        raise NotImplementedError
 
-    _suppress_exit_until: float
+    def _move_pointer(self, controller: pynput_mouse.Controller, point: Point) -> None:
+        raise NotImplementedError
 
+    def press_escape_safely(self) -> None:
+        raise NotImplementedError
 
+    def _request_exit(self) -> None:
+        raise NotImplementedError
 
-    capture: ScreenCapture
+    def _can_work(self) -> bool:
+        raise NotImplementedError
 
-    tracker: MouseTracker
-
-    death: DeathDetector
-
-    detector: LootDetector
-
-    combat: CombatController
-
-    collector: LootCollector
+    def _on_enemy_selected(self, position: Point) -> None:
+        raise NotImplementedError
