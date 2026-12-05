@@ -5,6 +5,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable
 
+import numpy as np
 from pynput import keyboard as pynput_keyboard
 
 from modules.bot.modes import BotMode, ModeConfig
@@ -37,7 +38,7 @@ class BotAttrs:
     honrado_next_point_at: float
     gatuno_next_combo_at: float
     bobby_next_detect_at: float
-    bobby_template: object | None
+    bobby_template: np.ndarray | None
     bobby_template_warned: bool
     on_event: Callable[[str, object], None] | None
     _panel: LootPanel | None

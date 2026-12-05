@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import time
 
+import numpy as np
 from pynput import mouse as pynput_mouse
 
 import config as cfg
@@ -26,7 +27,7 @@ class BobbyModeMixin(BotBase):
             time.sleep(max(0.0, min(0.01, end - time.monotonic())))
         return self._can_work()
 
-    def _bobby_template(self):
+    def _bobby_template(self) -> np.ndarray | None:
         """Carrega o exemplo de inicio_captcha uma vez, se existir."""
         if self.bobby_template is not None or self.bobby_template_warned:
             return self.bobby_template
@@ -41,12 +42,12 @@ class BobbyModeMixin(BotBase):
             self.bobby_template = template
         return self.bobby_template
 
-    def _bobby_captcha_visible(self) -> bool:
-        """Procura o template de inicio_captcha na tela inteira."""
+    def _bobby_captcha_visible(self, region: tuple[int, int, int, int]) -> bool:
+        """Procura o template de inicio_captcha apenas na região do desafio."""
         template = self._bobby_template()
         if template is None:
             return False
-        image = self.capture.grab()
+        image = self.capture.grab(region)
         return (
             self.capture.find_template(
                 image, template, cfg.BOBBY_CAPTCHA_THRESHOLD
@@ -75,7 +76,9 @@ class BobbyModeMixin(BotBase):
         now = time.monotonic()
         if now >= self.bobby_next_detect_at:
             self.bobby_next_detect_at = now + cfg.BOBBY_DETECT_INTERVAL
-            if self._bobby_captcha_visible():
+            if positions.challenge is not None and self._bobby_captcha_visible(
+                positions.challenge
+            ):
                 print("\n[BobbyFischer] inicio_captcha detectado; pausando o Gatuno.")
                 if self._bobby_solve(positions):
                     print("[BobbyFischer] Captcha resolvido; voltando ao Gatuno.")
