@@ -52,7 +52,7 @@ class _BobbyMouseMixin(_BobbyDetectMixin):
         controller.position = (int(tx), int(ty))
         return True
 
-    def _bobby_click(self, point: tuple[int, int], *, wait: bool) -> bool:
+    def _bobby_click(self, point: tuple[int, int], *, wait: bool, jitter_px: int | None = None) -> bool:
         if wait:
             interval = cfg.BOBBY_CLICK_INTERVAL + random.uniform(
                 -cfg.BOBBY_CLICK_TIME_JITTER, cfg.BOBBY_CLICK_TIME_JITTER)
@@ -61,7 +61,7 @@ class _BobbyMouseMixin(_BobbyDetectMixin):
         if not self._can_work():
             return False
         left, top, width, height = self.capture.bounds
-        move = int(cfg.BOBBY_CLICK_POSITION_JITTER_PX)
+        move = int(cfg.BOBBY_CLICK_POSITION_JITTER_PX if jitter_px is None else jitter_px)
         target = (
             min(max(int(point[0]) + random.randint(-move, move), left), left + width - 1),
             min(max(int(point[1]) + random.randint(-move, move), top), top + height - 1),

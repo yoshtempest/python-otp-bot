@@ -25,6 +25,7 @@ BOBBY_SEARCH_PADDING = 30          # margem ao redor de cada imagem inferior
 BOBBY_CLICK_INTERVAL = 0.5         # base entre um clique e o próximo
 BOBBY_CLICK_TIME_JITTER = 0.015    # ±15ms em cada clique
 BOBBY_CLICK_POSITION_JITTER_PX = 5   # ±5px em X e Y no alvo
+BOBBY_CONFIRM_CLICK_JITTER_PX = 2    # ±2px no botão confirmar (pequeno)
 BOBBY_MOUSE_HOLD_SECONDS = 0.03
 BOBBY_AFTER_MOVE_DELAY = 0.03
 BOBBY_AFTER_CONFIRM_DELAY = 1.0
