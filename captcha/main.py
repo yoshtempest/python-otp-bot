@@ -10,7 +10,7 @@ BOTAO_CONFIRMAR = (1008, 619)
 def tirar_foto(posicao):
     print(posicao)
     x, y = posicao
-    foto = pg.screenshot(region=(x - 25, y - 25, 50, 50))
+    foto = pg.screenshot(region=(x - 30, y - 30, 60, 60))
     return foto
 
 def rotacionar_foto(imagem, grau):
