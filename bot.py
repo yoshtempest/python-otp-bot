@@ -70,6 +70,10 @@ class Bot(
         self.bobby_next_detect_at = 0.0
         self.bobby_template = None
         self.bobby_template_warned = False
+        self.bobby_no_captcha_template = None
+        self.bobby_no_captcha_template_warned = False
+        self.bobby_with_captcha_template = None
+        self.bobby_with_captcha_template_warned = False
         self.on_event = None
 
         self._panel = None

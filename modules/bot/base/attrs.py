@@ -40,6 +40,10 @@ class BotAttrs:
     bobby_next_detect_at: float
     bobby_template: np.ndarray | None
     bobby_template_warned: bool
+    bobby_no_captcha_template: np.ndarray | None
+    bobby_no_captcha_template_warned: bool
+    bobby_with_captcha_template: np.ndarray | None
+    bobby_with_captcha_template_warned: bool
     on_event: Callable[[str, object], None] | None
     _panel: LootPanel | None
     _mouse_before_loot: Point | None
