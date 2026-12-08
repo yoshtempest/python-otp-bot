@@ -29,7 +29,7 @@ class _BobbySolveMixin(_BobbyMouseMixin):
             if not self._bobby_click(match.target, wait=True):
                 return False
         if positions.confirm is None or not self._bobby_click(
-            positions.confirm, wait=True, jitter_px=cfg.BOBBY_CONFIRM_CLICK_JITTER_PX
+            positions.confirm, wait=True, jitter_px=cfg.BOBBY_CONFIRM_CLICK_JITTER_PX + 4
         ):
             return False
         return self._bobby_wait(cfg.BOBBY_AFTER_CONFIRM_DELAY)

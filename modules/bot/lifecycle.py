@@ -121,17 +121,17 @@ class LifecycleMixin(BotBase):
 
             print(
 
-                f"Ctrl+S/+A a cada "
+                f"Ctrl+W/A/S/D a cada "
 
                 f"{cfg.GATUNO_INTERVAL_MIN:g}-{cfg.GATUNO_INTERVAL_MAX:g}s, "
 
-                f"depois E em at├® {cfg.GATUNO_AFTER_CTRL_DELAY_MAX * 1000:g}ms."
+                f"depois E em atǸ {cfg.GATUNO_AFTER_CTRL_DELAY_MAX * 1000:g}ms."
 
             )
 
             print(
 
-                f"Em seguida, E mais {cfg.GATUNO_EXTRA_KEY_PRESSES_MAX} vezes, "
+                f"Em seguida, E mais {cfg.GATUNO_EXTRA_KEY_PRESSES_MIN}-{cfg.GATUNO_EXTRA_KEY_PRESSES_MAX} vezes, "
 
                 f"com {cfg.GATUNO_EXTRA_KEY_DELAY_MIN * 1000:g}-"
 
@@ -139,9 +139,15 @@ class LifecycleMixin(BotBase):
 
             )
 
+            print(
+
+                f"Se o BattleMenu ficar com inimigo por {cfg.GATUNO_ENEMY_ALERT_WAIT_MIN:g}-{cfg.GATUNO_ENEMY_ALERT_WAIT_MAX:g}s, "
+
+                "o Gatuno pausa e envia mensagem + print (alt+tab/colar).",
+
+            )
+
             return
-
-
 
         if self.mode_config.key.value == "bobby_fischer":
 

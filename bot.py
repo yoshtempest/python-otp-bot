@@ -67,6 +67,8 @@ class Bot(
         self.honrado_next_key_at = 0.0
         self.honrado_next_point_at = 0.0
         self.gatuno_next_combo_at = 0.0
+        self.gatuno_enemy_seen_at = 0.0
+        self.gatuno_enemy_alert_after = 0.0
         self.bobby_next_detect_at = 0.0
         self.bobby_template = None
         self.bobby_template_warned = False

@@ -37,6 +37,8 @@ class BotAttrs:
     honrado_next_key_at: float
     honrado_next_point_at: float
     gatuno_next_combo_at: float
+    gatuno_enemy_seen_at: float
+    gatuno_enemy_alert_after: float
     bobby_next_detect_at: float
     bobby_template: np.ndarray | None
     bobby_template_warned: bool

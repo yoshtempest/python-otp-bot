@@ -79,11 +79,11 @@ def print_screen():
 #     pyautogui.moveTo(ocean_position)
 #     pyautogui.click()
 
-def close_game():
-    pyautogui.moveTo(1892, 8)
-    pyautogui.click()
-    pyautogui.moveTo(832, 577)
-    pyautogui.click()
+# def close_game():
+#     pyautogui.moveTo(1892, 8)
+#     pyautogui.click()
+#     pyautogui.moveTo(832, 577)
+#     pyautogui.click()
 
-def turn_off():
-    os.system('shutdown /s /t 1')
+# def turn_off():
+#     os.system('shutdown /s /t 1')

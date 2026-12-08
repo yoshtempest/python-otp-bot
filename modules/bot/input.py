@@ -40,6 +40,8 @@ class InputMixin(BotBase):
         elif self.mode is BotMode.GATUNO:
             self.state = State.GATUNO
             self.gatuno_next_combo_at = 0.0
+            self.gatuno_enemy_seen_at = 0.0
+            self.gatuno_enemy_alert_after = 0.0
         elif self.mode is BotMode.BOBBY_FISCHER:
             self.state = State.BOBBY_FISCHER
             self.gatuno_next_combo_at = 0.0
