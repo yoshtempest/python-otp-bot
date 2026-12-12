@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from modules.gui.base import EditableState, GuiBase
 from modules.gui.tk import ttk
-from modules.mimic import list_recordings
+from modules.mimic.storage import list_recordings
 
 
 class MimicMixin(GuiBase):

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import config as cfg
-from modules.mimic import list_recordings
+from modules.mimic.storage import list_recordings
 from server.controller.errors import ControllerError
 
 

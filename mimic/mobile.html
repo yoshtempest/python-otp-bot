@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#080b12" />
+    <title>Mímico Mobile</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #080b12;
+        --card: rgba(17, 24, 39, 0.86);
+        --border: #243044;
+        --text: #e5edf7;
+        --muted: #94a3b8;
+        --accent: #38e1a2;
+        --danger: #ff6b7a;
+        --amber: #f5b74e;
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(900px 500px at 15% -10%, rgba(56, 225, 162, 0.14), transparent 60%),
+          radial-gradient(700px 400px at 100% 10%, rgba(96, 165, 250, 0.1), transparent 55%),
+          var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 18px 14px calc(24px + env(safe-area-inset-bottom));
+      }
+
+      header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 2px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        letter-spacing: -0.03em;
+      }
+
+      h2 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      header p,
+      .muted,
+      .note {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .card {
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+        backdrop-filter: blur(8px);
+      }
+
+      .pill {
+        flex: none;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.08);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pill.ok {
+        border-color: rgba(56, 225, 162, 0.35);
+        background: rgba(56, 225, 162, 0.12);
+        color: var(--accent);
+      }
+
+      .pill.bad {
+        border-color: rgba(255, 107, 122, 0.35);
+        background: rgba(255, 107, 122, 0.12);
+        color: var(--danger);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      button {
+        flex: 1 1 150px;
+        min-height: 48px;
+        padding: 10px 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: rgba(148, 163, 184, 0.08);
+        color: var(--text);
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      }
+
+      button:not(:disabled):active {
+        transform: scale(0.985);
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      button.primary {
+        border-color: rgba(56, 225, 162, 0.45);
+        background: rgba(56, 225, 162, 0.14);
+        color: #b6f5dd;
+      }
+
+      button.danger {
+        border-color: rgba(255, 107, 122, 0.35);
+        background: rgba(255, 107, 122, 0.1);
+        color: #ffb3ba;
+      }
+
+      button.ghost {
+        flex: 0 0 auto;
+        min-width: 110px;
+      }
+
+      select {
+        width: 100%;
+        min-height: 48px;
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        outline: none;
+        background: rgba(5, 8, 14, 0.6);
+        color: var(--text);
+        font: inherit;
+      }
+
+      select:focus {
+        border-color: rgba(56, 225, 162, 0.5);
+        box-shadow: 0 0 0 3px rgba(56, 225, 162, 0.12);
+      }
+
+      #status {
+        margin-top: 10px;
+      }
+
+      pre {
+        max-height: 40vh;
+        margin: 0;
+        padding: 12px;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: rgba(5, 8, 14, 0.6);
+        color: #b9c7da;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      code {
+        padding: 1px 5px;
+        border-radius: 6px;
+        background: rgba(148, 163, 184, 0.12);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 12px;
+      }
+
+      ol {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .note {
+        padding: 0 4px;
+        text-align: center;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Mímico Mobile</h1>
+          <p>Grave e reproduza toques no Android via ADB.</p>
+        </div>
+        <span id="adb" class="pill">ADB…</span>
+      </header>
+
+      <section class="card" id="setup" hidden>
+        <h2>Conecte o ADB</h2>
+        <ol>
+          <li>Instale o Termux (F-Droid): <code>pkg install python android-tools</code></li>
+          <li>Ative <strong>Depuração sem fio</strong> nas opções de desenvolvedor.</li>
+          <li>
+            No Termux:
+            <code>adb pair 127.0.0.1:PORTA CÓDIGO</code> e
+            <code>adb connect 127.0.0.1:PORTA</code>
+          </li>
+          <li>Confira com <code>adb devices</code>.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <button type="button" id="record" class="primary">Gravar</button>
+          <button type="button" id="play">Reproduzir</button>
+        </div>
+        <select id="recordings" aria-label="Gravações disponíveis">
+          <option value="">Nenhuma gravação ainda</option>
+        </select>
+        <div class="row">
+          <button type="button" id="stop" class="danger" disabled>Parar</button>
+          <button type="button" id="refresh" class="ghost">Atualizar</button>
+        </div>
+        <p id="status" class="muted">Pronto.</p>
+      </section>
+
+      <section class="card">
+        <h2>Log</h2>
+        <pre id="log"></pre>
+      </section>
+
+      <p class="note">
+        O ADB reproduz um toque por vez: multitouch não é fiel. Use
+        <code>termux-wake-lock</code> durante a gravação.
+      </p>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+      let busy = false
+      let lastState = null
+      let selected = ''
+
+      function setStatus(text) {
+        $('status').textContent = text
+      }
+
+      async function request(path, body) {
+        const options = { method: 'POST' }
+        if (body !== undefined) {
+          options.headers = { 'Content-Type': 'application/json' }
+          options.body = JSON.stringify(body)
+        }
+        const response = await fetch(path, options)
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(data.detail || `Erro ${response.status}`)
+        return data
+      }
+
+      function render(state) {
+        lastState = state
+        const adb = $('adb')
+        adb.textContent = state.adb ? 'ADB conectado' : 'ADB desconectado'
+        adb.className = `pill ${state.adb ? 'ok' : 'bad'}`
+        $('setup').hidden = Boolean(state.adb)
+
+        const names = state.recordings || []
+        if (!names.includes(selected)) selected = names[0] || ''
+        const select = $('recordings')
+        const current = Array.from(select.options).map((option) => option.value)
+        if (current.join('|') !== names.join('|')) {
+          select.innerHTML = ''
+          if (!names.length) {
+            const option = document.createElement('option')
+            option.value = ''
+            option.textContent = 'Nenhuma gravação ainda'
+            select.append(option)
+          } else {
+            for (const name of names) {
+              const option = document.createElement('option')
+              option.value = name
+              option.textContent = name
+              select.append(option)
+            }
+          }
+        }
+        select.value = selected
+        select.disabled = busy || !names.length
+
+        $('record').textContent = state.recording ? 'Parar gravação' : 'Gravar'
+        $('record').disabled = busy || Boolean(state.playing)
+        $('play').textContent = state.playing ? 'Reproduzindo…' : 'Reproduzir'
+        $('play').disabled = busy || Boolean(state.recording) || !names.length
+        $('stop').disabled = busy || (!state.recording && !state.playing)
+        if (!busy) {
+          setStatus(
+            state.recording
+              ? 'Gravando toques e teclas…'
+              : state.playing
+                ? 'Reproduzindo a gravação…'
+                : 'Pronto.',
+          )
+        }
+
+        const log = $('log')
+        const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8
+        log.textContent = state.log || ''
+        if (stick) log.scrollTop = log.scrollHeight
+      }
+
+      async function refresh() {
+        try {
+          const response = await fetch('/api/state', { cache: 'no-store' })
+          if (response.ok) render(await response.json())
+        } catch {
+          // servidor ainda subindo
+        }
+      }
+
+      async function run(path, body) {
+        if (busy) return
+        busy = true
+        setStatus('Executando…')
+        if (lastState) render(lastState)
+        try {
+          render(await request(path, body))
+        } catch (error) {
+          setStatus(error.message)
+        } finally {
+          busy = false
+          await refresh()
+        }
+      }
+
+      $('record').addEventListener('click', () => {
+        run(lastState && lastState.recording ? '/api/record/stop' : '/api/record/start')
+      })
+      $('play').addEventListener('click', () => {
+        run('/api/play', { recording: $('recordings').value })
+      })
+      $('stop').addEventListener('click', () => run('/api/stop'))
+      $('refresh').addEventListener('click', refresh)
+      $('recordings').addEventListener('change', (event) => {
+        selected = event.target.value
+      })
+
+      setInterval(refresh, 1200)
+      refresh()
+    </script>
+  </body>
+</html>

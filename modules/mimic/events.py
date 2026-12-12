@@ -55,9 +55,7 @@ def event_is_ignored(event: dict[str, Any]) -> bool:
     if event.get("type") != "key":
         return False
     key = event.get("key") or {}
-    if key.get("kind") == "special" and key.get("value") in ("f6", "esc"):
-        return True
-    return False
+    return key.get("kind") == "special" and key.get("value") in ("f6", "esc")
 
 
 def execute_event(

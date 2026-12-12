@@ -198,6 +198,46 @@ atraso em milissegundos). F6 e ESC não entram na gravação, para não acionare
 próprio bot durante a reprodução. O mímico não usa calibração, loot nem leitura
 de tela.
 
+### Mímico no Android (Termux + ADB)
+
+O núcleo do bot usa bibliotecas do Windows (`pynput`, `pyautogui`, `mss`), então
+o `web_server.py` completo não roda no Termux. O modo Mímico tem um servidor
+mobile próprio, feito só com a biblioteca padrão do Python e o `adb`:
+
+1. Instale o **Termux** (F-Droid) e rode:
+
+   ```bash
+   pkg install python android-tools
+   ```
+
+2. Ative **Depuração sem fio** nas opções de desenvolvedor do Android.
+3. Conecte o adb ao próprio celular:
+
+   ```bash
+   adb pair 127.0.0.1:PORTA_DE_PAREAMENTO CÓDIGO
+   adb connect 127.0.0.1:PORTA_DE_CONEXÃO
+   adb devices
+   ```
+
+   Aceite o pedido de autorização que aparece na tela.
+
+4. No repositório, inicie o servidor mobile:
+
+   ```bash
+   python web_server.py --mobile-mimic
+   # ou: python mimic/mobile.py
+   ```
+
+5. Abra `http://127.0.0.1:8765` no navegador do celular, escolha **Gravar** ou
+   uma gravação e **Reproduzir**. Ao gravar, há uma contagem de 3 segundos para
+   você trocar para o jogo; o toque no botão **Parar** é descartado da gravação.
+
+A gravação usa `getevent` e a reprodução usa `input tap/swipe/keyevent`. O ADB
+reproduz **um toque por vez**, então multitouch não é fiel, e os tempos podem
+variar. Use `termux-wake-lock` para o Android não suspender o Termux durante a
+gravação. Se houver mais de um touchscreen, defina `MIMIC_TOUCH_DEVICE`; para
+escolher outro executável/ dispositivo, use `MIMIC_ADB` e `MIMIC_ADB_SERIAL`.
+
 ### Teclas de ataque na interface
 
 Na seção **Teclas de ataque** da janela, digite uma ou mais teclas separadas
@@ -276,6 +316,9 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |
 | `modules/mimic/storage.py` | lista, lê e salva gravações em `mimic/recordings/` |
 | `modules/mimic/events.py` | serialização das teclas/botões e execução de um evento |
+| `modules/mimic/android.py` | gravação (`getevent`) e reprodução (`input`) via ADB no Android |
+| `mimic/mobile.py` | servidor HTTP do Mímico para Termux, sem pynput/FastAPI |
+| `mimic/mobile.html` | página mobile de gravar/reproduzir |
 | `modules/bobby/positions.py` | chaves e leitura das posições salvas |
 | `modules/bobby/solver.py` | rotação, casamento e escolha dos três pares |
 | `bobby_calibrate.py` | assistente de primeira execução do BobbyFischer |

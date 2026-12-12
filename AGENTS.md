@@ -97,6 +97,8 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `modules/bot/mimic_mode.py` | modo Mímico: gravação/reprodução no ciclo do bot |
 | `modules/mimic/` | gravação, reprodução e armazenamento das sequências do Mímico |
 | `modules/gui/mimic.py` | controles do Mímico na janela Tk |
+| `mimic/mobile.py` | Mímico no Android via Termux + ADB (sem interface desktop) |
+| `modules/mimic/android.py` | backend ADB: `getevent` para gravar e `input` para reproduzir |
 | `modules/capture/` | `ScreenCapture`, visão, templates e debug |
 | `modules/death/` | BattleMenu, OCR, barra de vida e decisão |
 | `modules/tracker/` | seleção/rastreamento do inimigo |

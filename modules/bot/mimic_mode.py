@@ -5,13 +5,9 @@ from __future__ import annotations
 from modules.bot.base import BotBase
 from modules.bot.modes import BotMode
 from modules.bot.states import State
-from modules.mimic import (
-    MimicPlayer,
-    MimicRecorder,
-    load_recording,
-    recording_path,
-    save_recording,
-)
+from modules.mimic.player import MimicPlayer
+from modules.mimic.recorder import MimicRecorder
+from modules.mimic.storage import load_recording, recording_path, save_recording
 
 
 class MimicModeMixin(BotBase):
@@ -53,7 +49,7 @@ class MimicModeMixin(BotBase):
             return
         try:
             events = load_recording(name)
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, TypeError) as exc:
             print(f"\n[Mímico] Falha ao abrir {name}: {exc}")
             self._pause()
             return

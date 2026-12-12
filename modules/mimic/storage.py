@@ -43,7 +43,7 @@ def load_recording(name: str) -> list[dict[str, Any]]:
     path = recording_path(name)
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, list):
-        raise ValueError("A gravação não contém uma lista de eventos.")
+        raise TypeError("A gravação não contém uma lista de eventos.")
     return [event for event in data if isinstance(event, dict)]
 
 

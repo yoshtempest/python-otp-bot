@@ -10,7 +10,7 @@ from typing import Any
 import config as cfg
 from modules.attack_keys import normalize_keys
 from modules.bot.modes import DEFAULT_MODE, BotMode, ModeConfig, available_modes
-from modules.mimic import list_recordings
+from modules.mimic.storage import list_recordings
 from server.calibration_service import CalibrationService
 from server.controller.actions import ActionsMixin
 from server.controller.mimic import MimicMixin
