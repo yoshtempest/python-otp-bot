@@ -99,6 +99,7 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `modules/gui/mimic.py` | controles do Mímico na janela Tk |
 | `mimic/mobile.py` | Mímico no Android via Termux + ADB (sem interface desktop) |
 | `modules/mimic/android.py` | backend ADB: `getevent` para gravar e `input` para reproduzir |
+| `android/` | APK nativo do Mímico: acessibilidade, gravação, reprodução e controles flutuantes |
 | `modules/capture/` | `ScreenCapture`, visão, templates e debug |
 | `modules/death/` | BattleMenu, OCR, barra de vida e decisão |
 | `modules/tracker/` | seleção/rastreamento do inimigo |

@@ -198,7 +198,15 @@ atraso em milissegundos). F6 e ESC não entram na gravação, para não acionare
 próprio bot durante a reprodução. O mímico não usa calibração, loot nem leitura
 de tela.
 
-### Mímico no Android (Termux + ADB)
+### Mímico no Android (APK nativo)
+
+O `android/` traz um app nativo em Kotlin + Jetpack Compose que dispensa Termux
+e ADB: instale o APK, conceda acessibilidade, sobreposição e notificações, e use
+os controles flutuantes sobre o jogo. A gravação exige Android 14+; a reprodução
+funciona a partir do Android 8. Para compilar e ver os detalhes, consulte
+`android/README.md`.
+
+### Alternativa: Termux + ADB
 
 O núcleo do bot usa bibliotecas do Windows (`pynput`, `pyautogui`, `mss`), então
 o `web_server.py` completo não roda no Termux. O modo Mímico tem um servidor
@@ -599,6 +607,7 @@ server/                     estado do bot, calibração e WebSocket
 web/                        interface React (Vite)
 mimic/                      gravações e app de console do Mímico
 modules/mimic/              gravação/reprodução compartilhada pelo Mímico
+android/                    APK nativo do Mímico (Kotlin + Compose)
 bot.py                      montagem e F6/ESC
 config.py                   todos os parâmetros ajustáveis
 calibrate.py                captura de templates
