@@ -54,7 +54,7 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há sete modos:
+Há oito modos:
 
 | Modo | O que faz |
 | --- | --- |
@@ -65,6 +65,7 @@ Há sete modos:
 | **O mais honrado** | Como o Capture, mas com intervalos irregulares (±50ms), clique variando até 10px e ordem dos pontos sorteada a cada rodada (todos uma vez, sem repetir combinações); pressiona somente `Z`. |
 | **Gatuno** | A cada 0,5-1s pressiona Ctrl+S, Ctrl+A, Ctrl+W ou Ctrl+D, depois E (até 50ms) e mais 2 a 5 E (aleatório) com 0-100ms entre cada. Somente teclado. |
 | **BobbyFischer** | Roda o Gatuno enquanto observa a tela; ao detectar `inicio_captcha`, pausa o Gatuno, pareia as 3 imagens superiores com as 3 inferiores, clica em cada par e confirma. |
+| **Mímico** | Grava seus movimentos de mouse/teclado ou reproduz uma gravação escolhida. F6 inicia e pausa; ao pausar uma gravação, ela é salva. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -184,6 +185,19 @@ tenta de novo alguns segundos depois. O template do `inicio_captcha` e os
 limites ficam em `config.py` (`BOBBY_*`). A lógica de casamento está em
 `modules/bobby/` e o comportamento do modo em `modules/bot/bobby_mode.py`.
 
+### Modo Mímico
+
+Grava e reproduz exatamente o que você faz com mouse e teclado. Na interface
+React (ou na janela Tk), escolha **Mímico**, selecione **Gravar** ou
+**Reproduzir** e, se for reproduzir, uma gravação da lista. Depois clique em
+**Iniciar bot** e pressione **F6** para começar. F6 de novo pausa: ao pausar uma
+gravação em andamento, ela é salva automaticamente.
+
+As gravações ficam em `mimic/recordings/` como JSON (lista de eventos com o
+atraso em milissegundos). F6 e ESC não entram na gravação, para não acionarem o
+próprio bot durante a reprodução. O mímico não usa calibração, loot nem leitura
+de tela.
+
 ### Teclas de ataque na interface
 
 Na seção **Teclas de ataque** da janela, digite uma ou mais teclas separadas
@@ -241,6 +255,7 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/gui/layout.py` | widgets: modos, botões, status e log |
 | `modules/gui/log.py` | fila de prints, redirecionamento do stdout e área de log |
 | `modules/gui/runner.py` | thread do bot, eventos, overlay e botões iniciar/parar |
+| `modules/gui/mimic.py` | escolha de gravar/reproduzir e lista de gravações no Tk |
 | `modules/gui/app.py` | composição final de `BotApp` |
 | `interface.py` | ponto de entrada da calibração (reexporta `CalibratorApp` e `main`) |
 | `modules/calibration_ui/fields.py` | campos medidos, textos das opções e exemplos obrigatórios |
@@ -256,6 +271,11 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/lifecycle.py` | listeners, console e loop principal |
 | `modules/bot/gatuno_mode.py` | ciclo de teclas do Gatuno |
 | `modules/bot/bobby_mode.py` | Gatuno + detecção e resolução do captcha |
+| `modules/bot/mimic_mode.py` | gravação/reprodução ligada ao F6 do bot |
+| `modules/mimic/recorder.py` | escuta global de mouse/teclado durante a gravação |
+| `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |
+| `modules/mimic/storage.py` | lista, lê e salva gravações em `mimic/recordings/` |
+| `modules/mimic/events.py` | serialização das teclas/botões e execução de um evento |
 | `modules/bobby/positions.py` | chaves e leitura das posições salvas |
 | `modules/bobby/solver.py` | rotação, casamento e escolha dos três pares |
 | `bobby_calibrate.py` | assistente de primeira execução do BobbyFischer |
@@ -534,6 +554,8 @@ mesma resolução/escala do Windows e refaça os 3 pontos em `python interface.p
 web_server.py               API + interface React (FastAPI/uvicorn)
 server/                     estado do bot, calibração e WebSocket
 web/                        interface React (Vite)
+mimic/                      gravações e app de console do Mímico
+modules/mimic/              gravação/reprodução compartilhada pelo Mímico
 bot.py                      montagem e F6/ESC
 config.py                   todos os parâmetros ajustáveis
 calibrate.py                captura de templates

@@ -1,6 +1,7 @@
 import LogPanel from '../LogPanel'
 import ControlsCard from './ControlsCard'
 import KeysCard from './KeysCard'
+import MimicCard from './MimicCard'
 import ModeCard from './ModeCard'
 import PointsCard from './PointsCard'
 import styles from './styles.module.css'
@@ -11,6 +12,7 @@ export default function ControlPanel({
   onSelectMode,
   onAddKeys,
   onRemoveKey,
+  onSetMimic,
   onPickPoint,
   onRemovePoint,
   onStart,
@@ -20,10 +22,17 @@ export default function ControlPanel({
   connected,
   onClearLog,
   onOpenCalibration,
+  onRefresh,
 }) {
   return (
     <div className={styles.controlView}>
       <ModeCard state={state} busy={busy} onSelectMode={onSelectMode} />
+      <MimicCard
+        state={state}
+        busy={busy}
+        onSetMimic={onSetMimic}
+        onRefresh={onRefresh}
+      />
       <div className={styles.triGrid}>
         <KeysCard
           state={state}

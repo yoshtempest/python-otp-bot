@@ -21,6 +21,7 @@ class BotMode(str, Enum):
     HONRADO = "honrado"
     GATUNO = "gatuno"
     BOBBY_FISCHER = "bobby_fischer"
+    MIMIC = "mimic"
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,7 @@ class ModeConfig:
     detect_death: bool     # procure "Loot of" e barra de vida
     track_bar_movement: bool  # corrige a posição pelo movimento da barra
     show_target: bool      # desenha o marcador do alvo na tela
+    records_input: bool = False  # grava/reproduz mouse e teclado (modo Mímico)
 
 
 # Toda interface lê esta tabela: basta adicionar uma entrada aqui para que um
@@ -132,6 +134,21 @@ MODES: dict[BotMode, ModeConfig] = {
         detect_death=False,
         track_bar_movement=False,
         show_target=False,
+    ),
+    BotMode.MIMIC: ModeConfig(
+        key=BotMode.MIMIC,
+        label="Mímico (gravar/reproduzir)",
+        description=(
+            "Grava seus movimentos de mouse e teclado ou reproduz uma "
+            "gravação escolhida. F6 inicia e pausa; ESC encerra."
+        ),
+        uses_mouse=False,
+        uses_clicks=False,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+        records_input=True,
     ),
 }
 

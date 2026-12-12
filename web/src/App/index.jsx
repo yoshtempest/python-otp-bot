@@ -55,6 +55,7 @@ export default function App() {
             onSelectMode={actions.selectMode}
             onAddKeys={actions.addKeys}
             onRemoveKey={actions.removeKey}
+            onSetMimic={actions.setMimic}
             onPickPoint={actions.pickPoint}
             onRemovePoint={actions.removePoint}
             onStart={actions.start}
@@ -64,6 +65,7 @@ export default function App() {
             connected={connection === 'online'}
             onClearLog={() => app.setLogText('')}
             onOpenCalibration={() => app.setTab('calibration')}
+            onRefresh={app.refresh}
           />
         ) : (
           <CalibrationPanel

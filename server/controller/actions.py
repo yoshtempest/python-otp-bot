@@ -41,7 +41,16 @@ class ActionsMixin:
             mode = self.selected_mode
             config = mode_config(mode)
             apply_to_config(cfg)  # relê calibration.json
-            bot = Bot(mode=mode, attack_keys=tuple(self.attack_keys), capture_points=tuple(self.capture_points))
+            mimic = self.mimic_payload() if mode is BotMode.MIMIC else None
+            if mimic is not None and mimic["action"] == "play" and not mimic["recording"]:
+                raise ControllerError("Escolha uma gravação do mímico para reproduzir.")
+            bot = Bot(
+                mode=mode,
+                attack_keys=tuple(self.attack_keys),
+                capture_points=tuple(self.capture_points),
+                mimic_action=mimic["action"] if mimic else self.mimic_action,
+                mimic_recording=mimic["recording"] if mimic else self.mimic_recording,
+            )
             bot.on_event = self._on_bot_event
             self.bot = bot
             if config.show_target:

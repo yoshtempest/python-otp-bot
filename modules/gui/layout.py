@@ -46,6 +46,7 @@ class LayoutMixin(GuiBase):
         self._build_modes(self.content_frame)
         self._build_keys(self.content_frame)
         self._build_capture_points(self.content_frame)
+        self._build_mimic(self.content_frame)
         self._build_controls(self.content_frame)
         self._build_log(self.content_frame)
         self._log_current_keys()  # a widget de log já existe neste ponto

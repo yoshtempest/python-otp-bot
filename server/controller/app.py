@@ -10,8 +10,10 @@ from typing import Any
 import config as cfg
 from modules.attack_keys import normalize_keys
 from modules.bot.modes import DEFAULT_MODE, BotMode, ModeConfig, available_modes
+from modules.mimic import list_recordings
 from server.calibration_service import CalibrationService
 from server.controller.actions import ActionsMixin
+from server.controller.mimic import MimicMixin
 from server.controller.points import PointsMixin
 from server.controller.runtime import RuntimeMixin
 from server.controller.state import StateMixin
@@ -19,7 +21,9 @@ from server.controller.watch import WatchMixin
 from server.overlay import ThreadedOverlay
 
 
-class AppController(StateMixin, WatchMixin, ActionsMixin, PointsMixin, RuntimeMixin):
+class AppController(
+    StateMixin, WatchMixin, ActionsMixin, PointsMixin, MimicMixin, RuntimeMixin
+):
     """Guarda escolhas da tela, executa o bot e publica o log em tempo real."""
 
     def __init__(self) -> None:
@@ -34,6 +38,9 @@ class AppController(StateMixin, WatchMixin, ActionsMixin, PointsMixin, RuntimeMi
         self.selected_mode: BotMode = DEFAULT_MODE
         self.attack_keys: list[str] = normalize_keys(cfg.ATTACK_KEYS)
         self.capture_points: list[tuple[int, int]] = self._load_capture_points()
+        self.mimic_action: str = str(cfg.MIMIC_DEFAULT_ACTION)
+        recordings = list_recordings()
+        self.mimic_recording: str | None = recordings[0] if recordings else None
 
         self.bot = None
         self.thread: threading.Thread | None = None

@@ -13,6 +13,11 @@ class KeysPayload(BaseModel):
     keys: list[str] = Field(default_factory=list)
 
 
+class MimicPayload(BaseModel):
+    action: str = "record"
+    recording: str | None = None
+
+
 class KeyPayload(BaseModel):
     key: str
 

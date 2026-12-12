@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numpy as np
 from pynput import keyboard as pynput_keyboard
@@ -16,6 +17,10 @@ from modules.death.detector import DeathDetector
 from modules.loot.collector import LootCollector
 from modules.loot.detector import LootDetector, LootPanel
 from modules.tracker.tracker import MouseTracker
+
+if TYPE_CHECKING:
+    from modules.mimic.player import MimicPlayer
+    from modules.mimic.recorder import MimicRecorder
 
 
 class BotAttrs:
@@ -46,6 +51,11 @@ class BotAttrs:
     bobby_no_captcha_template_warned: bool
     bobby_with_captcha_template: np.ndarray | None
     bobby_with_captcha_template_warned: bool
+    mimic_action: str
+    mimic_recording: str | None
+    _mimic_started: bool
+    _mimic_recorder: MimicRecorder | None
+    _mimic_player: MimicPlayer | None
     on_event: Callable[[str, object], None] | None
     _panel: LootPanel | None
     _mouse_before_loot: Point | None

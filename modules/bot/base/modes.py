@@ -36,6 +36,12 @@ class BotModesBase(BotAttrs):
 
         raise NotImplementedError
 
+    def _handle_mimic(self) -> None:
+
+        """Executa um passo do modo Mímico."""
+
+        raise NotImplementedError
+
 
 
     #fluxo do loot

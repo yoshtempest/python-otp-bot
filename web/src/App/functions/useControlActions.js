@@ -18,6 +18,11 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     run('keys', () => api.setAttackKeys(state.attack_keys.filter((item) => item !== key)), null)
   }, [run, state])
 
+  const setMimic = useCallback((action, recording) => {
+    if (!state || state.status.running) return
+    run('mimic', () => api.setMimic(action, recording))
+  }, [run, state])
+
   const pickPoint = useCallback(async () => {
     setHint('Clique no local desejado na tela. O navegador será minimizado e volta logo após o clique.')
     await wait(900)
@@ -50,5 +55,5 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     if (result) showToast(result.status.active ? 'Bot ativado.' : 'Bot pausado.', 'success')
   }, [run, showToast])
 
-  return { selectMode, addKeys, removeKey, pickPoint, removePoint, start, stop, toggle }
+  return { selectMode, addKeys, removeKey, setMimic, pickPoint, removePoint, start, stop, toggle }
 }

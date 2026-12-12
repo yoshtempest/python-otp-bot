@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException
 
-from server.api.models import KeysPayload, ModePayload
+from server.api.models import KeysPayload, MimicPayload, ModePayload
 from server.controller import AppController, ControllerError
 
 
@@ -28,6 +28,13 @@ def register_bot_routes(app: FastAPI, controller: AppController) -> None:
     def set_attack_keys(payload: KeysPayload):
         try:
             return controller.set_attack_keys(payload.keys)
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.put("/api/mimic")
+    def set_mimic(payload: MimicPayload):
+        try:
+            return controller.set_mimic(payload.action, payload.recording)
         except ControllerError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 

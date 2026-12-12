@@ -14,3 +14,4 @@ class State(str, Enum):
     HONRADO = "o mais honrado"
     GATUNO = "gatuno"
     BOBBY_FISCHER = "bobby fischer"
+    MIMIC = "mímico"

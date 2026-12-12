@@ -47,6 +47,9 @@ class InputMixin(BotBase):
             self.gatuno_next_combo_at = 0.0
             self.bobby_next_detect_at = 0.0
             self.bobby_template_warned = False
+        elif self.mode is BotMode.MIMIC:
+            self.state = State.MIMIC
+            self._mimic_started = False
         elif self.state is not State.COMBAT:
             # Bot foi pausado no meio do loot: volta com estado limpo.
             self._finish_loot()
@@ -59,6 +62,8 @@ class InputMixin(BotBase):
         """Pausa o bot e avisa o usuário no log."""
         self.running.clear()
         self.tracker.set_enabled(False)
+        if self.mode is BotMode.MIMIC:
+            self._mimic_stop()
 
     def click(self, point: Point, button: str) -> None:
         """Clique sintético; o tracker ignora o evento gerado por ele."""

@@ -424,6 +424,53 @@
   color: #ff9aa4;
 }
 
+.mimicActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mimicAction {
+  flex: 1;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.mimicActionSelected {
+  border-color: rgba(56, 225, 162, 0.45);
+  background: rgba(56, 225, 162, 0.12);
+  color: #9deacd;
+}
+
+.mimicRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mimicSelect {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(5, 8, 14, 0.55);
+  color: var(--text);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mimicSelect:focus {
+  border-color: rgba(56, 225, 162, 0.5);
+  box-shadow: 0 0 0 3px rgba(56, 225, 162, 0.1);
+}
+
+.mimicSelect:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 1120px) {
   .triGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

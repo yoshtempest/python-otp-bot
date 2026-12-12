@@ -19,7 +19,7 @@ class StateMixin:
             return {
                 "modes": [
                     {"key": m.key.value, "label": m.label, "description": m.description,
-                     "capabilities": {"mouse": m.uses_mouse, "clicks": m.uses_clicks, "loot": m.uses_loot, "death": m.detect_death, "target": m.show_target}}
+                     "capabilities": {"mouse": m.uses_mouse, "clicks": m.uses_clicks, "loot": m.uses_loot, "death": m.detect_death, "target": m.show_target, "mimic": m.records_input}}
                     for m in self.modes
                 ],
                 "selected_mode": self.selected_mode.value,
@@ -27,6 +27,7 @@ class StateMixin:
                 "capture_points": [list(point) for point in self.capture_points],
                 "capture_points_max": int(cfg.CAPTURE_POINTS_MAX),
                 "capture_points_file": str(cfg.CAPTURE_POINTS_FILE),
+                "mimic": self.mimic_payload(),
                 "status": {"running": running, "active": active, "paused": running and not active, "text": status_text},
                 "calibration": self.calibration.summary(),
             }

@@ -1,0 +1,90 @@
+"""Reprodução das sequências gravadas pelo mímico."""
+
+from __future__ import annotations
+
+import threading
+import time
+from collections.abc import Callable
+from typing import Any
+
+from pynput import keyboard as pynput_keyboard
+from pynput import mouse as pynput_mouse
+
+import config as cfg
+from modules.mimic.events import execute_event
+
+
+class MimicPlayer:
+    """Executa os eventos respeitando os atrasos gravados."""
+
+    def __init__(
+        self,
+        events: list[dict[str, Any]],
+        should_continue: Callable[[], bool],
+        on_finished: Callable[[bool], None] | None = None,
+    ) -> None:
+        self._events = list(events)
+        self._should_continue = should_continue
+        self._on_finished = on_finished
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        """Inicia a reprodução em uma thread separada."""
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._thread = threading.Thread(
+            target=self._run,
+            name="mimic-player",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def stop(self, timeout: float | None = None) -> None:
+        """Pede para a reprodução parar e espera a thread sair."""
+        self._stop.set()
+        thread = self._thread
+        if thread is not None and thread.is_alive():
+            thread.join(
+                timeout=cfg.MIMIC_PLAYER_JOIN_TIMEOUT
+                if timeout is None
+                else timeout
+            )
+
+    def _can_continue(self) -> bool:
+        return not self._stop.is_set() and self._should_continue()
+
+    def _wait(self, seconds: float) -> bool:
+        end = time.perf_counter() + max(0.0, seconds)
+        while True:
+            if not self._can_continue():
+                return False
+            remaining = end - time.perf_counter()
+            if remaining <= 0:
+                return True
+            time.sleep(min(remaining, cfg.MIMIC_WAIT_SLICE))
+
+    def _run(self) -> None:
+        mouse_controller = pynput_mouse.Controller()
+        keyboard_controller = pynput_keyboard.Controller()
+        target_time = time.perf_counter()
+        finished = False
+
+        try:
+            print("\n[Mímico] Reproduzindo sequência...")
+            for event in self._events:
+                if not self._can_continue():
+                    break
+                target_time += float(event.get("delay", 0.0)) / 1000
+                if not self._wait(target_time - time.perf_counter()):
+                    break
+                execute_event(event, mouse_controller, keyboard_controller)
+            else:
+                finished = True
+        except Exception as exc:  # noqa: BLE001 - entrada do sistema pode falhar
+            print(f"\n[Mímico] Erro na reprodução: {exc}")
+        finally:
+            if not self._stop.is_set() and self._on_finished is not None:
+                self._on_finished(finished)
+            elif not finished:
+                print("[Mímico] Reprodução interrompida.")

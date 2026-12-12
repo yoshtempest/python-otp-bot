@@ -14,17 +14,22 @@ from modules.gui.capture_points import CapturePointsMixin
 from modules.gui.keys import KeysMixin
 from modules.gui.layout import LayoutMixin
 from modules.gui.log import LogMixin
+from modules.gui.mimic import MimicMixin
 from modules.gui.runner import RunnerMixin
 from modules.gui.tk import tk
 
 
-class BotApp(LayoutMixin, RunnerMixin, KeysMixin, CapturePointsMixin, LogMixin, GuiBase):
+class BotApp(
+    LayoutMixin, RunnerMixin, KeysMixin, CapturePointsMixin, MimicMixin, LogMixin, GuiBase
+):
     """Janela única: layout + log + execução do bot."""
 
     def __init__(self) -> None:
         """Cria a janela, os widgets e o relógio de atualização."""
         self.root = tk.Tk()
         self.selected = tk.StringVar(value=DEFAULT_MODE.value)
+        self.mimic_action = tk.StringVar(value=cfg.MIMIC_DEFAULT_ACTION)
+        self.mimic_recording = tk.StringVar(value="")
 
         self.bot = None
         self.thread = None
@@ -34,6 +39,7 @@ class BotApp(LayoutMixin, RunnerMixin, KeysMixin, CapturePointsMixin, LogMixin, 
         self._keys_widgets_state = None
         self.capture_points = []
         self._capture_widgets_state = None
+        self._mimic_widgets_state = None
         self._capturing_point = False
         self._capture_listener = None
         self.fullscreen = False
@@ -43,6 +49,7 @@ class BotApp(LayoutMixin, RunnerMixin, KeysMixin, CapturePointsMixin, LogMixin, 
         self.capture_points = self._load_capture_points()
         self._refresh_capture_list()
         self._log_current_capture_points()
+        self._refresh_mimic_list()
         self.root.bind("<F11>", lambda _e: self._toggle_fullscreen())
         self.root.bind("<Escape>", self._exit_fullscreen)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)

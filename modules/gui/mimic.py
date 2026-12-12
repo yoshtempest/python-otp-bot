@@ -1,0 +1,70 @@
+"""Controles do modo Mímico na janela Tk."""
+
+from __future__ import annotations
+
+from modules.gui.base import EditableState, GuiBase
+from modules.gui.tk import ttk
+from modules.mimic import list_recordings
+
+
+class MimicMixin(GuiBase):
+    """Escolhe entre gravar e reproduzir e qual gravação usar."""
+
+    def _build_mimic(self, parent: ttk.Frame) -> None:
+        """Cria a escolha de ação e a caixa de gravações."""
+        frame = ttk.LabelFrame(parent, text="Mímico", padding=10)
+        frame.pack(fill="x", pady=(8, 0))
+        frame.columnconfigure(0, weight=1)
+
+        ttk.Label(
+            frame,
+            text=(
+                "Grave seus movimentos ou escolha uma gravação para reproduzir. "
+                "F6 inicia e pausa; ao pausar uma gravação, ela é salva."
+            ),
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
+
+        actions = ttk.Frame(frame)
+        actions.grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 6))
+        self.mimic_record_radio = ttk.Radiobutton(
+            actions, text="Gravar", value="record", variable=self.mimic_action
+        )
+        self.mimic_record_radio.pack(side="left", padx=(0, 10))
+        self.mimic_play_radio = ttk.Radiobutton(
+            actions, text="Reproduzir", value="play", variable=self.mimic_action
+        )
+        self.mimic_play_radio.pack(side="left")
+
+        self.mimic_combo = ttk.Combobox(
+            frame,
+            textvariable=self.mimic_recording,
+            state="readonly",
+        )
+        self.mimic_combo.grid(row=2, column=0, sticky="ew", padx=(0, 6))
+
+        self.mimic_refresh_button = ttk.Button(
+            frame, text="Atualizar lista", command=self._refresh_mimic_list
+        )
+        self.mimic_refresh_button.grid(row=2, column=1, sticky="w")
+
+    def _refresh_mimic_list(self) -> None:
+        """Recarrega as gravações disponíveis na caixa de seleção."""
+        names = list_recordings()
+        self.mimic_combo.configure(values=names)
+        if self.mimic_recording.get() not in names:
+            self.mimic_recording.set(names[0] if names else "")
+
+    def _set_mimic_widgets(self, state: EditableState) -> None:
+        """Habilita ou desabilita os controles enquanto o bot está rodando."""
+        if getattr(self, "_mimic_widgets_state", None) == state:
+            return
+        for widget in (
+            self.mimic_record_radio,
+            self.mimic_play_radio,
+            self.mimic_refresh_button,
+        ):
+            widget.configure(state=state)
+        self.mimic_combo.configure(
+            state="readonly" if state == "normal" else "disabled"
+        )
+        self._mimic_widgets_state = state

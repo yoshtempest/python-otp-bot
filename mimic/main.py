@@ -12,7 +12,7 @@ from pynput import mouse, keyboard
 # CONFIGURAÇÕES
 # ==========================================
 
-RECORDINGS_DIR = Path("recordings")
+RECORDINGS_DIR = Path(__file__).resolve().parent / "recordings"
 RECORDINGS_DIR.mkdir(exist_ok=True)
 
 HOTKEY = keyboard.Key.f6

@@ -54,6 +54,14 @@ class GuiBase:
     _capturing_point: bool
     _capture_listener: Any | None
 
+    mimic_action: tk.StringVar
+    mimic_recording: tk.StringVar
+    mimic_combo: ttk.Combobox
+    mimic_record_radio: ttk.Radiobutton
+    mimic_play_radio: ttk.Radiobutton
+    mimic_refresh_button: ttk.Button
+    _mimic_widgets_state: EditableState | None
+
     # ------------------------------------------------------------- contrato
     def _build(self) -> None:
         """Monta todos os widgets da janela."""
@@ -129,6 +137,18 @@ class GuiBase:
 
     def _set_capture_widgets(self, state: EditableState) -> None:
         """Habilita ou desabilita a edição enquanto o bot está rodando."""
+        raise NotImplementedError
+
+    def _build_mimic(self, parent: ttk.Frame) -> None:
+        """Cria a escolha de gravar/reproduzir e a lista de gravações."""
+        raise NotImplementedError
+
+    def _refresh_mimic_list(self) -> None:
+        """Recarrega as gravações disponíveis na caixa de seleção."""
+        raise NotImplementedError
+
+    def _set_mimic_widgets(self, state: EditableState) -> None:
+        """Habilita ou desabilita os controles do mímico."""
         raise NotImplementedError
 
     def _init_logging(self) -> None:

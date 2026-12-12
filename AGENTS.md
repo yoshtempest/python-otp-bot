@@ -42,9 +42,10 @@ Use apenas em ambientes onde automação é permitida.
 6. **Bot em execução bloqueia edição.** Com a thread viva, a API rejeita troca de
    modo/teclas/pontos e seleção de região (HTTP 409). Salvar calibração é
    permitido e vale para a próxima execução.
-7. **Não destrua dados do usuário.** `calibration.json`, `capture_points.json` e
-   os PNGs de `assets/` são medições reais. Nunca os sobrescreva em testes; a
-   gravação só deve acontecer pelas ações explícitas de salvar/selecionar.
+7. **Não destrua dados do usuário.** `calibration.json`, `capture_points.json`,
+   `mimic/recordings/*.json` e os PNGs de `assets/` são medições/gravações reais.
+   Nunca os sobrescreva em testes; a gravação só deve acontecer pelas ações
+   explícitas de salvar/selecionar.
 8. **Nunca ative o bot em teste automatizado.** Iniciar cria a thread em pausa;
    `toggle`/F6 começa a enviar teclas e cliques reais. Teste apenas
    iniciar → consultar estado → parar, e prefira o modo `keyboard_only`.
@@ -93,6 +94,9 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `capture_points.json` | pontos (x, y) dos modos Capture/Honrado |
 | `assets/` | templates PNG usados na visão computacional |
 | `modules/bot/` | modos, estados, combate, loot flow, ciclo de vida |
+| `modules/bot/mimic_mode.py` | modo Mímico: gravação/reprodução no ciclo do bot |
+| `modules/mimic/` | gravação, reprodução e armazenamento das sequências do Mímico |
+| `modules/gui/mimic.py` | controles do Mímico na janela Tk |
 | `modules/capture/` | `ScreenCapture`, visão, templates e debug |
 | `modules/death/` | BattleMenu, OCR, barra de vida e decisão |
 | `modules/tracker/` | seleção/rastreamento do inimigo |

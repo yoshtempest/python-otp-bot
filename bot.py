@@ -42,6 +42,8 @@ class Bot(
         mode: BotMode | str = DEFAULT_MODE,
         attack_keys: tuple[str, ...] | list[str] | None = None,
         capture_points: tuple[tuple[int, int], ...] | list[tuple[int, int]] | None = None,
+        mimic_action: str = cfg.MIMIC_DEFAULT_ACTION,
+        mimic_recording: str | None = None,
     ) -> None:
         """Monta o bot no modo escolhido e cria seus componentes."""
         self.running = threading.Event()
@@ -76,6 +78,11 @@ class Bot(
         self.bobby_no_captcha_template_warned = False
         self.bobby_with_captcha_template = None
         self.bobby_with_captcha_template_warned = False
+        self.mimic_action = str(mimic_action)
+        self.mimic_recording = mimic_recording
+        self._mimic_started = False
+        self._mimic_recorder = None
+        self._mimic_player = None
         self.on_event = None
 
         self._panel = None
@@ -93,6 +100,8 @@ class Bot(
             self.state = State.GATUNO
         elif self.mode is BotMode.BOBBY_FISCHER:
             self.state = State.BOBBY_FISCHER
+        elif self.mode is BotMode.MIMIC:
+            self.state = State.MIMIC
 
 
 def main() -> None:
