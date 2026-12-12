@@ -73,7 +73,7 @@ class RecordingRepository(context: Context) {
         put(
             "events",
             JSONArray().apply {
-                recording.events.forEach { add(eventToJson(it)) }
+                recording.events.forEach { put(eventToJson(it)) }
             },
         )
     }
