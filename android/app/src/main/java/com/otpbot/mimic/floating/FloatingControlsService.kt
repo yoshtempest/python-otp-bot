@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Rect
@@ -72,6 +73,15 @@ class FloatingControlsService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        panel?.let { view ->
+            clampPosition(view)
+            windowManager.updateViewLayout(view, params)
+            updatePanelBounds(view)
+        }
+    }
+
     override fun onDestroy() {
         collectJob?.cancel()
         scope.cancel()
@@ -84,8 +94,8 @@ class FloatingControlsService : Service() {
 
     private fun addPanel() {
         val container = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(8), dp(6), dp(8), dp(6))
             background = GradientDrawable().apply {
                 cornerRadius = dp(20).toFloat()
@@ -94,20 +104,23 @@ class FloatingControlsService : Service() {
             }
         }
 
+        val drag = dragListener()
+
         val handle = TextView(this).apply {
             text = "≡"
+            contentDescription = "Arraste para mover o painel"
             setTextColor(Color.WHITE)
-            textSize = 20f
-            setPadding(dp(8), dp(4), dp(10), dp(4))
-            setOnTouchListener(dragListener())
+            textSize = 18f
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            setOnTouchListener(drag)
         }
 
         statusView = TextView(this).apply {
-            text = "Parado"
+            text = "●"
             setTextColor(0xFF94A3B8.toInt())
-            textSize = 12f
-            maxWidth = dp(150)
-            setPadding(dp(4), 0, dp(8), 0)
+            textSize = 14f
+            setPadding(dp(2), 0, dp(6), 0)
+            setOnTouchListener(drag)
         }
 
         recordButton = actionButton("●") {
@@ -143,25 +156,33 @@ class FloatingControlsService : Service() {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = dp(16)
-            y = dp(160)
+            x = prefs().getInt(KEY_X, dp(16))
+            y = prefs().getInt(KEY_Y, dp(160))
         }
 
         windowManager.addView(container, params)
         panel = container
-        container.post { updatePanelBounds(container) }
+        container.setOnTouchListener(drag)
+        container.post {
+            clampPosition(container)
+            windowManager.updateViewLayout(container, params)
+            updatePanelBounds(container)
+        }
         updateButtons(MimicRuntime.status.value)
     }
 
     private fun actionButton(label: String, onClick: () -> Unit): Button =
         Button(this).apply {
             text = label
-            textSize = 16f
-            minWidth = dp(44)
-            minHeight = dp(44)
-            setPadding(dp(8), 0, dp(8), 0)
+            textSize = 14f
+            minWidth = 0
+            minHeight = 0
+            setPadding(dp(4), 0, dp(4), 0)
             setTextColor(Color.WHITE)
             backgroundTintList = ColorStateList.valueOf(0xFF1F2A3A.toInt())
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply {
+                topMargin = dp(4)
+            }
             setOnClickListener { onClick() }
         }
 
@@ -173,7 +194,15 @@ class FloatingControlsService : Service() {
         recordButton.text = if (recording) "⏹" else "●"
         stopButton.isEnabled = recording || playing
         playButton.isEnabled = !recording
-        statusView.text = when (status) {
+        statusView.text = "●"
+        statusView.setTextColor(
+            when (status) {
+                MimicStatus.Idle -> 0xFF94A3B8.toInt()
+                is MimicStatus.Recording -> 0xFFFF6B7A.toInt()
+                is MimicStatus.Playing -> 0xFF38E1A2.toInt()
+            },
+        )
+        statusView.contentDescription = when (status) {
             MimicStatus.Idle -> "Parado"
             is MimicStatus.Recording -> "Gravando"
             is MimicStatus.Playing -> "Reproduzindo"
@@ -185,7 +214,7 @@ class FloatingControlsService : Service() {
         var initialY = 0
         var touchX = 0f
         var touchY = 0f
-        return View.OnTouchListener { _, event ->
+        return View.OnTouchListener { view, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     initialX = params.x
@@ -198,16 +227,38 @@ class FloatingControlsService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     params.x = initialX + (event.rawX - touchX).toInt()
                     params.y = initialY + (event.rawY - touchY).toInt()
-                    panel?.let {
-                        windowManager.updateViewLayout(it, params)
-                        updatePanelBounds(it)
-                    }
+                    val target = panel ?: view
+                    clampPosition(target)
+                    windowManager.updateViewLayout(target, params)
+                    updatePanelBounds(target)
+                    true
+                }
+
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    savePosition()
                     true
                 }
 
                 else -> false
             }
         }
+    }
+
+    private fun clampPosition(view: View) {
+        val metrics = resources.displayMetrics
+        val maxX = (metrics.widthPixels - view.width).coerceAtLeast(0)
+        val maxY = (metrics.heightPixels - view.height).coerceAtLeast(0)
+        params.x = params.x.coerceIn(0, maxX)
+        params.y = params.y.coerceIn(0, maxY)
+    }
+
+    private fun prefs() = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+
+    private fun savePosition() {
+        prefs().edit()
+            .putInt(KEY_X, params.x)
+            .putInt(KEY_Y, params.y)
+            .apply()
     }
 
     @Suppress("DEPRECATION")
@@ -271,6 +322,9 @@ class FloatingControlsService : Service() {
     companion object {
         private const val CHANNEL_ID = "mimic_floating"
         private const val NOTIFICATION_ID = 42
+        private const val PREFS_NAME = "mimic_floating"
+        private const val KEY_X = "panel_x"
+        private const val KEY_Y = "panel_y"
 
         private val _running = MutableStateFlow(false)
         val running: StateFlow<Boolean> = _running.asStateFlow()
