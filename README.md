@@ -202,8 +202,9 @@ de tela.
 
 O `android/` traz um app nativo em Kotlin + Jetpack Compose que dispensa Termux
 e ADB: instale o APK, conceda acessibilidade, sobreposição e notificações, e use
-os controles flutuantes sobre o jogo. A gravação exige Android 14+; a reprodução
-funciona a partir do Android 8. Para compilar e ver os detalhes, consulte
+os controles flutuantes sobre o jogo. A gravação direta por acessibilidade exige
+Android 14+; em Android antigo ela usa **Shizuku ou root** (a reprodução funciona
+a partir do Android 8). Para compilar e ver os detalhes, consulte
 `android/README.md`.
 
 ### Alternativa: Termux + ADB

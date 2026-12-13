@@ -48,6 +48,8 @@ import com.otpbot.mimic.MimicRuntime
 import com.otpbot.mimic.MimicStatus
 import com.otpbot.mimic.floating.FloatingControlsService
 import com.otpbot.mimic.recording.RecordingSummary
+import com.otpbot.mimic.shell.ShellAccess
+import com.otpbot.mimic.shell.ShellMode
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -62,6 +64,8 @@ fun MimicScreen() {
     val eventCount by MimicRuntime.eventCount.collectAsStateWithLifecycle()
     val accessibility by MimicRuntime.accessibilityConnected.collectAsStateWithLifecycle()
     val floating by FloatingControlsService.running.collectAsStateWithLifecycle()
+    val shellMode by ShellAccess.mode.collectAsStateWithLifecycle()
+    val shellError by ShellAccess.lastError.collectAsStateWithLifecycle()
 
     var overlayGranted by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var notificationsGranted by remember {
@@ -82,6 +86,7 @@ fun MimicScreen() {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         overlayGranted = Settings.canDrawOverlays(context)
         MimicRuntime.refreshRecordings()
+        ShellAccess.refreshAsync()
     }
 
     val toast: (String) -> Unit = { message ->
@@ -126,16 +131,29 @@ fun MimicScreen() {
             }
 
             item {
+                CompatibilityCard(
+                    shellMode = shellMode,
+                    error = shellError,
+                    onShizuku = { ShellAccess.requestShizukuPermission() },
+                    onRoot = { ShellAccess.testRootAsync() },
+                )
+            }
+
+            item {
+                val canRecord = status is MimicStatus.Idle && (
+                    (Build.VERSION.SDK_INT >= 34 && accessibility) ||
+                        shellMode != ShellMode.NONE
+                    )
                 RecordingCard(
                     name = name,
                     onNameChange = { name = it },
                     status = status,
-                    accessibilityGranted = accessibility,
+                    canRecord = canRecord,
                     onRecord = {
                         if (MimicRuntime.startRecording(name)) {
                             name = MimicRuntime.defaultRecordingName()
                         } else {
-                            toast("Não foi possível gravar: verifique acessibilidade e Android 14+.")
+                            toast("Não foi possível gravar: ative acessibilidade (14+) ou Shizuku/root.")
                         }
                     },
                     onStop = { MimicRuntime.stopEverything() },
@@ -295,14 +313,10 @@ private fun RecordingCard(
     name: String,
     onNameChange: (String) -> Unit,
     status: MimicStatus,
-    accessibilityGranted: Boolean,
+    canRecord: Boolean,
     onRecord: () -> Unit,
     onStop: () -> Unit,
 ) {
-    val canRecord = status is MimicStatus.Idle &&
-        accessibilityGranted &&
-        Build.VERSION.SDK_INT >= 34
-
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -432,6 +446,52 @@ private fun RecordingsCard(
 }
 
 @Composable
+private fun CompatibilityCard(
+    shellMode: ShellMode,
+    error: String?,
+    onShizuku: () -> Unit,
+    onRoot: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Gravação em Android antigo", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Android 14+ usa acessibilidade. Abaixo disso, o app lê os toques via Shizuku ou root.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "Modo atual: ${shellModeLabel(shellMode)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (shellMode == ShellMode.NONE) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+            )
+            if (error != null) {
+                Text(
+                    error,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onShizuku) {
+                    Text("Conceder Shizuku")
+                }
+                OutlinedButton(onClick = onRoot) {
+                    Text("Testar root")
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ApiWarningCard() {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -440,12 +500,19 @@ private fun ApiWarningCard() {
         ) {
             Text("Android antigo", style = MaterialTheme.typography.titleMedium)
             Text(
-                "A gravação de toques exige Android 14 (API 34). A reprodução continua disponível.",
+                "A gravação direta por acessibilidade exige Android 14 (API 34). " +
+                    "Sem Shizuku/root, a reprodução continua disponível.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
+}
+
+private fun shellModeLabel(mode: ShellMode): String = when (mode) {
+    ShellMode.NONE -> "sem shell privilegiado (só reprodução)"
+    ShellMode.SHIZUKU -> "Shizuku"
+    ShellMode.ROOT -> "root"
 }
 
 private fun statusLabel(status: MimicStatus): String = when (status) {

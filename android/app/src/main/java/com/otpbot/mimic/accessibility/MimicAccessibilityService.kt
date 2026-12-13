@@ -1,6 +1,7 @@
 package com.otpbot.mimic.accessibility
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
 import android.os.Build
 import android.os.Handler
@@ -55,6 +56,7 @@ class MimicAccessibilityService : AccessibilityService() {
     private fun configureMotionEventSources() {
         val info = serviceInfo
         runCatching {
+            info.flags = info.flags or AccessibilityServiceInfo.FLAG_SEND_MOTION_EVENTS
             info.setMotionEventSources(InputDevice.SOURCE_TOUCHSCREEN)
             serviceInfo = info
         }

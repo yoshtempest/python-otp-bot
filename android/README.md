@@ -5,8 +5,14 @@ sem Termux, ADB ou computador.
 
 ## Requisitos
 
-- **Android 14 (API 34) ou superior** para *gravar* toques.
-- **Android 8 (API 26) ou superior** para abrir o app e reproduzir gravações.
+- **Android 7 (API 24) ou superior** para abrir o app e reproduzir gravações.
+- **Android 14 (API 34) ou superior** para gravar toques usando apenas a
+  acessibilidade.
+- Em Android antigo (7–13), a gravação usa **Shizuku** ou **root**:
+  - **Shizuku**: instale o Shizuku, inicie o serviço e conceda a permissão ao
+    Mímico. Em aparelhos sem depuração sem fio, o Shizuku precisa ser iniciado
+    pelo PC via ADB depois de cada reinício (ou use root/Sui).
+  - **Root**: com Magisk/KernelSU, autorize o `su` quando o app pedir.
 - **Android Studio** (Ladybug ou mais novo), JDK 17 e Android SDK 35 para
   compilar.
 - Gradle 8.9+ se for compilar por linha de comando.
@@ -38,6 +44,21 @@ Gradle instalado.
    flutuantes sobre o jogo.
 3. **Notificações** (Android 13+): mostra o aviso do serviço flutuante.
 
+## Android antigo (antes do 14)
+
+A partir do Android 14, o app usa `AccessibilityService.onMotionEvent` para
+observar os toques sem alterar a forma como você joga.
+
+Em versões anteriores essa API não existe. O app tenta então ler o touchscreen
+pelo shell privilegiado (`getevent`) e reproduzir com `GestureDescription`:
+
+1. Abra o app e veja a seção **Gravação em Android antigo**.
+2. Toque em **Conceder Shizuku** (com o Shizuku já rodando) ou **Testar root**.
+3. Quando o modo aparecer como **Shizuku** ou **root**, grave normalmente.
+
+Sem Shizuku ou root não é possível gravar no aparelho; a interface de
+acessibilidade sozinha não expõe os toques antes do Android 14.
+
 ## Uso
 
 1. Abra o app e conceda as permissões.
@@ -55,7 +76,9 @@ Gradle instalado.
 | `ui/MimicScreen.kt` | tela principal, permissões, gravações e controles |
 | `ui/theme/Theme.kt` | tema Material 3 |
 | `accessibility/MimicAccessibilityService.kt` | observa `onMotionEvent` e injeta gestos |
-| `recording/TouchRecorder.kt` | converte `MotionEvent` em eventos físicos |
+| `recording/TouchRecorder.kt` | converte `MotionEvent` em eventos físicos (Android 14+) |
+| `recording/ShellTouchRecorder.kt` | grava via `getevent` em Android antigo com Shizuku/root |
+| `shell/ShellAccess.kt` | Shizuku, root e execução de comandos privilegiados |
 | `recording/GesturePlayer.kt` | reconstrói `GestureDescription` e reproduz |
 | `recording/RecordingRepository.kt` | salva, lista, carrega e exclui JSON |
 | `recording/RecordingModels.kt` | tipos de evento, gravação e resumo |
@@ -81,14 +104,19 @@ Os arquivos ficam em `context.filesDir/recordings`:
 
 ## Limitações reais
 
-- A captura depende de `AccessibilityService.onMotionEvent`, disponível a
-  partir do Android 14. O app não ativa o "modo de exploração por toque" para
-  não alterar a forma como você joga.
+- A captura direta por acessibilidade depende de
+  `AccessibilityService.onMotionEvent`, disponível a partir do Android 14. O
+  app não ativa o "modo de exploração por toque" para não alterar a forma como
+  você joga.
+- Em Android antigo, a gravação depende de Shizuku ou root; sem isso, só é
+  possível abrir o app e reproduzir gravações que já estejam nele.
 - O Android pode limitar ou bloquear a entrega de eventos em alguns apps e
   aparelhos. Isso precisa ser validado no aparelho de destino.
 - `GestureDescription` reproduz gestos agrupados; multitouch muito complexo
   pode não sair idêntico ao original.
-- As coordenadas são da mesma tela/orientação em que a gravação foi feita.
+- As coordenadas são da mesma tela/orientação em que a gravação foi feita. Na
+  gravação via shell (Android antigo), se o jogo roda em orientação diferente da
+  natural do aparelho, os toques podem sair deslocados.
 - O uso da API de acessibilidade para automatizar outros apps pode violar os
   termos de uso de jogos e a política da Play Store. Este app é para uso
   pessoal/sideload, em ambientes onde automação é permitida.

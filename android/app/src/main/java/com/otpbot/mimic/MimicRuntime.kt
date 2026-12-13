@@ -3,6 +3,7 @@ package com.otpbot.mimic
 import android.content.Context
 import android.graphics.Rect
 import android.os.Build
+import android.util.Log
 import android.view.MotionEvent
 import com.otpbot.mimic.accessibility.MimicAccessibilityService
 import com.otpbot.mimic.floating.FloatingControlsService
@@ -12,7 +13,10 @@ import com.otpbot.mimic.recording.RecordingRepository
 import com.otpbot.mimic.recording.RecordingSummary
 import com.otpbot.mimic.recording.RecordedEvent
 import com.otpbot.mimic.recording.ScreenSize
+import com.otpbot.mimic.recording.ShellTouchRecorder
 import com.otpbot.mimic.recording.TouchRecorder
+import com.otpbot.mimic.shell.ShellAccess
+import com.otpbot.mimic.shell.ShellMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,7 +53,8 @@ object MimicRuntime {
     val accessibilityConnected: StateFlow<Boolean> = _accessibilityConnected.asStateFlow()
 
     private val collected = mutableListOf<RecordedEvent>()
-    private var recorder: TouchRecorder? = null
+    private var touchRecorder: TouchRecorder? = null
+    private var shellRecorder: ShellTouchRecorder? = null
     private var player: GesturePlayer? = null
     private var recordingName = ""
     private var recordingScreen = ScreenSize(0, 0)
@@ -74,9 +79,11 @@ object MimicRuntime {
     }
 
     fun startRecording(name: String): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
-        if (!MimicAccessibilityService.isConnected) return false
         if (_status.value !is MimicStatus.Idle) return false
+
+        val useAccessibility = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            MimicAccessibilityService.isConnected
+        if (!useAccessibility && ShellAccess.mode.value == ShellMode.NONE) return false
 
         val metrics = MimicAccessibilityService.instance?.resources?.displayMetrics
             ?: appContext.resources.displayMetrics
@@ -85,20 +92,34 @@ object MimicRuntime {
         collected.clear()
         _eventCount.value = 0
 
-        val touchRecorder = TouchRecorder { event ->
-            synchronized(collected) { collected.add(event) }
-            _eventCount.value = synchronized(collected) { collected.size }
+        if (useAccessibility) {
+            val recorder = TouchRecorder { event -> collect(event) }
+            recorder.start()
+            touchRecorder = recorder
+        } else {
+            val recorder = ShellTouchRecorder(
+                { event -> collect(event) },
+                { message -> Log.w("MimicShellRecorder", message) },
+            )
+            try {
+                recorder.start()
+            } catch (_: Exception) {
+                return false
+            }
+            shellRecorder = recorder
+            recordingScreen = recorder.screen
         }
-        touchRecorder.start()
-        recorder = touchRecorder
+
         _status.value = MimicStatus.Recording(System.currentTimeMillis())
         return true
     }
 
     fun stopRecording() {
-        val touchRecorder = recorder ?: return
-        touchRecorder.stop()
-        recorder = null
+        if (touchRecorder == null && shellRecorder == null) return
+        touchRecorder?.stop()
+        touchRecorder = null
+        shellRecorder?.stop()
+        shellRecorder = null
 
         val events = synchronized(collected) {
             val copy = collected.toList()
@@ -114,6 +135,11 @@ object MimicRuntime {
         _eventCount.value = 0
         _status.value = MimicStatus.Idle
         refreshRecordings()
+    }
+
+    private fun collect(event: RecordedEvent) {
+        synchronized(collected) { collected.add(event) }
+        _eventCount.value = synchronized(collected) { collected.size }
     }
 
     fun play(summary: RecordingSummary): Boolean {
@@ -144,7 +170,7 @@ object MimicRuntime {
     }
 
     fun stopEverything() {
-        if (recorder != null) stopRecording()
+        if (touchRecorder != null || shellRecorder != null) stopRecording()
         stopPlayback()
     }
 
@@ -159,7 +185,7 @@ object MimicRuntime {
     }
 
     fun onMotionEvent(event: MotionEvent) {
-        recorder?.onMotionEvent(event)
+        touchRecorder?.onMotionEvent(event)
     }
 
     fun onAccessibilityConnected() {
@@ -168,7 +194,7 @@ object MimicRuntime {
 
     fun onAccessibilityDisconnected() {
         _accessibilityConnected.value = false
-        if (recorder != null || player != null) stopEverything()
+        if (touchRecorder != null || player != null) stopEverything()
     }
 
     private fun onPlaybackFinished() {
