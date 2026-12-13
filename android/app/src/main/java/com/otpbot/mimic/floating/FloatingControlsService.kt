@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
@@ -69,7 +70,13 @@ class FloatingControlsService : Service() {
         }
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            MimicRuntime.stopEverything()
+            stopSelf()
+        }
+        return START_NOT_STICKY
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -295,12 +302,27 @@ class FloatingControlsService : Service() {
         } else {
             Notification.Builder(this)
         }
+        val stopIntent = Intent(this, FloatingControlsService::class.java)
+            .setAction(ACTION_STOP)
+        val stopPending = PendingIntent.getService(
+            this,
+            1,
+            stopIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         return builder
             .setContentTitle(getString(R.string.floating_notification_title))
             .setContentText(getString(R.string.floating_notification_text))
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentIntent(pending)
             .setOngoing(true)
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(this, R.drawable.ic_launcher),
+                    "Parar",
+                    stopPending,
+                ).build(),
+            )
             .build()
     }
 
@@ -322,6 +344,7 @@ class FloatingControlsService : Service() {
     companion object {
         private const val CHANNEL_ID = "mimic_floating"
         private const val NOTIFICATION_ID = 42
+        private const val ACTION_STOP = "com.otpbot.mimic.action.STOP"
         private const val PREFS_NAME = "mimic_floating"
         private const val KEY_X = "panel_x"
         private const val KEY_Y = "panel_y"

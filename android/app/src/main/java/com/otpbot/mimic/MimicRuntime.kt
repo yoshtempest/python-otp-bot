@@ -3,6 +3,8 @@ package com.otpbot.mimic
 import android.content.Context
 import android.graphics.Rect
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.MotionEvent
 import com.otpbot.mimic.accessibility.MimicAccessibilityService
@@ -34,6 +36,8 @@ sealed interface MimicStatus {
 
 /** Ponto único de gravação/reprodução compartilhado por todas as telas. */
 object MimicRuntime {
+    private const val MAX_ACTION_MS = 10 * 60 * 1000L
+
     private lateinit var appContext: Context
     private lateinit var repository: RecordingRepository
 
@@ -58,6 +62,12 @@ object MimicRuntime {
     private var player: GesturePlayer? = null
     private var recordingName = ""
     private var recordingScreen = ScreenSize(0, 0)
+
+    private val watchdog = Handler(Looper.getMainLooper())
+    private val stopRecordingTask = Runnable {
+        if (touchRecorder != null || shellRecorder != null) stopRecording()
+    }
+    private val stopPlayingTask = Runnable { stopPlayback() }
 
     fun init(context: Context) {
         if (::repository.isInitialized) return
@@ -93,6 +103,7 @@ object MimicRuntime {
         _eventCount.value = 0
 
         if (useAccessibility) {
+            MimicAccessibilityService.instance?.setMotionEventCapture(true)
             val recorder = TouchRecorder { event -> collect(event) }
             recorder.start()
             touchRecorder = recorder
@@ -111,15 +122,19 @@ object MimicRuntime {
         }
 
         _status.value = MimicStatus.Recording(System.currentTimeMillis())
+        watchdog.removeCallbacks(stopRecordingTask)
+        watchdog.postDelayed(stopRecordingTask, MAX_ACTION_MS)
         return true
     }
 
     fun stopRecording() {
         if (touchRecorder == null && shellRecorder == null) return
+        watchdog.removeCallbacks(stopRecordingTask)
         touchRecorder?.stop()
         touchRecorder = null
         shellRecorder?.stop()
         shellRecorder = null
+        MimicAccessibilityService.instance?.setMotionEventCapture(false)
 
         val events = synchronized(collected) {
             val copy = collected.toList()
@@ -152,6 +167,8 @@ object MimicRuntime {
         val gesturePlayer = GesturePlayer(service, recording) { onPlaybackFinished() }
         player = gesturePlayer
         _status.value = MimicStatus.Playing(recording.name, recording.events.size)
+        watchdog.removeCallbacks(stopPlayingTask)
+        watchdog.postDelayed(stopPlayingTask, MAX_ACTION_MS)
         gesturePlayer.start()
         return true
     }
@@ -162,6 +179,7 @@ object MimicRuntime {
     }
 
     fun stopPlayback() {
+        watchdog.removeCallbacks(stopPlayingTask)
         player?.stop()
         player = null
         if (_status.value is MimicStatus.Playing) {
@@ -198,6 +216,7 @@ object MimicRuntime {
     }
 
     private fun onPlaybackFinished() {
+        watchdog.removeCallbacks(stopPlayingTask)
         player = null
         _status.value = MimicStatus.Idle
     }

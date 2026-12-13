@@ -1,7 +1,6 @@
 package com.otpbot.mimic.accessibility
 
 import android.accessibilityservice.AccessibilityService
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
 import android.os.Build
 import android.os.Handler
@@ -17,7 +16,7 @@ class MimicAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
-        enableMotionEventCapture()
+        setMotionEventCapture(false)
         MimicRuntime.onAccessibilityConnected()
     }
 
@@ -43,21 +42,21 @@ class MimicAccessibilityService : AccessibilityService() {
     ): Boolean = dispatchGesture(gesture, callback, Handler(mainLooper))
 
     /**
-     * O Android 14 exige declarar as fontes de MotionEvent no
-     * AccessibilityServiceInfo antes de receber os eventos.
+     * Liga/desliga a observação de MotionEvents. Só fica ligada durante a
+     * gravação para reduzir ao máximo qualquer interferência na entrada.
      */
-    private fun enableMotionEventCapture() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            configureMotionEventSources()
-        }
+    fun setMotionEventCapture(enabled: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+        configureMotionEventSources(enabled)
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private fun configureMotionEventSources() {
+    private fun configureMotionEventSources(enabled: Boolean) {
         val info = serviceInfo
         runCatching {
-            info.flags = info.flags or AccessibilityServiceInfo.FLAG_SEND_MOTION_EVENTS
-            info.setMotionEventSources(InputDevice.SOURCE_TOUCHSCREEN)
+            info.setMotionEventSources(
+                if (enabled) InputDevice.SOURCE_TOUCHSCREEN else 0,
+            )
             serviceInfo = info
         }
     }
