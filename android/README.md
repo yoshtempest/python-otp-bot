@@ -36,6 +36,38 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 Não há `gradle-wrapper.jar` versionado; use o Gradle do Android Studio ou um
 Gradle instalado.
 
+### APK de release assinado
+
+O build de debug usa a chave de debug e costuma ser mais sinalizado pelo Google
+Play Protect. Para gerar um APK de release:
+
+```powershell
+keytool -genkeypair -v -keystore mimic-release.jks -alias mimic `
+  -keyalg RSA -keysize 2048 -validity 10000
+Copy-Item keystore.properties.example keystore.properties
+# edite keystore.properties com as senhas e o alias usados acima
+gradlew assembleRelease
+```
+
+O APK sai em `app/build/outputs/apk/release/app-release.apk`. Guarde o `.jks` e
+as senhas: sem eles não é possível atualizar o app depois.
+
+### Instalação sem desativar o Play Protect
+
+O Play Protect alerta para APKs instalados fora da Play Store, principalmente
+os que usam acessibilidade e sobreposição. Não é necessário desativá-lo:
+
+- pelo gerenciador de arquivos, toque em **Mais detalhes → Instalar mesmo assim**
+  quando essa opção aparecer;
+- ou instale pelo ADB, que é um canal de desenvolvedor:
+
+```powershell
+adb install -r app\build\outputs\apk\release\app-release.apk
+```
+
+Instalar por ADB não desativa o Play Protect. Se o aparelho mostrar um alerta
+mesmo assim, é porque ele foi projetado para desconfiar de apps fora da loja.
+
 ## Permissões
 
 1. **Acessibilidade**: Configurações → Acessibilidade → Mímico OTP → ativar.
