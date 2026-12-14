@@ -29,6 +29,10 @@ class BotAttrs:
     shutdown: threading.Event
     state: State
     mode: BotMode
+    modes: tuple[BotMode, ...]
+    active_modes: set[BotMode]
+    _primary_mode: BotMode | None
+    _worker_threads: list[threading.Thread]
     mode_config: ModeConfig
     attack_keys: tuple[str, ...]
     capture_points: tuple[tuple[int, int], ...]
@@ -58,7 +62,7 @@ class BotAttrs:
     _mimic_recorder: MimicRecorder | None
     _mimic_player: MimicPlayer | None
     _megazord_started: bool
-    _megazord_stop: threading.Event | None
+    _megazord_stop_event: threading.Event | None
     _megazord_player: MimicPlayer | None
     _megazord_lock: threading.RLock
     _megazord_threads: list[threading.Thread]

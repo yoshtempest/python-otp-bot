@@ -12,6 +12,7 @@ import pyautogui
 
 import config as cfg
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 from modules.bot.states import State
 
 _VK = {"ctrl": 0x11, "w": 0x57, "a": 0x41, "s": 0x53, "d": 0x44}
@@ -197,7 +198,7 @@ class GatunoModeMixin(BotBase):
             cfg.GATUNO_INTERVAL_MIN, cfg.GATUNO_INTERVAL_MAX)
 
     def _handle_gatuno(self) -> None:
-        if self.mode_config.key.value != "gatuno":
+        if BotMode.GATUNO not in self.active_modes:
             self.state = State.COMBAT
             return
         self._gatuno_tick()

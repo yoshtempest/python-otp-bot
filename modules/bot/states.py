@@ -6,6 +6,7 @@ from enum import Enum
 
 
 class State(str, Enum):
+    IDLE = "ocioso"
     COMBAT = "combate"
     OPEN_LOOT = "abrir loot"
     COLLECT = "coletar"

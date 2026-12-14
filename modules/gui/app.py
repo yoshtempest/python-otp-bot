@@ -8,7 +8,6 @@ from modules.dpi import make_dpi_aware
 make_dpi_aware()
 
 import config as cfg
-from modules.bot.modes import DEFAULT_MODE
 from modules.gui.base import GuiBase
 from modules.gui.capture_points import CapturePointsMixin
 from modules.gui.keys import KeysMixin
@@ -27,7 +26,7 @@ class BotApp(
     def __init__(self) -> None:
         """Cria a janela, os widgets e o relógio de atualização."""
         self.root = tk.Tk()
-        self.selected = tk.StringVar(value=DEFAULT_MODE.value)
+        self.mode_vars: dict[str, tk.BooleanVar] = {}
         self.mimic_action = tk.StringVar(value=cfg.MIMIC_DEFAULT_ACTION)
         self.mimic_recording = tk.StringVar(value="")
         self.mimic_loop = tk.BooleanVar(value=bool(cfg.MIMIC_LOOP))

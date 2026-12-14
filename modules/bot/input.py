@@ -11,7 +11,7 @@ from pynput.mouse import Button, Controller
 
 import config as cfg
 from modules.bot.base import BotBase
-from modules.bot.modes import BotMode
+from modules.bot.modes import BotMode, mode_config
 from modules.bot.states import State
 from modules.capture.capture import Point
 
@@ -26,49 +26,55 @@ class InputMixin(BotBase):
             print("\nBOT DESATIVADO")
             return
 
-        if self.mode is BotMode.CAPTURE:
-            self.state = State.CAPTURE
+        if BotMode.CAPTURE in self.active_modes:
             self.capture_index = 0
             self.capture_next_key_at = 0.0
             self.capture_next_extra_keys_at = 0.0
-        elif self.mode is BotMode.HONRADO:
-            self.state = State.HONRADO
+        if BotMode.HONRADO in self.active_modes:
             self.honrado_index = 0
             self.honrado_order = []
             self.honrado_next_key_at = 0.0
             self.honrado_next_point_at = 0.0
-        elif self.mode is BotMode.GATUNO:
-            self.state = State.GATUNO
+        if self.active_modes & {
+            BotMode.GATUNO,
+            BotMode.BOBBY_FISCHER,
+            BotMode.MEGAZORD,
+        }:
             self.gatuno_next_combo_at = 0.0
             self.gatuno_enemy_seen_at = 0.0
             self.gatuno_enemy_alert_after = 0.0
-        elif self.mode is BotMode.BOBBY_FISCHER:
-            self.state = State.BOBBY_FISCHER
-            self.gatuno_next_combo_at = 0.0
+        if BotMode.BOBBY_FISCHER in self.active_modes:
             self.bobby_next_detect_at = 0.0
             self.bobby_template_warned = False
-        elif self.mode is BotMode.MIMIC:
-            self.state = State.MIMIC
+        if BotMode.MIMIC in self.active_modes:
             self._mimic_started = False
-        elif self.mode is BotMode.MEGAZORD:
-            self.state = State.MEGAZORD
+        if BotMode.MEGAZORD in self.active_modes:
             self._megazord_started = False
-        elif self.state is not State.COMBAT:
-            # Bot foi pausado no meio do loot: volta com estado limpo.
-            self._finish_loot()
-        self.tracker.set_enabled(True)
+
+        if self._primary_mode is not None:
+            if self.state is not State.COMBAT:
+                self._finish_loot()
+            self.state = State.COMBAT
+        else:
+            self.state = State.IDLE
+
+        if self._needs_mouse():
+            self.tracker.set_enabled(True)
         self.running.set()
         self.combat.resume()
         print("\nBOT ATIVADO")
 
+    def _needs_mouse(self) -> bool:
+        """True quando algum modo selecionado usa o rastreador de cliques."""
+        return any(mode_config(mode).uses_mouse for mode in self.modes)
+
     def _pause(self) -> None:
         """Pausa o bot e avisa o usuário no log."""
         self.running.clear()
-        self.tracker.set_enabled(False)
-        if self.mode is BotMode.MIMIC:
-            self._mimic_stop()
-        elif self.mode is BotMode.MEGAZORD:
-            self._megazord_stop()
+        if self._needs_mouse():
+            self.tracker.set_enabled(False)
+        self._mimic_stop()
+        self._megazord_stop()
 
     def click(self, point: Point, button: str) -> None:
         """Clique sintético; o tracker ignora o evento gerado por ele."""

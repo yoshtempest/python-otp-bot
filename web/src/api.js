@@ -41,6 +41,7 @@ const json = (method, body) => ({
 export const api = {
   state: () => request('/api/state'),
   setMode: (mode) => request('/api/mode', json('PUT', { mode })),
+  setModes: (modes) => request('/api/modes', json('PUT', { modes })),
   setAttackKeys: (keys) => request('/api/attack-keys', json('PUT', { keys })),
   setMimic: (action, recording, loop) =>
     request('/api/mimic', json('PUT', { action, recording, loop })),

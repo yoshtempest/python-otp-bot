@@ -3,10 +3,18 @@ import { api } from '../../api'
 import { wait } from './wait'
 
 export function useControlActions({ state, run, showToast, refresh, setHint }) {
-  const selectMode = useCallback((mode) => {
+  const toggleMode = useCallback((mode) => {
     if (!state || state.status.running) return
-    run('mode', () => api.setMode(mode))
-  }, [run, state])
+    const current = state.selected_modes ?? [state.selected_mode]
+    const next = current.includes(mode)
+      ? current.filter((item) => item !== mode)
+      : [...current, mode]
+    if (!next.length) {
+      showToast('Mantenha pelo menos um modo selecionado.', 'info')
+      return
+    }
+    run('mode', () => api.setModes(next))
+  }, [run, showToast, state])
 
   const addKeys = useCallback(async (text) => {
     if (!state) return null
@@ -60,5 +68,5 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     if (result) showToast(result.status.active ? 'Bot ativado.' : 'Bot pausado.', 'success')
   }, [run, showToast])
 
-  return { selectMode, addKeys, removeKey, setMimic, deleteMimicRecording, pickPoint, removePoint, start, stop, toggle }
+  return { toggleMode, addKeys, removeKey, setMimic, deleteMimicRecording, pickPoint, removePoint, start, stop, toggle }
 }

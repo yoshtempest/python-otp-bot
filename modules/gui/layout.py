@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import config as cfg
-from modules.bot.modes import available_modes
+from modules.bot.modes import DEFAULT_MODE, available_modes
 from modules.gui.base import GuiBase, WidgetState
 from modules.gui.tk import ScrolledText, tk, ttk
 
@@ -58,11 +58,12 @@ class LayoutMixin(GuiBase):
         frame.pack(fill="x")
 
         for index, mode in enumerate(available_modes()):
-            button = ttk.Radiobutton(
+            variable = tk.BooleanVar(value=mode.key is DEFAULT_MODE)
+            self.mode_vars[mode.key.value] = variable
+            button = ttk.Checkbutton(
                 frame,
                 text=mode.label,
-                value=mode.key.value,
-                variable=self.selected,
+                variable=variable,
             )
             button.grid(row=index * 2, column=0, sticky="w")
             self.mode_buttons.append(button)

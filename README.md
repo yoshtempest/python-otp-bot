@@ -68,6 +68,13 @@ Há nove modos:
 | **Mímico** | Grava seus movimentos de mouse/teclado ou reproduz uma gravação escolhida, com opção de repetir em loop. F6 inicia e pausa; ao pausar uma gravação, ela é salva. |
 | **Megazord** | Reproduz o Mímico + O mais honrado; quando a gravação fica 5s sem W/A/S/D, roda o Gatuno por 10s. |
 
+Os modos são selecionáveis: clique para marcar e clique de novo para desmarcar.
+Você pode rodar mais de um ao mesmo tempo (por exemplo, Capture + O mais
+honrado). Combinações que compartilham funções são recusadas: BobbyFischer já
+inclui o Gatuno, e Megazord já inclui Mímico + O mais honrado + Gatuno. Também
+só pode haver um modo de combate (Teclado + mouse, Apenas teclado ou Tester) por
+vez.
+
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
 texto **ABATIDO** na posição usada pelo bot. O marcador usa o clique original,

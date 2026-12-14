@@ -4,12 +4,14 @@
 
 from __future__ import annotations
 
+import threading
 import time
 
 from pynput import keyboard as pynput_keyboard
 
 import config as cfg
 from modules.bot.base import BotBase
+from modules.bot.modes import PRIMARY_MODES, BotMode, mode_config
 from modules.bot.states import State
 
 
@@ -27,6 +29,8 @@ class LifecycleMixin(BotBase):
 
         self._start_listeners()
 
+        self._start_workers()
+
         self._print_instructions()
 
         try:
@@ -41,6 +45,8 @@ class LifecycleMixin(BotBase):
 
             self._stop_listeners()
 
+            self._stop_workers()
+
             print("Bot encerrado.")
 
 
@@ -49,7 +55,7 @@ class LifecycleMixin(BotBase):
 
         """Registra F6, ESC e o listener de cliques do mouse."""
 
-        if self.mode_config.uses_mouse:
+        if self._needs_mouse():
 
             self.tracker.start()
 
@@ -69,13 +75,9 @@ class LifecycleMixin(BotBase):
 
         self.tracker.stop()
 
-        if self.mode_config.key.value == "mimic":
+        self._mimic_stop()
 
-            self._mimic_stop()
-
-        if self.mode_config.key.value == "megazord":
-
-            self._megazord_stop()
+        self._megazord_stop()
 
         if self._hotkeys is not None:
 
@@ -89,7 +91,10 @@ class LifecycleMixin(BotBase):
 
         """Mostra no console como usar o modo escolhido."""
 
-        print(f"Bot pronto. Modo: {self.mode_config.label}")
+        print(
+            "Bot pronto. Modos: "
+            + ", ".join(mode_config(mode).label for mode in self.modes)
+        )
 
         print("F6: ligar/desligar | ESC: encerrar")
 
@@ -362,6 +367,100 @@ class LifecycleMixin(BotBase):
             )
 
 
+
+    def _start_workers(self) -> None:
+
+        """Sobe uma thread para cada modo auxiliar selecionado."""
+
+        self._worker_threads = []
+
+        for mode in self.modes:
+
+            if mode in PRIMARY_MODES:
+
+                continue
+
+            thread = threading.Thread(
+
+                target=self._worker_loop,
+
+                args=(mode,),
+
+                name=f"otp-{mode.value}",
+
+                daemon=True,
+
+            )
+
+            self._worker_threads.append(thread)
+
+            thread.start()
+
+    def _stop_workers(self) -> None:
+
+        """Espera as threads auxiliares saírem depois do shutdown."""
+
+        current = threading.current_thread()
+
+        for thread in self._worker_threads:
+
+            if thread is not current and thread.is_alive():
+
+                thread.join(timeout=2.0)
+
+        self._worker_threads = []
+
+    def _worker_loop(self, mode: BotMode) -> None:
+
+        """Executa o handler do modo enquanto o bot estiver rodando."""
+
+        while not self.shutdown.is_set():
+
+            if not self.running.is_set():
+
+                time.sleep(cfg.LOOP_TICK)
+
+                continue
+
+            try:
+
+                self._run_worker_step(mode)
+
+            except Exception as exc:  # noqa: BLE001 - um modo não derruba os outros
+
+                print(f"\nErro no modo {mode_config(mode).label}: {exc}")
+
+                self._pause()
+
+            time.sleep(cfg.LOOP_TICK)
+
+    def _run_worker_step(self, mode: BotMode) -> None:
+
+        """Delega o passo para o handler específico do modo auxiliar."""
+
+        if mode is BotMode.CAPTURE:
+
+            self._handle_capture()
+
+        elif mode is BotMode.HONRADO:
+
+            self._handle_honrado()
+
+        elif mode is BotMode.GATUNO:
+
+            self._gatuno_tick()
+
+        elif mode is BotMode.BOBBY_FISCHER:
+
+            self._handle_bobby()
+
+        elif mode is BotMode.MIMIC:
+
+            self._handle_mimic()
+
+        elif mode is BotMode.MEGAZORD:
+
+            self._handle_megazord()
 
     def _main_loop(self) -> None:
 

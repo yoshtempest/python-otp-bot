@@ -9,7 +9,7 @@ import styles from './styles.module.css'
 export default function ControlPanel({
   state,
   busy,
-  onSelectMode,
+  onToggleMode,
   onAddKeys,
   onRemoveKey,
   onSetMimic,
@@ -27,7 +27,7 @@ export default function ControlPanel({
 }) {
   return (
     <div className={styles.controlView}>
-      <ModeCard state={state} busy={busy} onSelectMode={onSelectMode} />
+      <ModeCard state={state} busy={busy} onToggleMode={onToggleMode} />
       <MimicCard
         state={state}
         busy={busy}

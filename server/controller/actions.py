@@ -8,21 +8,25 @@ from typing import Any
 import config as cfg
 from bot import Bot
 from modules.attack_keys import normalize_keys
-from modules.bot.modes import BotMode, mode_config
+from modules.bot.modes import BotMode, mode_config, normalize_modes
 from modules.calibration import apply_to_config
 from server.controller.errors import ControllerError
 
 
 class ActionsMixin:
-    def set_mode(self, mode: str) -> dict[str, Any]:
+    def set_modes(self, modes: list[str]) -> dict[str, Any]:
         try:
-            value = BotMode(mode)
-        except ValueError as exc:
-            raise ControllerError("Escolha um tipo de bot válido.") from exc
+            values = normalize_modes(modes)
+        except (TypeError, ValueError) as exc:
+            raise ControllerError(str(exc)) from exc
         with self._lock:
-            self._ensure_stopped("Não dá para trocar o modo com o bot em execução.")
-            self.selected_mode = value
+            self._ensure_stopped("Não dá para trocar os modos com o bot em execução.")
+            self.selected_modes = values
         return self.state_payload()
+
+    def set_mode(self, mode: str) -> dict[str, Any]:
+        """Compatibilidade: define um único modo."""
+        return self.set_modes([mode])
 
     def set_attack_keys(self, keys: list[str]) -> dict[str, Any]:
         normalized = normalize_keys(keys)
@@ -38,14 +42,18 @@ class ActionsMixin:
         with self._lock:
             if self.thread is not None and self.thread.is_alive():
                 raise ControllerError("O bot já está em execução.")
-            mode = self.selected_mode
-            config = mode_config(mode)
+            modes = tuple(self.selected_modes)
+            configs = [mode_config(mode) for mode in modes]
             apply_to_config(cfg)  # relê calibration.json
-            mimic = self.mimic_payload() if mode is BotMode.MIMIC else None
+            mimic = (
+                self.mimic_payload()
+                if any(mode in (BotMode.MIMIC, BotMode.MEGAZORD) for mode in modes)
+                else None
+            )
             if mimic is not None and mimic["action"] == "play" and not mimic["recording"]:
                 raise ControllerError("Escolha uma gravação do mímico para reproduzir.")
             bot = Bot(
-                mode=mode,
+                modes=modes,
                 attack_keys=tuple(self.attack_keys),
                 capture_points=tuple(self.capture_points),
                 mimic_action=mimic["action"] if mimic else self.mimic_action,
@@ -54,10 +62,10 @@ class ActionsMixin:
             )
             bot.on_event = self._on_bot_event
             self.bot = bot
-            if config.show_target:
+            if any(item.show_target for item in configs):
                 self.overlay.start()
             self.thread = threading.Thread(target=self._run_bot, args=(bot,), name="otp-bot", daemon=True)
-            self.log(f"\n--- {config.label} ---\n")
+            self.log("\n--- " + ", ".join(item.label for item in configs) + " ---\n")
         self.thread.start()
         self.publish({"type": "status", "state": self.state_payload()})
         return self.state_payload()

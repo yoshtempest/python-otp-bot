@@ -16,7 +16,7 @@ class GuiBase:
     """Atributos e assinaturas usados por layout, log e execução."""
 
     root: tk.Tk
-    selected: tk.StringVar
+    mode_vars: dict[str, tk.BooleanVar]
 
     bot: Any | None
     thread: threading.Thread | None
@@ -28,7 +28,7 @@ class GuiBase:
     original_stdout: Any
     stdout_redirected: bool
 
-    mode_buttons: list[ttk.Radiobutton]
+    mode_buttons: list[ttk.Checkbutton]
     start_button: ttk.Button
     stop_button: ttk.Button
     status: ttk.Label

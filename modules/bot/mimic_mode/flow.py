@@ -14,7 +14,7 @@ class MimicModeMixin(MimicLifecycleMixin, MimicInstructionsMixin, BotBase):
 
     def _handle_mimic(self) -> None:
         """Inicia a ação escolhida uma única vez por ativação."""
-        if self.mode is not BotMode.MIMIC:
+        if BotMode.MIMIC not in self.active_modes:
             self.state = State.COMBAT
             return
         if self._mimic_started:

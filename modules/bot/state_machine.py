@@ -1,6 +1,6 @@
 """M├íquina de estados: combate ÔåÆ abrir loot ÔåÆ coletar ÔåÆ fechar."""
 
-from __future__ import annotationsfrom collections.abc import Callableimport config as cfgfrom modules.bot.base import BotBasefrom modules.bot.bobby_mode import BobbyModeMixinfrom modules.bot.capture_mode import CaptureModeMixinfrom modules.bot.gatuno_mode import GatunoModeMixinfrom modules.bot.honrado_mode import HonradoModeMixinfrom modules.bot.mimic_mode import MimicModeMixinfrom modules.bot.megazord_mode import MegazordModeMixinfrom modules.bot.states import Stateclass StateMachineMixin(
+from __future__ import annotationsfrom collections.abc import Callableimport config as cfgfrom modules.bot.base import BotBasefrom modules.bot.bobby_mode import BobbyModeMixinfrom modules.bot.capture_mode import CaptureModeMixinfrom modules.bot.gatuno_mode import GatunoModeMixinfrom modules.bot.honrado_mode import HonradoModeMixinfrom modules.bot.megazord_mode import MegazordModeMixinfrom modules.bot.mimic_mode import MimicModeMixinfrom modules.bot.states import Stateclass StateMachineMixin(
     MegazordModeMixin, MimicModeMixin, GatunoModeMixin, BobbyModeMixin, HonradoModeMixin, CaptureModeMixin, BotBase
 ):
     """Executa um passo por ciclo e delega o trabalho para os outros mixins."""
@@ -9,6 +9,7 @@ from __future__ import annotationsfrom collections.abc import Callableimport
         """Executa o tratador correspondente ao estado atual."""
         # Cada estado tem uma fun├º├úo pr├│pria: o bot chama s├│ a do momento.
         handlers: dict[State, Callable[[], None]] = {
+            State.IDLE: self._handle_idle,
             State.COMBAT: self._handle_combat,
             State.OPEN_LOOT: self._handle_open_loot,
             State.COLLECT: self._handle_collect,
@@ -21,6 +22,10 @@ from __future__ import annotationsfrom collections.abc import Callableimport
             State.MEGAZORD: self._handle_megazord,
         }
         handlers[self.state]()
+
+    def _handle_idle(self) -> None:
+        """Nada a fazer: os modos auxiliares rodam em threads."""
+        return
 
     def _handle_combat(self) -> None:
         """Envia as teclas de ataque e verifica se o alvo morreu."""

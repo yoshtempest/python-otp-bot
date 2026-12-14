@@ -9,6 +9,10 @@ class ModePayload(BaseModel):
     mode: str
 
 
+class ModesPayload(BaseModel):
+    modes: list[str] = Field(default_factory=list)
+
+
 class KeysPayload(BaseModel):
     keys: list[str] = Field(default_factory=list)
 

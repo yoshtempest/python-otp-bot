@@ -20,10 +20,13 @@ export default function ControlsCard({
   onOpenCalibration,
 }) {
   const { status, calibration, modes } = state
-  const selectedMode = modes.find((mode) => mode.key === state.selected_mode)
-  const isMimic = selectedMode?.key === 'mimic'
-  const isMegazord = selectedMode?.key === 'megazord'
+  const selectedKeys = state.selected_modes ?? [state.selected_mode]
+  const selectedModes = modes.filter((mode) => selectedKeys.includes(mode.key))
+  const selectedMode = selectedModes[0]
+  const isMimic = selectedKeys.includes('mimic')
+  const isMegazord = selectedKeys.includes('megazord')
   const isMimicLike = isMimic || isMegazord
+  const needsCalibration = selectedKeys.some((key) => !['mimic', 'megazord'].includes(key))
   const missing = calibration?.missing ?? []
   const tone = !status.running
     ? 'idle'
@@ -40,7 +43,7 @@ export default function ControlsCard({
           </span>
           <div>
             <h2>Execução</h2>
-            <p>{isMimicLike ? 'F6 inicia/pausa · ESC encerra' : 'F6 ativa/pausa · ESC encerra'}</p>
+            <p>{isMimicLike && !needsCalibration ? 'F6 inicia/pausa · ESC encerra' : 'F6 ativa/pausa · ESC encerra'}</p>
           </div>
         </div>
       </header>
@@ -49,7 +52,11 @@ export default function ControlsCard({
         <span className={styles.runStatusDot} />
         <div>
           <strong>{status.text}</strong>
-          <span>{selectedMode?.label}</span>
+          <span>
+            {selectedModes.length > 1
+              ? `${selectedModes.length} modos: ${selectedModes.map((mode) => mode.label).join(' + ')}`
+              : selectedMode?.label}
+          </span>
         </div>
       </div>
 
@@ -71,13 +78,15 @@ export default function ControlsCard({
               )}
               {status.active
                 ? 'Pausar bot'
-                : isMegazord
-                  ? 'Iniciar Megazord'
-                  : isMimic
-                    ? state.mimic?.action === 'play'
-                      ? 'Reproduzir gravação'
-                      : 'Iniciar gravação'
-                    : 'Ativar bot'}
+                : selectedModes.length > 1
+                  ? 'Ativar modos'
+                  : isMegazord
+                    ? 'Iniciar Megazord'
+                    : isMimic
+                      ? state.mimic?.action === 'play'
+                        ? 'Reproduzir gravação'
+                        : 'Iniciar gravação'
+                      : 'Ativar bot'}
             </button>
             <button
               type="button"
@@ -119,7 +128,7 @@ export default function ControlsCard({
         </div>
       </div>
 
-      {isMimicLike ? (
+      {!needsCalibration ? (
         <div className={styles.calibrationOk}>
           <Check size={17} />
           O mímico não usa calibração

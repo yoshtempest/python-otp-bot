@@ -53,8 +53,9 @@ class MegazordPlaybackMixin(BotBase):
         """Chamado pela thread do Mímico quando a reprodução termina."""
         self._megazord_player = None
         self._megazord_stop_workers()
-        self._megazord_started = False
-        self.running.clear()
+        if len(self.active_modes) <= 1:
+            self._megazord_started = False
+            self.running.clear()
         if completed:
             print("\n[Megazord] Reprodução concluída; bot pausado.")
         else:

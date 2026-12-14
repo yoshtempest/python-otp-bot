@@ -5,12 +5,13 @@ import time
 import config as cfg
 from modules.bobby.positions import from_config
 from modules.bot.bobby_mode.solve import _BobbySolveMixin
+from modules.bot.modes import BotMode
 from modules.bot.states import State
 
 
 class BobbyModeMixin(_BobbySolveMixin):
     def _handle_bobby(self) -> None:
-        if self.mode_config.key.value != "bobby_fischer":
+        if BotMode.BOBBY_FISCHER not in self.active_modes:
             self.state = State.COMBAT
             return
         if not self._can_work():

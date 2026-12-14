@@ -81,8 +81,9 @@ class MimicLifecycleMixin(BotBase):
     def _mimic_finished(self, completed: bool) -> None:
         """Chamado pela thread de reprodução quando a sequência termina."""
         self._mimic_player = None
-        self._mimic_started = False
-        self.running.clear()
+        if len(self.active_modes) <= 1:
+            self._mimic_started = False
+            self.running.clear()
         if completed:
             print("\n[Mímico] Reprodução concluída. F6 reproduz novamente.")
         else:

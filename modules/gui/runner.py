@@ -7,7 +7,7 @@ import threading
 
 import config as cfg
 from bot import Bot
-from modules.bot.modes import BotMode
+from modules.bot.modes import BotMode, mode_config, normalize_modes
 from modules.calibration import apply_to_config
 from modules.gui.base import GuiBase
 from modules.gui.tk import messagebox
@@ -17,21 +17,26 @@ from modules.ui.target_overlay import TargetOverlay
 class RunnerMixin(GuiBase):
     """Inicia, para e acompanha o bot sem travar o Tkinter."""
 
-    def _selected_mode(self) -> BotMode | None:
-        """Lê o modo escolhido nos botões de rádio."""
+    def _selected_modes(self) -> list[BotMode] | None:
+        """Lê os modos marcados e valida a combinação."""
+        keys = [key for key, variable in self.mode_vars.items() if variable.get()]
+        if not keys:
+            messagebox.showerror("Erro", "Escolha pelo menos um modo.")
+            return None
         try:
-            return BotMode(self.selected.get())
-        except ValueError:
-            messagebox.showerror("Erro", "Escolha um tipo de bot válido.")
+            return normalize_modes(keys)
+        except ValueError as exc:
+            messagebox.showerror("Modos incompatíveis", str(exc))
             return None
 
     def _setup_overlay(self) -> None:
         """Cria ou remove a janela do marcador conforme o modo."""
         assert self.bot is not None
-        if self.overlay is not None and not self.bot.mode_config.show_target:
+        show_target = any(mode_config(mode).show_target for mode in self.bot.modes)
+        if self.overlay is not None and not show_target:
             self.overlay.destroy()
             self.overlay = None
-        if self.bot.mode_config.show_target and self.overlay is None:
+        if show_target and self.overlay is None:
             self.overlay = TargetOverlay(self.root)
 
     def _start(self) -> None:
@@ -39,14 +44,14 @@ class RunnerMixin(GuiBase):
         if self.thread is not None and self.thread.is_alive():
             return
 
-        mode = self._selected_mode()
-        if mode is None:
+        modes = self._selected_modes()
+        if modes is None:
             return
 
         # Relê a calibração salva (o assistente do Bobby grava em outro processo).
         apply_to_config(cfg)
         self.bot = Bot(
-            mode=mode,
+            modes=modes,
             attack_keys=tuple(self.attack_keys),
             capture_points=tuple(self.capture_points),
             mimic_action=self.mimic_action.get(),
@@ -56,7 +61,8 @@ class RunnerMixin(GuiBase):
         self.bot.on_event = self._on_bot_event
         self._setup_overlay()
 
-        self._append_log(f"\n--- {self.bot.mode_config.label} ---\n")
+        labels = ", ".join(mode_config(mode).label for mode in modes)
+        self._append_log(f"\n--- {labels} ---\n")
         self._start_capture()
 
         self.thread = threading.Thread(target=self._run_bot, daemon=True)

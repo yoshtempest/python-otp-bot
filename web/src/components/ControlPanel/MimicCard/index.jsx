@@ -8,9 +8,9 @@ const ACTIONS = [
 ]
 
 export default function MimicCard({ state, busy, onSetMimic, onDeleteRecording, onRefresh }) {
-  const selectedMode = state.modes.find((mode) => mode.key === state.selected_mode)
-  const isMimic = selectedMode?.key === 'mimic'
-  const isMegazord = selectedMode?.key === 'megazord'
+  const selectedKeys = state.selected_modes ?? [state.selected_mode]
+  const isMimic = selectedKeys.includes('mimic')
+  const isMegazord = selectedKeys.includes('megazord')
   if (!isMimic && !isMegazord) return null
 
   const mimic = state.mimic ?? { action: 'record', recordings: [] }

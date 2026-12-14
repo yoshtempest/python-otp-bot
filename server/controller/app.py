@@ -35,7 +35,7 @@ class AppController(
         self._console = sys.stdout
 
         self.modes: list[ModeConfig] = available_modes()
-        self.selected_mode: BotMode = DEFAULT_MODE
+        self.selected_modes: list[BotMode] = [DEFAULT_MODE]
         self.attack_keys: list[str] = normalize_keys(cfg.ATTACK_KEYS)
         self.capture_points: list[tuple[int, int]] = self._load_capture_points()
         self.mimic_action: str = str(cfg.MIMIC_DEFAULT_ACTION)

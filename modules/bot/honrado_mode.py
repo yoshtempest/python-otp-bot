@@ -12,6 +12,7 @@ from pynput import mouse as pynput_mouse
 
 import config as cfg
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 
 
 class HonradoModeMixin(BotBase):
@@ -55,8 +56,7 @@ class HonradoModeMixin(BotBase):
 
     def _handle_honrado(self) -> None:
         """Pressiona só Z e visita todos os pontos em ordem sorteada por rodada."""
-        if self.mode_config.key.value not in ("honrado", "megazord"):
-            self.state = self.state.COMBAT
+        if BotMode.HONRADO not in self.active_modes and BotMode.MEGAZORD not in self.active_modes:
             return
 
         self._honrado_press_key_if_due()

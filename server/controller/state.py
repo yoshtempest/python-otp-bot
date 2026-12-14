@@ -7,6 +7,7 @@ import contextlib
 from typing import Any
 
 import config as cfg
+from modules.bot.modes import primary_mode
 
 
 class StateMixin:
@@ -22,7 +23,8 @@ class StateMixin:
                      "capabilities": {"mouse": m.uses_mouse, "clicks": m.uses_clicks, "loot": m.uses_loot, "death": m.detect_death, "target": m.show_target, "mimic": m.records_input}}
                     for m in self.modes
                 ],
-                "selected_mode": self.selected_mode.value,
+                "selected_mode": (primary_mode(self.selected_modes) or self.selected_modes[0]).value,
+                "selected_modes": [mode.value for mode in self.selected_modes],
                 "attack_keys": list(self.attack_keys),
                 "capture_points": [list(point) for point in self.capture_points],
                 "capture_points_max": int(cfg.CAPTURE_POINTS_MAX),

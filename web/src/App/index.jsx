@@ -52,7 +52,7 @@ export default function App() {
           <ControlPanel
             state={state}
             busy={busy}
-            onSelectMode={actions.selectMode}
+            onToggleMode={actions.toggleMode}
             onAddKeys={actions.addKeys}
             onRemoveKey={actions.removeKey}
             onSetMimic={actions.setMimic}

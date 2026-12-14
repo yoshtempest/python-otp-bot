@@ -10,6 +10,7 @@ from pynput import mouse as pynput_mouse
 
 import config as cfg
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 
 
 class CaptureModeMixin(BotBase):
@@ -17,8 +18,7 @@ class CaptureModeMixin(BotBase):
 
     def _handle_capture(self) -> None:
         """Pressiona teclas periódicas e percorre os pontos do mouse."""
-        if self.mode_config.key.value != "capture":
-            self.state = self.state.COMBAT
+        if BotMode.CAPTURE not in self.active_modes:
             return
 
         self._capture_press_extra_keys_if_due()

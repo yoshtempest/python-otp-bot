@@ -14,7 +14,7 @@ class MegazordWorkersMixin(BotBase):
     """Executa O mais honrado e dispara rajadas de 10s do Gatuno."""
 
     def _megazord_stopping(self) -> bool:
-        stop = self._megazord_stop
+        stop = self._megazord_stop_event
         return stop is None or stop.is_set()
 
     def _megazord_spawn(self, target: Callable[[], None], name: str) -> threading.Thread:
@@ -26,9 +26,9 @@ class MegazordWorkersMixin(BotBase):
         """Sobe o loop do Honrado e o monitor de silêncio de WASD."""
         stop = threading.Event()
         with self._megazord_lock:
-            if self._megazord_stop is not None:
+            if self._megazord_stop_event is not None:
                 return
-            self._megazord_stop = stop
+            self._megazord_stop_event = stop
             self._megazord_last_wasd_at = time.monotonic()
             self._megazord_gap_armed = True
             self._megazord_gatuno_active = False
@@ -44,8 +44,8 @@ class MegazordWorkersMixin(BotBase):
     def _megazord_stop_workers(self) -> None:
         """Pede para as threads auxiliares pararem e espera por elas."""
         with self._megazord_lock:
-            stop = self._megazord_stop
-            self._megazord_stop = None
+            stop = self._megazord_stop_event
+            self._megazord_stop_event = None
             threads = list(self._megazord_threads)
             self._megazord_threads = []
             self._megazord_gatuno_active = False

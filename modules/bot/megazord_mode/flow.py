@@ -20,7 +20,7 @@ class MegazordModeMixin(
 
     def _handle_megazord(self) -> None:
         """Inicia a combinação uma única vez por ativação."""
-        if self.mode is not BotMode.MEGAZORD:
+        if BotMode.MEGAZORD not in self.active_modes:
             self.state = State.COMBAT
             return
         if self._megazord_started:

@@ -170,6 +170,51 @@ MODES: dict[BotMode, ModeConfig] = {
 
 DEFAULT_MODE = BotMode.KEYBOARD_MOUSE
 
+PRIMARY_MODES = (BotMode.KEYBOARD_MOUSE, BotMode.KEYBOARD_ONLY, BotMode.TESTER)
+
+# O que cada modo executa. Dois modos que compartilham uma função não podem
+# rodar juntos (ex.: BobbyFischer já inclui o Gatuno).
+MODE_FEATURES: dict[BotMode, frozenset[str]] = {
+    BotMode.KEYBOARD_MOUSE: frozenset({"combat"}),
+    BotMode.KEYBOARD_ONLY: frozenset({"combat"}),
+    BotMode.TESTER: frozenset({"combat"}),
+    BotMode.CAPTURE: frozenset({"capture"}),
+    BotMode.HONRADO: frozenset({"honrado"}),
+    BotMode.GATUNO: frozenset({"gatuno"}),
+    BotMode.BOBBY_FISCHER: frozenset({"gatuno", "bobby"}),
+    BotMode.MIMIC: frozenset({"mimic"}),
+    BotMode.MEGAZORD: frozenset({"mimic", "honrado", "gatuno", "megazord"}),
+}
+
+
+def normalize_modes(modes: list[BotMode | str] | tuple[BotMode | str, ...]) -> list[BotMode]:
+    """Valida uma seleção múltipla, removendo repetidos e conflitos."""
+    values: list[BotMode] = []
+    for item in modes:
+        mode = item if isinstance(item, BotMode) else BotMode(str(item))
+        if mode not in values:
+            values.append(mode)
+
+    if not values:
+        raise ValueError("Escolha pelo menos um modo.")
+
+    for index, first in enumerate(values):
+        for second in values[index + 1:]:
+            if MODE_FEATURES[first] & MODE_FEATURES[second]:
+                raise ValueError(
+                    f"{MODES[first].label} e {MODES[second].label} têm funções "
+                    "em comum; selecione apenas um deles."
+                )
+    return values
+
+
+def primary_mode(modes: tuple[BotMode, ...] | list[BotMode]) -> BotMode | None:
+    """Modo de combate principal, se houver."""
+    for mode in modes:
+        if mode in PRIMARY_MODES:
+            return mode
+    return None
+
 
 def mode_config(mode: BotMode | str = DEFAULT_MODE) -> ModeConfig:
     """Resolve um modo, aceitando tanto o enum quanto o nome em texto."""

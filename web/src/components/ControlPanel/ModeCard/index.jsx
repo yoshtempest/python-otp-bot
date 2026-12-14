@@ -2,11 +2,13 @@ import { Keyboard, SlidersHorizontal } from 'lucide-react'
 import { CAPABILITY_BADGES } from '../constants'
 import styles from '../styles.module.css'
 
-export default function ModeCard({ state, busy, onSelectMode }) {
+export default function ModeCard({ state, busy, onToggleMode }) {
   const running = state.status.running
-  const selectedMode = state.modes.find(
-    (mode) => mode.key === state.selected_mode,
-  )
+  const selectedModes = state.selected_modes ?? [state.selected_mode]
+  const selectedSet = new Set(selectedModes)
+  const selectedLabels = state.modes
+    .filter((mode) => selectedSet.has(mode.key))
+    .map((mode) => mode.label)
 
   return (
     <section className="card">
@@ -16,22 +18,22 @@ export default function ModeCard({ state, busy, onSelectMode }) {
             <SlidersHorizontal size={17} />
           </span>
           <div>
-            <h2>Modo de operação</h2>
+            <h2>Modos de operação</h2>
             <p>
-              {selectedMode
-                ? `Selecionado: ${selectedMode.label}`
-                : 'Escolha como o bot deve agir'}
+              {selectedLabels.length
+                ? `Selecionados: ${selectedLabels.join(' + ')}`
+                : 'Escolha um ou mais modos'}
             </p>
           </div>
         </div>
         <span className="pill pill--muted">
-          {state.modes.length} modos
+          {selectedModes.length} de {state.modes.length}
         </span>
       </header>
 
       <div className={styles.modeGrid}>
         {state.modes.map((mode) => {
-          const selected = mode.key === state.selected_mode
+          const selected = selectedSet.has(mode.key)
           const activeBadges = CAPABILITY_BADGES.filter(
             (badge) => mode.capabilities?.[badge.key],
           )
@@ -40,7 +42,7 @@ export default function ModeCard({ state, busy, onSelectMode }) {
               type="button"
               key={mode.key}
               className={`${styles.modeOption} ${selected ? styles.isSelected : ''}`}
-              onClick={() => onSelectMode(mode.key)}
+              onClick={() => onToggleMode(mode.key)}
               disabled={running || busy === 'mode'}
               aria-pressed={selected}
             >
@@ -68,11 +70,11 @@ export default function ModeCard({ state, busy, onSelectMode }) {
           )
         })}
       </div>
-      {running ? (
-        <p className="card__footnote">
-          Pare o bot para trocar o modo ou editar teclas e pontos.
-        </p>
-      ) : null}
+      <p className="card__footnote">
+        Clique para marcar ou desmarcar. Modos que compartilham funções não
+        podem rodar juntos.
+        {running ? ' Pare o bot para trocar os modos.' : ''}
+      </p>
     </section>
   )
 }

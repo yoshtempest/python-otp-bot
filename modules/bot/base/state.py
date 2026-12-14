@@ -18,6 +18,12 @@ class BotStateBase(BotAttrs):
 
         raise NotImplementedError
 
+    def _handle_idle(self) -> None:
+
+        """Não faz nada: os modos auxiliares rodam em threads próprias."""
+
+        raise NotImplementedError
+
     def resolve_attack_keys(self) -> tuple[str, ...]:
 
         """Teclas v├ílidas agora, consultadas a cada disparo do combate."""
