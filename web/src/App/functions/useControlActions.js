@@ -18,9 +18,9 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     run('keys', () => api.setAttackKeys(state.attack_keys.filter((item) => item !== key)), null)
   }, [run, state])
 
-  const setMimic = useCallback((action, recording) => {
+  const setMimic = useCallback((action, recording, loop) => {
     if (!state || state.status.running) return
-    run('mimic', () => api.setMimic(action, recording))
+    run('mimic', () => api.setMimic(action, recording, loop))
   }, [run, state])
 
   const pickPoint = useCallback(async () => {

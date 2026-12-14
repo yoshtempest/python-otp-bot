@@ -16,6 +16,7 @@ class KeysPayload(BaseModel):
 class MimicPayload(BaseModel):
     action: str = "record"
     recording: str | None = None
+    loop: bool | None = None
 
 
 class KeyPayload(BaseModel):

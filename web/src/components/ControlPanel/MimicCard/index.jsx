@@ -19,11 +19,15 @@ export default function MimicCard({ state, busy, onSetMimic, onRefresh }) {
   const chooseAction = (action) => {
     if (disabled) return
     if (action === 'play' && !mimic.recording && !recordings.length) return
-    onSetMimic(action, mimic.recording ?? recordings[0] ?? null)
+    onSetMimic(action, mimic.recording ?? recordings[0] ?? null, mimic.loop)
   }
 
   const chooseRecording = (event) => {
-    onSetMimic(mimic.action, event.target.value || null)
+    onSetMimic(mimic.action, event.target.value || null, mimic.loop)
+  }
+
+  const toggleLoop = (event) => {
+    onSetMimic(mimic.action, mimic.recording ?? recordings[0] ?? null, event.target.checked)
   }
 
   return (
@@ -86,6 +90,16 @@ export default function MimicCard({ state, busy, onSetMimic, onRefresh }) {
           {busy === 'mimic' ? <Spinner /> : <RefreshCw size={15} />}
         </button>
       </div>
+
+      <label className={styles.mimicLoop}>
+        <input
+          type="checkbox"
+          checked={Boolean(mimic.loop)}
+          onChange={toggleLoop}
+          disabled={disabled}
+        />
+        Repetir em loop até F6 parar
+      </label>
 
       <p className="card__footnote">
         F6 inicia e pausa. Ao gravar, os eventos são salvos quando você pausa.

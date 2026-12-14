@@ -51,6 +51,7 @@ class RunnerMixin(GuiBase):
             capture_points=tuple(self.capture_points),
             mimic_action=self.mimic_action.get(),
             mimic_recording=self.mimic_recording.get() or None,
+            mimic_loop=self.mimic_loop.get(),
         )
         self.bot.on_event = self._on_bot_event
         self._setup_overlay()

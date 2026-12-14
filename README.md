@@ -65,7 +65,7 @@ Há oito modos:
 | **O mais honrado** | Como o Capture, mas com intervalos irregulares (±50ms), clique variando até 10px e ordem dos pontos sorteada a cada rodada (todos uma vez, sem repetir combinações); pressiona somente `Z`. |
 | **Gatuno** | A cada 0,5-1s pressiona Ctrl+S, Ctrl+A, Ctrl+W ou Ctrl+D, depois E (até 50ms) e mais 2 a 5 E (aleatório) com 0-100ms entre cada. Somente teclado. |
 | **BobbyFischer** | Roda o Gatuno enquanto observa a tela; ao detectar `inicio_captcha`, pausa o Gatuno, pareia as 3 imagens superiores com as 3 inferiores, clica em cada par e confirma. |
-| **Mímico** | Grava seus movimentos de mouse/teclado ou reproduz uma gravação escolhida. F6 inicia e pausa; ao pausar uma gravação, ela é salva. |
+| **Mímico** | Grava seus movimentos de mouse/teclado ou reproduz uma gravação escolhida, com opção de repetir em loop. F6 inicia e pausa; ao pausar uma gravação, ela é salva. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -191,7 +191,8 @@ Grava e reproduz exatamente o que você faz com mouse e teclado. Na interface
 React (ou na janela Tk), escolha **Mímico**, selecione **Gravar** ou
 **Reproduzir** e, se for reproduzir, uma gravação da lista. Depois clique em
 **Iniciar bot** e pressione **F6** para começar. F6 de novo pausa: ao pausar uma
-gravação em andamento, ela é salva automaticamente.
+gravação em andamento, ela é salva automaticamente. Marque **Repetir em loop**
+para reproduzir a gravação continuamente até parar com F6.
 
 As gravações ficam em `mimic/recordings/` como JSON (lista de eventos com o
 atraso em milissegundos). F6 e ESC não entram na gravação, para não acionarem o

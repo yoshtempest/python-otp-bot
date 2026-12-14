@@ -44,6 +44,7 @@ class Bot(
         capture_points: tuple[tuple[int, int], ...] | list[tuple[int, int]] | None = None,
         mimic_action: str = cfg.MIMIC_DEFAULT_ACTION,
         mimic_recording: str | None = None,
+        mimic_loop: bool = cfg.MIMIC_LOOP,
     ) -> None:
         """Monta o bot no modo escolhido e cria seus componentes."""
         self.running = threading.Event()
@@ -80,6 +81,7 @@ class Bot(
         self.bobby_with_captcha_template_warned = False
         self.mimic_action = str(mimic_action)
         self.mimic_recording = mimic_recording
+        self.mimic_loop = bool(mimic_loop)
         self._mimic_started = False
         self._mimic_recorder = None
         self._mimic_player = None

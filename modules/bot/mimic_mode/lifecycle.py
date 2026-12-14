@@ -47,6 +47,7 @@ class MimicLifecycleMixin(BotBase):
             events,
             should_continue=self._can_work,
             on_finished=self._mimic_finished,
+            loop=bool(getattr(self, "mimic_loop", False)),
         )
         self._mimic_player = player
         player.start()

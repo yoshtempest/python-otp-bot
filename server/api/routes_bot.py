@@ -34,7 +34,7 @@ def register_bot_routes(app: FastAPI, controller: AppController) -> None:
     @app.put("/api/mimic")
     def set_mimic(payload: MimicPayload):
         try:
-            return controller.set_mimic(payload.action, payload.recording)
+            return controller.set_mimic(payload.action, payload.recording, payload.loop)
         except ControllerError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 

@@ -30,6 +30,7 @@ class BotApp(
         self.selected = tk.StringVar(value=DEFAULT_MODE.value)
         self.mimic_action = tk.StringVar(value=cfg.MIMIC_DEFAULT_ACTION)
         self.mimic_recording = tk.StringVar(value="")
+        self.mimic_loop = tk.BooleanVar(value=bool(cfg.MIMIC_LOOP))
 
         self.bot = None
         self.thread = None

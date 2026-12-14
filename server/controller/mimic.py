@@ -16,16 +16,23 @@ class MimicMixin:
         with self._lock:
             action = self.mimic_action
             recording = self.mimic_recording
+            loop = bool(self.mimic_loop)
         if recording not in recordings:
             recording = recordings[0] if recordings else None
         return {
             "action": action,
             "recording": recording,
+            "loop": loop,
             "recordings": recordings,
             "recordings_dir": str(cfg.MIMIC_RECORDINGS_DIR),
         }
 
-    def set_mimic(self, action: str, recording: str | None) -> dict[str, Any]:
+    def set_mimic(
+        self,
+        action: str,
+        recording: str | None,
+        loop: bool | None = None,
+    ) -> dict[str, Any]:
         """Define se a próxima execução grava ou reproduz e qual arquivo usar."""
         action = str(action)
         if action not in ("record", "play"):
@@ -40,4 +47,6 @@ class MimicMixin:
             self.mimic_action = action
             if recording is not None:
                 self.mimic_recording = recording
+            if loop is not None:
+                self.mimic_loop = bool(loop)
         return self.state_payload()

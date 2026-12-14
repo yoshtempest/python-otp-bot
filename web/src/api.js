@@ -42,8 +42,8 @@ export const api = {
   state: () => request('/api/state'),
   setMode: (mode) => request('/api/mode', json('PUT', { mode })),
   setAttackKeys: (keys) => request('/api/attack-keys', json('PUT', { keys })),
-  setMimic: (action, recording) =>
-    request('/api/mimic', json('PUT', { action, recording })),
+  setMimic: (action, recording, loop) =>
+    request('/api/mimic', json('PUT', { action, recording, loop })),
   pickPoint: () => request('/api/capture-points/pick', { method: 'POST' }),
   removePoint: (index) =>
     request(`/api/capture-points/${index}`, { method: 'DELETE' }),

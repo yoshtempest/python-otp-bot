@@ -22,10 +22,12 @@ class MimicPlayer:
         events: list[dict[str, Any]],
         should_continue: Callable[[], bool],
         on_finished: Callable[[bool], None] | None = None,
+        loop: bool = False,
     ) -> None:
         self._events = list(events)
         self._should_continue = should_continue
         self._on_finished = on_finished
+        self._loop = bool(loop)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
 
@@ -65,6 +67,10 @@ class MimicPlayer:
             time.sleep(min(remaining, cfg.MIMIC_WAIT_SLICE))
 
     def _run(self) -> None:
+        if not self._events:
+            if self._on_finished is not None:
+                self._on_finished(True)
+            return
         mouse_controller = pynput_mouse.Controller()
         keyboard_controller = pynput_keyboard.Controller()
         target_time = time.perf_counter()
@@ -72,15 +78,22 @@ class MimicPlayer:
 
         try:
             print("\n[Mímico] Reproduzindo sequência...")
-            for event in self._events:
-                if not self._can_continue():
+            if self._loop:
+                print("[Mímico] Loop ativado; F6 para parar.")
+            while self._can_continue():
+                for event in self._events:
+                    if not self._can_continue():
+                        break
+                    target_time += float(event.get("delay", 0.0)) / 1000
+                    if not self._wait(target_time - time.perf_counter()):
+                        break
+                    execute_event(event, mouse_controller, keyboard_controller)
+                else:
+                    if self._loop:
+                        continue
+                    finished = True
                     break
-                target_time += float(event.get("delay", 0.0)) / 1000
-                if not self._wait(target_time - time.perf_counter()):
-                    break
-                execute_event(event, mouse_controller, keyboard_controller)
-            else:
-                finished = True
+                break
         except Exception as exc:  # noqa: BLE001 - entrada do sistema pode falhar
             print(f"\n[Mímico] Erro na reprodução: {exc}")
         finally:

@@ -39,6 +39,7 @@ class AppController(
         self.attack_keys: list[str] = normalize_keys(cfg.ATTACK_KEYS)
         self.capture_points: list[tuple[int, int]] = self._load_capture_points()
         self.mimic_action: str = str(cfg.MIMIC_DEFAULT_ACTION)
+        self.mimic_loop: bool = bool(cfg.MIMIC_LOOP)
         recordings = list_recordings()
         self.mimic_recording: str | None = recordings[0] if recordings else None
 

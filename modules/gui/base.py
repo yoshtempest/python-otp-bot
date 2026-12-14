@@ -56,9 +56,11 @@ class GuiBase:
 
     mimic_action: tk.StringVar
     mimic_recording: tk.StringVar
+    mimic_loop: tk.BooleanVar
     mimic_combo: ttk.Combobox
     mimic_record_radio: ttk.Radiobutton
     mimic_play_radio: ttk.Radiobutton
+    mimic_loop_check: ttk.Checkbutton
     mimic_refresh_button: ttk.Button
     _mimic_widgets_state: EditableState | None
 

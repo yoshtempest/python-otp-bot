@@ -53,6 +53,7 @@ class BotAttrs:
     bobby_with_captcha_template_warned: bool
     mimic_action: str
     mimic_recording: str | None
+    mimic_loop: bool
     _mimic_started: bool
     _mimic_recorder: MimicRecorder | None
     _mimic_player: MimicPlayer | None
