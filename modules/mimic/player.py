@@ -24,10 +24,12 @@ class MimicPlayer:
         should_continue: Callable[[], bool],
         on_finished: Callable[[bool], None] | None = None,
         loop: bool = False,
+        on_event: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         self._events = list(events)
         self._should_continue = should_continue
         self._on_finished = on_finished
+        self._on_event = on_event
         self._loop = bool(loop)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -100,6 +102,8 @@ class MimicPlayer:
                     if not self._wait(target_time - time.perf_counter()):
                         break
                     execute_event(event, mouse_controller, keyboard_controller)
+                    if self._on_event is not None:
+                        self._on_event(event)
                 else:
                     if self._loop:
                         continue

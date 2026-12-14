@@ -54,7 +54,7 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há oito modos:
+Há nove modos:
 
 | Modo | O que faz |
 | --- | --- |
@@ -66,6 +66,7 @@ Há oito modos:
 | **Gatuno** | A cada 0,5-1s pressiona Ctrl+S, Ctrl+A, Ctrl+W ou Ctrl+D, depois E (até 50ms) e mais 2 a 5 E (aleatório) com 0-100ms entre cada. Somente teclado. |
 | **BobbyFischer** | Roda o Gatuno enquanto observa a tela; ao detectar `inicio_captcha`, pausa o Gatuno, pareia as 3 imagens superiores com as 3 inferiores, clica em cada par e confirma. |
 | **Mímico** | Grava seus movimentos de mouse/teclado ou reproduz uma gravação escolhida, com opção de repetir em loop. F6 inicia e pausa; ao pausar uma gravação, ela é salva. |
+| **Megazord** | Reproduz o Mímico + O mais honrado; quando a gravação fica 5s sem W/A/S/D, roda o Gatuno por 10s. |
 
 No modo **tester**, um contorno azul aparece quando você seleciona o inimigo.
 Quando o bot confirma a morte, ele vira um quadrado vermelho translúcido com o
@@ -250,6 +251,26 @@ variar. Use `termux-wake-lock` para o Android não suspender o Termux durante a
 gravação. Se houver mais de um touchscreen, defina `MIMIC_TOUCH_DEVICE`; para
 escolher outro executável/ dispositivo, use `MIMIC_ADB` e `MIMIC_ADB_SERIAL`.
 
+### Modo Megazord
+
+Combina três modos ao mesmo tempo:
+
+1. **Mímico**: reproduz a gravação escolhida (o loop é opcional, como no
+   Mímico).
+2. **O mais honrado**: continua pressionando `Z` e visitando os pontos de
+   clique cadastrados.
+3. **Gatuno**: roda por **10 segundos** e para. Ele é disparado uma vez sempre
+   que a gravação fica **5 segundos ou mais** sem pressionar `W`, `A`, `S` ou
+   `D`. Quando uma dessas teclas volta a ser pressionada na gravação, o gatilho
+   é rearmado.
+
+O Megazord sempre reproduz a gravação; a opção **Gravar** do Mímico é ignorada
+nesse modo. F6 inicia/pausa e ESC encerra, parando também as threads auxiliares.
+
+Configuração em `config/megazord.py`: `MEGAZORD_WASD_KEYS`,
+`MEGAZORD_GATUNO_GAP_SECONDS`, `MEGAZORD_GATUNO_BURST_SECONDS` e
+`MEGAZORD_TICK_SECONDS`.
+
 ### Teclas de ataque na interface
 
 Na seção **Teclas de ataque** da janela, digite uma ou mais teclas separadas
@@ -324,6 +345,7 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/gatuno_mode.py` | ciclo de teclas do Gatuno |
 | `modules/bot/bobby_mode.py` | Gatuno + detecção e resolução do captcha |
 | `modules/bot/mimic_mode/` | fluxo do estado Mímico, início/fim da gravação e textos |
+| `modules/bot/megazord_mode/` | fluxo do Megazord, reprodução combinada e threads do Honrado/Gatuno |
 | `modules/mimic/recorder.py` | escuta global de mouse/teclado durante a gravação |
 | `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |
 | `modules/mimic/storage.py` | lista, lê e salva gravações em `mimic/recordings/` |

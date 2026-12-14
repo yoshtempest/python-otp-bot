@@ -22,6 +22,7 @@ class BotMode(str, Enum):
     GATUNO = "gatuno"
     BOBBY_FISCHER = "bobby_fischer"
     MIMIC = "mimic"
+    MEGAZORD = "megazord"
 
 
 @dataclass(frozen=True)
@@ -144,6 +145,21 @@ MODES: dict[BotMode, ModeConfig] = {
         ),
         uses_mouse=False,
         uses_clicks=False,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+        records_input=True,
+    ),
+    BotMode.MEGAZORD: ModeConfig(
+        key=BotMode.MEGAZORD,
+        label="Megazord (Mímico + Honrado + Gatuno)",
+        description=(
+            "Reproduz a gravação do Mímico enquanto o O mais honrado atua; "
+            "se a gravação ficar 5s sem W/A/S/D, roda o Gatuno por 10s."
+        ),
+        uses_mouse=False,
+        uses_clicks=True,
         uses_loot=False,
         detect_death=False,
         track_bar_movement=False,

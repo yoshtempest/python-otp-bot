@@ -73,6 +73,10 @@ class LifecycleMixin(BotBase):
 
             self._mimic_stop()
 
+        if self.mode_config.key.value == "megazord":
+
+            self._megazord_stop()
+
         if self._hotkeys is not None:
 
             self._hotkeys.stop()
@@ -198,6 +202,12 @@ class LifecycleMixin(BotBase):
         if self.mode_config.key.value == "mimic":
 
             self._mimic_print_instructions()
+
+            return
+
+        if self.mode_config.key.value == "megazord":
+
+            self._megazord_print_instructions()
 
             return
 

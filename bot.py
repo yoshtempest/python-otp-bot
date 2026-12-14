@@ -85,6 +85,14 @@ class Bot(
         self._mimic_started = False
         self._mimic_recorder = None
         self._mimic_player = None
+        self._megazord_started = False
+        self._megazord_stop = None
+        self._megazord_player = None
+        self._megazord_lock = threading.RLock()
+        self._megazord_threads = []
+        self._megazord_last_wasd_at = 0.0
+        self._megazord_gap_armed = True
+        self._megazord_gatuno_active = False
         self.on_event = None
 
         self._panel = None
@@ -104,6 +112,8 @@ class Bot(
             self.state = State.BOBBY_FISCHER
         elif self.mode is BotMode.MIMIC:
             self.state = State.MIMIC
+        elif self.mode is BotMode.MEGAZORD:
+            self.state = State.MEGAZORD
 
 
 def main() -> None:

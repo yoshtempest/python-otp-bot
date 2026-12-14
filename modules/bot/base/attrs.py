@@ -57,6 +57,14 @@ class BotAttrs:
     _mimic_started: bool
     _mimic_recorder: MimicRecorder | None
     _mimic_player: MimicPlayer | None
+    _megazord_started: bool
+    _megazord_stop: threading.Event | None
+    _megazord_player: MimicPlayer | None
+    _megazord_lock: threading.RLock
+    _megazord_threads: list[threading.Thread]
+    _megazord_last_wasd_at: float
+    _megazord_gap_armed: bool
+    _megazord_gatuno_active: bool
     on_event: Callable[[str, object], None] | None
     _panel: LootPanel | None
     _mouse_before_loot: Point | None

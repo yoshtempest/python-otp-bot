@@ -15,3 +15,4 @@ class State(str, Enum):
     GATUNO = "gatuno"
     BOBBY_FISCHER = "bobby fischer"
     MIMIC = "mímico"
+    MEGAZORD = "megazord"

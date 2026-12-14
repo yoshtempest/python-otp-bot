@@ -42,6 +42,12 @@ class BotModesBase(BotAttrs):
 
         raise NotImplementedError
 
+    def _handle_megazord(self) -> None:
+
+        """Executa um passo do modo Megazord."""
+
+        raise NotImplementedError
+
 
 
     #fluxo do loot

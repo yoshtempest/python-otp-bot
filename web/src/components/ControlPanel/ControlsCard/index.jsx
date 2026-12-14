@@ -22,6 +22,8 @@ export default function ControlsCard({
   const { status, calibration, modes } = state
   const selectedMode = modes.find((mode) => mode.key === state.selected_mode)
   const isMimic = selectedMode?.key === 'mimic'
+  const isMegazord = selectedMode?.key === 'megazord'
+  const isMimicLike = isMimic || isMegazord
   const missing = calibration?.missing ?? []
   const tone = !status.running
     ? 'idle'
@@ -38,7 +40,7 @@ export default function ControlsCard({
           </span>
           <div>
             <h2>Execução</h2>
-            <p>{isMimic ? 'F6 inicia/pausa · ESC encerra' : 'F6 ativa/pausa · ESC encerra'}</p>
+            <p>{isMimicLike ? 'F6 inicia/pausa · ESC encerra' : 'F6 ativa/pausa · ESC encerra'}</p>
           </div>
         </div>
       </header>
@@ -69,11 +71,13 @@ export default function ControlsCard({
               )}
               {status.active
                 ? 'Pausar bot'
-                : isMimic
-                  ? state.mimic?.action === 'play'
-                    ? 'Reproduzir gravação'
-                    : 'Iniciar gravação'
-                  : 'Ativar bot'}
+                : isMegazord
+                  ? 'Iniciar Megazord'
+                  : isMimic
+                    ? state.mimic?.action === 'play'
+                      ? 'Reproduzir gravação'
+                      : 'Iniciar gravação'
+                    : 'Ativar bot'}
             </button>
             <button
               type="button"
@@ -115,7 +119,7 @@ export default function ControlsCard({
         </div>
       </div>
 
-      {isMimic ? (
+      {isMimicLike ? (
         <div className={styles.calibrationOk}>
           <Check size={17} />
           O mímico não usa calibração

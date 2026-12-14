@@ -6,6 +6,7 @@ from config.combat import *
 from config.death import *
 from config.loader import *
 from config.loot import *
+from config.megazord import *
 from config.mimic import *
 from config.paths import *
 

@@ -50,6 +50,9 @@ class InputMixin(BotBase):
         elif self.mode is BotMode.MIMIC:
             self.state = State.MIMIC
             self._mimic_started = False
+        elif self.mode is BotMode.MEGAZORD:
+            self.state = State.MEGAZORD
+            self._megazord_started = False
         elif self.state is not State.COMBAT:
             # Bot foi pausado no meio do loot: volta com estado limpo.
             self._finish_loot()
@@ -64,6 +67,8 @@ class InputMixin(BotBase):
         self.tracker.set_enabled(False)
         if self.mode is BotMode.MIMIC:
             self._mimic_stop()
+        elif self.mode is BotMode.MEGAZORD:
+            self._megazord_stop()
 
     def click(self, point: Point, button: str) -> None:
         """Clique sintético; o tracker ignora o evento gerado por ele."""

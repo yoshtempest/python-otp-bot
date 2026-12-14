@@ -469,6 +469,12 @@
   opacity: 0.5;
 }
 
+.mimicNote {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
 .mimicSelect {
   flex: 1;
   min-width: 0;

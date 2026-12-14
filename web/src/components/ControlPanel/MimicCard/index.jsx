@@ -9,7 +9,9 @@ const ACTIONS = [
 
 export default function MimicCard({ state, busy, onSetMimic, onRefresh }) {
   const selectedMode = state.modes.find((mode) => mode.key === state.selected_mode)
-  if (selectedMode?.key !== 'mimic') return null
+  const isMimic = selectedMode?.key === 'mimic'
+  const isMegazord = selectedMode?.key === 'megazord'
+  if (!isMimic && !isMegazord) return null
 
   const mimic = state.mimic ?? { action: 'record', recordings: [] }
   const recordings = mimic.recordings ?? []
@@ -38,28 +40,38 @@ export default function MimicCard({ state, busy, onSetMimic, onRefresh }) {
             <Repeat size={17} />
           </span>
           <div>
-            <h2>Mímico</h2>
-            <p>Grave ou reproduza seus movimentos de mouse e teclado</p>
+            <h2>{isMegazord ? 'Megazord' : 'Mímico'}</h2>
+            <p>
+              {isMegazord
+                ? 'Reproduz a gravação com O mais honrado e rajadas do Gatuno'
+                : 'Grave ou reproduza seus movimentos de mouse e teclado'}
+            </p>
           </div>
         </div>
         <span className="pill pill--muted">{recordings.length} gravação(ões)</span>
       </header>
 
-      <div className={styles.mimicActions}>
-        {ACTIONS.map(({ key, label }) => (
-          <button
-            type="button"
-            key={key}
-            className={`button button--secondary ${styles.mimicAction} ${mimic.action === key ? styles.mimicActionSelected : ''}`}
-            onClick={() => chooseAction(key)}
-            disabled={disabled}
-            aria-pressed={mimic.action === key}
-          >
-            <CircleDot size={15} />
-            {label}
-          </button>
-        ))}
-      </div>
+      {isMegazord ? (
+        <p className={styles.mimicNote}>
+          O Megazord sempre reproduz a gravação selecionada.
+        </p>
+      ) : (
+        <div className={styles.mimicActions}>
+          {ACTIONS.map(({ key, label }) => (
+            <button
+              type="button"
+              key={key}
+              className={`button button--secondary ${styles.mimicAction} ${mimic.action === key ? styles.mimicActionSelected : ''}`}
+              onClick={() => chooseAction(key)}
+              disabled={disabled}
+              aria-pressed={mimic.action === key}
+            >
+              <CircleDot size={15} />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className={styles.mimicRow}>
         <select
@@ -102,7 +114,9 @@ export default function MimicCard({ state, busy, onSetMimic, onRefresh }) {
       </label>
 
       <p className="card__footnote">
-        F6 inicia e pausa. Ao gravar, os eventos são salvos quando você pausa.
+        {isMegazord
+          ? 'O Gatuno roda por 10s sempre que a gravação ficar 5s sem W/A/S/D.'
+          : 'F6 inicia e pausa. Ao gravar, os eventos são salvos quando você pausa.'}{' '}
         Deixe o jogo em primeiro plano antes de gravar.
         {mimic.recordings_dir ? ` Pasta: ${mimic.recordings_dir}` : ''}
       </p>

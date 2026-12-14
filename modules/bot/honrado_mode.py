@@ -55,7 +55,7 @@ class HonradoModeMixin(BotBase):
 
     def _handle_honrado(self) -> None:
         """Pressiona só Z e visita todos os pontos em ordem sorteada por rodada."""
-        if self.mode_config.key.value != "honrado":
+        if self.mode_config.key.value not in ("honrado", "megazord"):
             self.state = self.state.COMBAT
             return
 
