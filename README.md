@@ -171,12 +171,17 @@ Ao detectar o captcha, o BobbyFischer:
    inferior;
 4. clica na superior e depois na inferior de cada par, com intervalo base de
    0,5s variando ±15ms e posição variando até 10px em x/y;
-5. clica no botão confirmar e volta a procurar o `inicio_captcha`.
+5. clica no botão confirmar;
+6. após o captcha fechar, desloca o cursor 15–20px à direita, clica uma vez
+   com o botão esquerdo e arrasta o mouse 170–250px para a direita;
+7. volta a procurar o `inicio_captcha`.
 
 Se o pareamento não atingir a similaridade mínima, ele não clica em nada e
 tenta de novo alguns segundos depois. O template do `inicio_captcha` e os
 limites ficam em `config.py` (`BOBBY_*`). A lógica de casamento está em
 `modules/bobby/` e o comportamento do modo em `modules/bot/bobby_mode.py`.
+O extra pós-captcha é configurado por `BOBBY_EXTRA_MOVE_MIN/MAX_PX`,
+`BOBBY_EXTRA_DRAG_MIN/MAX_PX` e `BOBBY_EXTRA_BEFORE_DRAG_DELAY`.
 
 ### Modo Mímico
 

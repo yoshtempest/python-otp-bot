@@ -52,6 +52,48 @@ class _BobbyMouseMixin(_BobbyDetectMixin):
         controller.position = (int(tx), int(ty))
         return True
 
+    def _bobby_post_captcha_extra(self) -> bool:
+        """Depois do captcha: desloca à direita, clica e arrasta à direita."""
+        controller = pynput_mouse.Controller()
+        start = controller.position
+        if start is None:
+            return False
+
+        left, top, width, height = self.capture.bounds
+        offset = random.randint(cfg.BOBBY_EXTRA_MOVE_MIN_PX, cfg.BOBBY_EXTRA_MOVE_MAX_PX)
+        click_target = (
+            min(max(int(start[0]) + offset, left), left + width - 1),
+            min(max(int(start[1]), top), top + height - 1),
+        )
+        if not self._bobby_move_mouse(click_target):
+            return False
+        if cfg.BOBBY_AFTER_MOVE_DELAY > 0:
+            time.sleep(cfg.BOBBY_AFTER_MOVE_DELAY)
+
+        controller.press(pynput_mouse.Button.left)
+        time.sleep(cfg.BOBBY_MOUSE_HOLD_SECONDS)
+        controller.release(pynput_mouse.Button.left)
+
+        if not self._bobby_wait(cfg.BOBBY_EXTRA_BEFORE_DRAG_DELAY):
+            return False
+
+        drag_start = controller.position
+        if drag_start is None:
+            return False
+        distance = random.randint(cfg.BOBBY_EXTRA_DRAG_MIN_PX, cfg.BOBBY_EXTRA_DRAG_MAX_PX)
+        drag_target = (
+            min(int(drag_start[0]) + distance, left + width - 1),
+            int(drag_start[1]),
+        )
+        if drag_target[0] <= int(drag_start[0]):
+            return True
+
+        controller.press(pynput_mouse.Button.left)
+        try:
+            return self._bobby_move_mouse(drag_target)
+        finally:
+            controller.release(pynput_mouse.Button.left)
+
     def _bobby_click(self, point: tuple[int, int], *, wait: bool, jitter_px: int | None = None) -> bool:
         if wait:
             interval = cfg.BOBBY_CLICK_INTERVAL + random.uniform(

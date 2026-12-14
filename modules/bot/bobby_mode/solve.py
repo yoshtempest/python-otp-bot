@@ -32,4 +32,6 @@ class _BobbySolveMixin(_BobbyMouseMixin):
             positions.confirm, wait=True, jitter_px=cfg.BOBBY_CONFIRM_CLICK_JITTER_PX
         ):
             return False
-        return self._bobby_wait(cfg.BOBBY_AFTER_CONFIRM_DELAY)
+        if not self._bobby_wait(cfg.BOBBY_AFTER_CONFIRM_DELAY):
+            return False
+        return self._bobby_post_captcha_extra()
