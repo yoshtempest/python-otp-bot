@@ -113,7 +113,7 @@ class HonradoModeMixin(BotBase):
         controller: pynput_mouse.Controller,
         target: tuple[int, int],
     ) -> bool:
-        """Desliza o cursor até o alvo em vez de teletransportá-lo."""
+        """Arrasta o cursor com trajeto irregular, estilo humano."""
         start = controller.position
         if start is None:
             controller.position = target
@@ -123,29 +123,58 @@ class HonradoModeMixin(BotBase):
         target_x, target_y = int(target[0]), int(target[1])
         delta_x = target_x - start_x
         delta_y = target_y - start_y
-        distance = max(abs(delta_x), abs(delta_y))
+        distance = math.hypot(delta_x, delta_y)
         if distance <= 0:
             controller.position = target
             return True
 
+        min_steps = max(1, int(cfg.HONRADO_MOVE_MIN_STEPS))
+        max_steps = max(min_steps, int(cfg.HONRADO_MOVE_MAX_STEPS))
         step_pixels = max(1, int(cfg.HONRADO_MOVE_STEP_PIXELS))
-        steps = max(1, (distance + step_pixels - 1) // step_pixels)
-        steps = min(steps, max(1, int(cfg.HONRADO_MOVE_MAX_STEPS)))
-        duration = self._honrado_delay(cfg.HONRADO_MOVE_DURATION)
-        step_delay = duration / steps
+        steps = max(min_steps, min(max_steps, int(distance / step_pixels)))
+
+        wander = max(0, int(cfg.HONRADO_MOVE_WANDER_PX))
+        offset_x = random.uniform(-wander, wander)
+        offset_y = random.uniform(-wander, wander)
+        offset_x2 = random.uniform(-wander * 0.64, wander * 0.64)
+        offset_y2 = random.uniform(-wander * 0.64, wander * 0.64)
+
+        left, top, width, height = self.capture.bounds
 
         for step in range(1, steps + 1):
             if not self._can_work():
                 return False
             ratio = step / steps
-            # Suaviza o início e o fim do deslocamento.
             eased = ratio * ratio * (3 - 2 * ratio)
-            controller.position = (
-                round(start_x + delta_x * eased),
-                round(start_y + delta_y * eased),
+            eased = min(1.0, max(0.0, eased + random.uniform(-0.02, 0.02)))
+
+            wobble = (1 - eased) * math.sin(
+                ratio * math.pi * random.uniform(1.2, 3.2)
             )
-            if step_delay > 0:
-                time.sleep(step_delay)
+            x = (
+                start_x
+                + delta_x * eased
+                + offset_x * wobble * 0.30
+                + offset_x2 * (1 - eased) * 0.12 * math.sin(ratio * 4.2)
+            )
+            y = (
+                start_y
+                + delta_y * eased
+                + offset_y * wobble * 0.30
+                + offset_y2 * (1 - eased) * 0.12 * math.cos(ratio * 3.6)
+            )
+
+            if ratio > 0.82:
+                blend = (ratio - 0.82) / 0.18
+                x = x * (1 - blend) + target_x * blend
+                y = y * (1 - blend) + target_y * blend
+
+            cursor_x = min(max(int(x), left), left + width - 1)
+            cursor_y = min(max(int(y), top), top + height - 1)
+            controller.position = (cursor_x, cursor_y)
+
+            base = 0.004 + 0.02 * (1 - abs(ratio - 0.5) * 1.3)
+            time.sleep(max(0.002, base + random.uniform(-0.003, 0.007)))
 
         controller.position = target
         return True

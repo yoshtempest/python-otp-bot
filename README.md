@@ -110,17 +110,19 @@ Usa a mesma lista de pontos do Capture (salva em `capture_points.json`).
 2. Pressiona **somente `Z`**, em intervalos que variam ±50ms.
 3. Em cada ponto, arrasta o cursor até uma posição aleatória de até 10px para
    qualquer lado (x e y independentes), pressiona `Z` e clica com o botão
-   esquerdo. O deslocamento é suave, em passos intermediários, em vez de
-   teletransportar o cursor.
+   esquerdo. O deslocamento imita um movimento humano: trajeto não linear, com
+   desvios laterais, aproximação final ao alvo e intervalos irregulares entre os
+   passos, em vez de teletransportar o cursor.
 4. Os atrasos entre arrastar, teclar e clicar também variam ±50ms.
 5. Nenhuma outra tecla é enviada: as teclas da interface são ignoradas neste
    modo.
 
 Configuração em `config.py`: `HONRADO_KEY`, `HONRADO_KEY_INTERVAL`,
 `HONRADO_POINT_INTERVAL`, `HONRADO_JITTER_SECONDS`,
-`HONRADO_POSITION_JITTER_PX`, `HONRADO_MOVE_DURATION`,
-`HONRADO_MOVE_STEP_PIXELS`, `HONRADO_MOVE_MAX_STEPS`,
-`HONRADO_MOUSE_HOLD_SECONDS` e os delays `HONRADO_AFTER_*`.
+`HONRADO_POSITION_JITTER_PX`, `HONRADO_MOVE_MIN_STEPS`,
+`HONRADO_MOVE_MAX_STEPS`, `HONRADO_MOVE_STEP_PIXELS`,
+`HONRADO_MOVE_WANDER_PX`, `HONRADO_MOUSE_HOLD_SECONDS` e os delays
+`HONRADO_AFTER_*`.
 
 ### Modo Gatuno
 
