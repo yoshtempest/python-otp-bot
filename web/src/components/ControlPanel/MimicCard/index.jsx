@@ -1,4 +1,4 @@
-import { CircleDot, RefreshCw, Repeat } from 'lucide-react'
+import { CircleDot, RefreshCw, Repeat, Trash2 } from 'lucide-react'
 import { Spinner } from '../../Spinner'
 import styles from '../styles.module.css'
 
@@ -7,7 +7,7 @@ const ACTIONS = [
   { key: 'play', label: 'Reproduzir' },
 ]
 
-export default function MimicCard({ state, busy, onSetMimic, onRefresh }) {
+export default function MimicCard({ state, busy, onSetMimic, onDeleteRecording, onRefresh }) {
   const selectedMode = state.modes.find((mode) => mode.key === state.selected_mode)
   const isMimic = selectedMode?.key === 'mimic'
   const isMegazord = selectedMode?.key === 'megazord'
@@ -91,6 +91,21 @@ export default function MimicCard({ state, busy, onSetMimic, onRefresh }) {
             <option value="">Nenhuma gravação ainda</option>
           )}
         </select>
+        <button
+          type="button"
+          className="icon-button"
+          onClick={() => {
+            if (!mimic.recording) return
+            if (window.confirm(`Excluir a gravação ${mimic.recording}?`)) {
+              onDeleteRecording(mimic.recording)
+            }
+          }}
+          disabled={disabled || !mimic.recording}
+          title="Excluir gravação"
+          aria-label="Excluir gravação"
+        >
+          <Trash2 size={15} />
+        </button>
         <button
           type="button"
           className="icon-button"

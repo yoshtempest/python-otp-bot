@@ -60,3 +60,13 @@ def save_recording(events: list[dict[str, Any]]) -> Path:
         encoding="utf-8",
     )
     return path
+
+
+def delete_recording(name: str) -> bool:
+    """Exclui uma gravação; devolve False se ela não existia."""
+    path = recording_path(name)
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return False
+    return True

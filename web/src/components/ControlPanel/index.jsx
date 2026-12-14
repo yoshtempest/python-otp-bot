@@ -13,6 +13,7 @@ export default function ControlPanel({
   onAddKeys,
   onRemoveKey,
   onSetMimic,
+  onDeleteMimicRecording,
   onPickPoint,
   onRemovePoint,
   onStart,
@@ -31,6 +32,7 @@ export default function ControlPanel({
         state={state}
         busy={busy}
         onSetMimic={onSetMimic}
+        onDeleteRecording={onDeleteMimicRecording}
         onRefresh={onRefresh}
       />
       <div className={styles.triGrid}>

@@ -62,6 +62,7 @@ class GuiBase:
     mimic_play_radio: ttk.Radiobutton
     mimic_loop_check: ttk.Checkbutton
     mimic_refresh_button: ttk.Button
+    mimic_delete_button: ttk.Button
     _mimic_widgets_state: EditableState | None
 
     # ------------------------------------------------------------- contrato

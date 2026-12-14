@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import config as cfg
-from modules.mimic.storage import list_recordings
+from modules.mimic.storage import delete_recording, list_recordings
 from server.controller.errors import ControllerError
 
 
@@ -49,4 +49,25 @@ class MimicMixin:
                 self.mimic_recording = recording
             if loop is not None:
                 self.mimic_loop = bool(loop)
+        return self.state_payload()
+
+    def delete_mimic_recording(self, recording: str) -> dict[str, Any]:
+        """Exclui uma gravação salva e atualiza a seleção da interface."""
+        with self._lock:
+            self._ensure_stopped("Não dá para excluir gravações com o bot em execução.")
+
+        if recording not in list_recordings():
+            raise ControllerError("Gravação não encontrada.")
+        try:
+            deleted = delete_recording(recording)
+        except (OSError, ValueError) as exc:
+            raise ControllerError(f"Falha ao excluir a gravação: {exc}") from exc
+        if not deleted:
+            raise ControllerError("Gravação não encontrada.")
+
+        with self._lock:
+            if self.mimic_recording == recording:
+                remaining = list_recordings()
+                self.mimic_recording = remaining[0] if remaining else None
+        self.log(f"[Mímico] Gravação excluída: {recording}\n")
         return self.state_payload()

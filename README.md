@@ -197,7 +197,8 @@ React (ou na janela Tk), escolha **Mímico**, selecione **Gravar** ou
 gravação em andamento, ela é salva automaticamente. Marque **Repetir em loop**
 para reproduzir a gravação continuamente até parar com F6. Entre as teclas
 pressionadas há uma variação aleatória extra de 10 a 50 ms
-(`MIMIC_KEY_JITTER_MIN`/`MAX` em `config/mimic.py`).
+(`MIMIC_KEY_JITTER_MIN`/`MAX` em `config/mimic.py`). A lixeira ao lado da lista
+exclui a gravação escolhida, com confirmação.
 
 As gravações ficam em `mimic/recordings/` como JSON (lista de eventos com o
 atraso em milissegundos). F6 e ESC não entram na gravação, para não acionarem o

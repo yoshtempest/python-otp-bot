@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from modules.gui.base import EditableState, GuiBase
-from modules.gui.tk import ttk
-from modules.mimic.storage import list_recordings
+from modules.gui.tk import messagebox, ttk
+from modules.mimic.storage import delete_recording, list_recordings
 
 
 class MimicMixin(GuiBase):
@@ -54,6 +54,32 @@ class MimicMixin(GuiBase):
         )
         self.mimic_refresh_button.grid(row=3, column=1, sticky="w")
 
+        self.mimic_delete_button = ttk.Button(
+            frame, text="Excluir gravação", command=self._delete_mimic_recording
+        )
+        self.mimic_delete_button.grid(
+            row=4, column=0, columnspan=2, sticky="w", pady=(6, 0)
+        )
+
+    def _delete_mimic_recording(self) -> None:
+        """Exclui a gravação escolhida, com confirmação."""
+        name = self.mimic_recording.get()
+        if not name:
+            self._append_log("[Mímico] Escolha uma gravação para excluir.\n")
+            return
+        if not messagebox.askyesno("Excluir gravação", f"Excluir {name}?"):
+            return
+        try:
+            deleted = delete_recording(name)
+        except (OSError, ValueError) as exc:
+            self._append_log(f"[Mímico] Falha ao excluir {name}: {exc}\n")
+            return
+        if deleted:
+            self._append_log(f"[Mímico] Gravação excluída: {name}\n")
+        else:
+            self._append_log(f"[Mímico] Gravação não encontrada: {name}\n")
+        self._refresh_mimic_list()
+
     def _refresh_mimic_list(self) -> None:
         """Recarrega as gravações disponíveis na caixa de seleção."""
         names = list_recordings()
@@ -70,6 +96,7 @@ class MimicMixin(GuiBase):
             self.mimic_play_radio,
             self.mimic_loop_check,
             self.mimic_refresh_button,
+            self.mimic_delete_button,
         ):
             widget.configure(state=state)
         self.mimic_combo.configure(

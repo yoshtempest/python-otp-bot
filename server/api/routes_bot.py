@@ -38,6 +38,13 @@ def register_bot_routes(app: FastAPI, controller: AppController) -> None:
         except ControllerError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 
+    @app.delete("/api/mimic/recordings/{name}")
+    def delete_mimic_recording(name: str):
+        try:
+            return controller.delete_mimic_recording(name)
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
     @app.post("/api/capture-points/pick")
     def pick_capture_point():
         try:
