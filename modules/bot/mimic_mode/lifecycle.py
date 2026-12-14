@@ -1,30 +1,15 @@
-"""Modo Mímico: grava e reproduz mouse/teclado pela interface."""
+"""Início e fim da gravação/reprodução do Mímico."""
 
 from __future__ import annotations
 
 from modules.bot.base import BotBase
-from modules.bot.modes import BotMode
-from modules.bot.states import State
 from modules.mimic.player import MimicPlayer
 from modules.mimic.recorder import MimicRecorder
-from modules.mimic.storage import load_recording, recording_path, save_recording
+from modules.mimic.storage import load_recording, save_recording
 
 
-class MimicModeMixin(BotBase):
-    """Liga a gravação/reprodução ao F6 e ao ciclo de vida do bot."""
-
-    def _handle_mimic(self) -> None:
-        """Inicia a ação escolhida uma única vez por ativação."""
-        if self.mode is not BotMode.MIMIC:
-            self.state = State.COMBAT
-            return
-        if self._mimic_started:
-            return
-        self._mimic_started = True
-        if str(self.mimic_action) == "play":
-            self._mimic_start_playback()
-        else:
-            self._mimic_start_recording()
+class MimicLifecycleMixin(BotBase):
+    """Cria e encerra os objetos de gravação e reprodução."""
 
     def _mimic_start_recording(self) -> None:
         """Começa a observar mouse e teclado em segundo plano."""
@@ -101,16 +86,3 @@ class MimicModeMixin(BotBase):
             print("\n[Mímico] Reprodução concluída. F6 reproduz novamente.")
         else:
             print("\n[Mímico] Reprodução encerrada; bot pausado.")
-
-    def _mimic_print_instructions(self) -> None:
-        """Resumo do modo no console/interface."""
-        action = "reproduzir" if str(self.mimic_action) == "play" else "gravar"
-        print(f"Ação escolhida: {action}.")
-        if str(self.mimic_action) == "play":
-            name = self.mimic_recording or "(nenhuma)"
-            print(f"Gravação: {name}")
-            if self.mimic_recording:
-                print(f"Arquivo: {recording_path(self.mimic_recording)}")
-        else:
-            print("Os eventos são salvos ao pausar com F6.")
-        print("F6: iniciar/pausar | ESC: encerrar")

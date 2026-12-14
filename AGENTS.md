@@ -94,11 +94,11 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `capture_points.json` | pontos (x, y) dos modos Capture/Honrado |
 | `assets/` | templates PNG usados na visão computacional |
 | `modules/bot/` | modos, estados, combate, loot flow, ciclo de vida |
-| `modules/bot/mimic_mode.py` | modo Mímico: gravação/reprodução no ciclo do bot |
+| `modules/bot/mimic_mode/` | modo Mímico: fluxo, ciclo de gravação/reprodução e instruções |
 | `modules/mimic/` | gravação, reprodução e armazenamento das sequências do Mímico |
 | `modules/gui/mimic.py` | controles do Mímico na janela Tk |
 | `mimic/mobile.py` | Mímico no Android via Termux + ADB (sem interface desktop) |
-| `modules/mimic/android.py` | backend ADB: `getevent` para gravar e `input` para reproduzir |
+| `modules/mimic/android/` | backend ADB: comandos, parser do `getevent`, gravação e reprodução |
 | `android/` | APK nativo do Mímico: acessibilidade, gravação, reprodução e controles flutuantes |
 | `modules/capture/` | `ScreenCapture`, visão, templates e debug |
 | `modules/death/` | BattleMenu, OCR, barra de vida e decisão |

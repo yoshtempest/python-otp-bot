@@ -320,13 +320,19 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/lifecycle.py` | listeners, console e loop principal |
 | `modules/bot/gatuno_mode.py` | ciclo de teclas do Gatuno |
 | `modules/bot/bobby_mode.py` | Gatuno + detecção e resolução do captcha |
-| `modules/bot/mimic_mode.py` | gravação/reprodução ligada ao F6 do bot |
+| `modules/bot/mimic_mode/` | fluxo do estado Mímico, início/fim da gravação e textos |
 | `modules/mimic/recorder.py` | escuta global de mouse/teclado durante a gravação |
 | `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |
 | `modules/mimic/storage.py` | lista, lê e salva gravações em `mimic/recordings/` |
 | `modules/mimic/events.py` | serialização das teclas/botões e execução de um evento |
-| `modules/mimic/android.py` | gravação (`getevent`) e reprodução (`input`) via ADB no Android |
-| `mimic/mobile.py` | servidor HTTP do Mímico para Termux, sem pynput/FastAPI |
+| `modules/mimic/android/commands.py` | chamadas ao adb e descoberta de dispositivos |
+| `modules/mimic/android/input_parser.py` | parser do `getevent`, resolução e coordenadas |
+| `modules/mimic/android/recorder.py` | gravação de toques no Android via ADB |
+| `modules/mimic/android/player.py` | reprodução no Android via `input` |
+| `mimic/mobile_state.py` | estado da gravação/reprodução do servidor mobile |
+| `mimic/mobile_http.py` | rotas HTTP da página mobile |
+| `mimic/mobile.py` | ponto de entrada do servidor mobile (Termux) |
+| `mimic/console/` | menu, sessão e hotkey F6 do app de console |
 | `mimic/mobile.html` | página mobile de gravar/reproduzir |
 | `modules/bobby/positions.py` | chaves e leitura das posições salvas |
 | `modules/bobby/solver.py` | rotação, casamento e escolha dos três pares |
