@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 import threading
 import time
 from collections.abc import Callable
@@ -66,6 +67,17 @@ class MimicPlayer:
                 return True
             time.sleep(min(remaining, cfg.MIMIC_WAIT_SLICE))
 
+    def _event_delay(self, event: dict[str, Any]) -> float:
+        """Atraso do evento, com jitter extra entre uma tecla e outra."""
+        delay = float(event.get("delay", 0.0)) / 1000
+        if event.get("type") != "key" or not event.get("pressed"):
+            return delay
+        low = float(cfg.MIMIC_KEY_JITTER_MIN)
+        high = float(cfg.MIMIC_KEY_JITTER_MAX)
+        if high <= 0 or high < low:
+            return delay
+        return delay + random.uniform(low, high)
+
     def _run(self) -> None:
         if not self._events:
             if self._on_finished is not None:
@@ -84,7 +96,7 @@ class MimicPlayer:
                 for event in self._events:
                     if not self._can_continue():
                         break
-                    target_time += float(event.get("delay", 0.0)) / 1000
+                    target_time += self._event_delay(event)
                     if not self._wait(target_time - time.perf_counter()):
                         break
                     execute_event(event, mouse_controller, keyboard_controller)

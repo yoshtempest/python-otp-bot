@@ -192,7 +192,9 @@ React (ou na janela Tk), escolha **Mímico**, selecione **Gravar** ou
 **Reproduzir** e, se for reproduzir, uma gravação da lista. Depois clique em
 **Iniciar bot** e pressione **F6** para começar. F6 de novo pausa: ao pausar uma
 gravação em andamento, ela é salva automaticamente. Marque **Repetir em loop**
-para reproduzir a gravação continuamente até parar com F6.
+para reproduzir a gravação continuamente até parar com F6. Entre as teclas
+pressionadas há uma variação aleatória extra de 10 a 50 ms
+(`MIMIC_KEY_JITTER_MIN`/`MAX` em `config/mimic.py`).
 
 As gravações ficam em `mimic/recordings/` como JSON (lista de eventos com o
 atraso em milissegundos). F6 e ESC não entram na gravação, para não acionarem o
