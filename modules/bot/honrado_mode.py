@@ -108,11 +108,54 @@ class HonradoModeMixin(BotBase):
             cfg.HONRADO_KEY_INTERVAL
         )
 
+    def _honrado_move_pointer(
+        self,
+        controller: pynput_mouse.Controller,
+        target: tuple[int, int],
+    ) -> bool:
+        """Desliza o cursor até o alvo em vez de teletransportá-lo."""
+        start = controller.position
+        if start is None:
+            controller.position = target
+            return True
+
+        start_x, start_y = int(start[0]), int(start[1])
+        target_x, target_y = int(target[0]), int(target[1])
+        delta_x = target_x - start_x
+        delta_y = target_y - start_y
+        distance = max(abs(delta_x), abs(delta_y))
+        if distance <= 0:
+            controller.position = target
+            return True
+
+        step_pixels = max(1, int(cfg.HONRADO_MOVE_STEP_PIXELS))
+        steps = max(1, (distance + step_pixels - 1) // step_pixels)
+        steps = min(steps, max(1, int(cfg.HONRADO_MOVE_MAX_STEPS)))
+        duration = self._honrado_delay(cfg.HONRADO_MOVE_DURATION)
+        step_delay = duration / steps
+
+        for step in range(1, steps + 1):
+            if not self._can_work():
+                return False
+            ratio = step / steps
+            # Suaviza o início e o fim do deslocamento.
+            eased = ratio * ratio * (3 - 2 * ratio)
+            controller.position = (
+                round(start_x + delta_x * eased),
+                round(start_y + delta_y * eased),
+            )
+            if step_delay > 0:
+                time.sleep(step_delay)
+
+        controller.position = target
+        return True
+
     def _honrado_visit_point(self, point: tuple[int, int]) -> None:
-        """Move, tecla Z e clica usando atrasos e posição variáveis."""
+        """Arrasta o cursor até o ponto, tecla Z e clica com atrasos variáveis."""
         target = self._honrado_position(point)
         controller = pynput_mouse.Controller()
-        controller.position = target
+        if not self._honrado_move_pointer(controller, target):
+            return
 
         delay = self._honrado_delay(cfg.HONRADO_AFTER_MOVE_DELAY)
         if delay > 0:
