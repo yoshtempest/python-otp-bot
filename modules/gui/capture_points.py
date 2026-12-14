@@ -1,4 +1,4 @@
-"""Edição dos pontos usados pelos modos Capture e O mais honrado."""
+"""Edição dos pontos usados pelo O mais honrado."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from modules.gui.base import EditableState, GuiBase
 
 
 class CapturePointsMixin(GuiBase):
-    """Adiciona e remove pontos (x, y) para Capture e O mais honrado."""
+    """Adiciona e remove pontos (x, y) para O mais honrado."""
 
     def _capture_points_path(self) -> Path:
         return Path(cfg.CAPTURE_POINTS_FILE)
@@ -24,7 +24,7 @@ class CapturePointsMixin(GuiBase):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001 - arquivo pode estar corrompido
-            self._append_log(f"[Capture] Falha ao ler {path.name}: {exc}\n")
+            self._append_log(f"[Pontos] Falha ao ler {path.name}: {exc}\n")
             return []
         points: list[tuple[int, int]] = []
         if isinstance(data, list):
@@ -47,7 +47,7 @@ class CapturePointsMixin(GuiBase):
                 encoding="utf-8",
             )
         except Exception as exc:  # noqa: BLE001 - persistência é best-effort
-            self._append_log(f"[Capture] Falha ao salvar pontos: {exc}\n")
+            self._append_log(f"[Pontos] Falha ao salvar pontos: {exc}\n")
 
     def _refresh_capture_list(self) -> None:
         """Redesenha a lista de pontos em uso."""
@@ -58,13 +58,13 @@ class CapturePointsMixin(GuiBase):
     def _log_current_capture_points(self) -> None:
         """Mostra no log os pontos completos após cada alteração."""
         points = ", ".join(f"({x}, {y})" for x, y in self.capture_points)
-        self._append_log(f"[Capture] Pontos atuais: {points or 'nenhum'}\n")
+        self._append_log(f"[Pontos] Pontos atuais: {points or 'nenhum'}\n")
 
     def _add_capture_point(self) -> None:
         """Esconde a janela e espera o próximo clique do usuário."""
         if len(self.capture_points) >= cfg.CAPTURE_POINTS_MAX:
             self._append_log(
-                f"[Capture] Limite de {cfg.CAPTURE_POINTS_MAX} pontos atingido.\n"
+                f"[Pontos] Limite de {cfg.CAPTURE_POINTS_MAX} pontos atingido.\n"
             )
             return
         if getattr(self, "_capturing_point", False):
@@ -73,7 +73,7 @@ class CapturePointsMixin(GuiBase):
         self._capturing_point = True
         self._set_capture_widgets("disabled")
         self._append_log(
-            "[Capture] Clique no local desejado; a janela voltará em seguida.\n"
+            "[Pontos] Clique no local desejado; a janela voltará em seguida.\n"
         )
         self.root.withdraw()
         self.root.after(200, self._start_capture_point_listener)
@@ -97,7 +97,7 @@ class CapturePointsMixin(GuiBase):
             try:
                 listener.stop()
             except Exception as exc:  # noqa: BLE001 - stop do listener é best-effort
-                print(f"[Capture] Falha ao parar listener: {exc}")
+                print(f"[Pontos] Falha ao parar listener: {exc}")
 
         self._capturing_point = False
         self.root.deiconify()
@@ -108,7 +108,7 @@ class CapturePointsMixin(GuiBase):
         self.capture_points.append(point)
         self._refresh_capture_list()
         self._save_capture_points()
-        self._append_log(f"[Capture] Ponto adicionado: ({point[0]}, {point[1]})\n")
+        self._append_log(f"[Pontos] Ponto adicionado: ({point[0]}, {point[1]})\n")
         self._log_current_capture_points()
         self._set_capture_widgets("normal")
 
@@ -116,13 +116,13 @@ class CapturePointsMixin(GuiBase):
         """Remove o ponto selecionado na lista."""
         selected = self.capture_list.curselection()
         if not selected:
-            self._append_log("[Capture] Selecione um ponto na lista para remover.\n")
+            self._append_log("[Pontos] Selecione um ponto na lista para remover.\n")
             return
         for index in sorted(selected, reverse=True):
             if 0 <= index < len(self.capture_points):
                 removed = self.capture_points.pop(index)
                 self._append_log(
-                    f"[Capture] Ponto removido: ({removed[0]}, {removed[1]})\n"
+                    f"[Pontos] Ponto removido: ({removed[0]}, {removed[1]})\n"
                 )
         self._refresh_capture_list()
         self._save_capture_points()

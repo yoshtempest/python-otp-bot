@@ -119,7 +119,7 @@ class GuiBase:
         raise NotImplementedError
 
     def _build_capture_points(self, parent: ttk.Frame) -> None:
-        """Cria a lista e botões para pontos do modo Capture."""
+        """Cria a lista e botões para pontos do O mais honrado."""
         raise NotImplementedError
 
     def _refresh_capture_list(self) -> None:
@@ -131,7 +131,7 @@ class GuiBase:
         raise NotImplementedError
 
     def _add_capture_point(self) -> None:
-        """Adiciona a posição atual do mouse como ponto do modo Capture."""
+        """Adiciona a posição atual do mouse como ponto do O mais honrado."""
         raise NotImplementedError
 
     def _remove_capture_point(self) -> None:

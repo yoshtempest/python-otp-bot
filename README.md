@@ -54,23 +54,22 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há nove modos:
+Há oito modos:
 
 | Modo | O que faz |
 | --- | --- |
 | **Teclado + mouse (atual)** | U/I/O/P em lote (1s de pausa), detecta morte, clica direito nos 3 locais salvos até abrir o painel, coleta e fecha. |
 | **Apenas teclado** | Só U/I/O/P em lote (1s de pausa). Não envia cliques e não mexe com loot. |
 | **Tester (marcar alvo)** | U/I/O/P em lote (1s de pausa), sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
-| **Capture** | Pressiona `Z` a cada 5s, pressiona `U, I, O` a cada 1s (pausa após o lote) e percorre pontos do mouse: em cada ponto move o cursor, pressiona `Z` e clica com o botão esquerdo; depois repete o ciclo. |
-| **O mais honrado** | Como o Capture, mas com intervalos irregulares (±50ms), clique variando até 10px e ordem dos pontos sorteada a cada rodada (todos uma vez, sem repetir combinações); pressiona somente `Z`. |
+| **O mais honrado** | Percorre os pontos salvos pressionando apenas `Z`, com intervalos irregulares (±50ms), clique variando até 10px, trajeto de mouse não linear e ordem dos pontos sorteada a cada rodada. |
 | **Gatuno** | A cada 0,5-1s pressiona Ctrl+S, Ctrl+A, Ctrl+W ou Ctrl+D, depois E (até 50ms) e mais 2 a 5 E (aleatório) com 0-100ms entre cada. Somente teclado. |
 | **BobbyFischer** | Roda o Gatuno enquanto observa a tela; ao detectar `inicio_captcha`, pausa o Gatuno, pareia as 3 imagens superiores com as 3 inferiores, clica em cada par e confirma. |
 | **Mímico** | Grava seus movimentos de mouse/teclado ou reproduz uma gravação escolhida, com opção de repetir em loop. F6 inicia e pausa; ao pausar uma gravação, ela é salva. |
 | **Megazord** | Reproduz o Mímico + O mais honrado; quando a gravação fica 5s sem W/A/S/D, roda o Gatuno por 10s. |
 
 Os modos são selecionáveis: clique para marcar e clique de novo para desmarcar.
-Você pode rodar mais de um ao mesmo tempo (por exemplo, Capture + O mais
-honrado). Combinações que compartilham funções são recusadas: BobbyFischer já
+Você pode rodar mais de um ao mesmo tempo (por exemplo, O mais honrado +
+Teclado + mouse). Combinações que compartilham funções são recusadas: BobbyFischer já
 inclui o Gatuno, e Megazord já inclui Mímico + O mais honrado + Gatuno. Também
 só pode haver um modo de combate (Teclado + mouse, Apenas teclado ou Tester) por
 vez.
@@ -84,32 +83,13 @@ loot, não envia cliques e não move o alvo pela barra.
 
 F6 liga/desliga e ESC encerra em todos. O log aparece na própria janela.
 
-### Modo Capture
+### Modo O mais honrado
 
-Na seção **Pontos (Capture / O mais honrado)**, clique em **Adicionar ponto**: a janela
+Na seção **Pontos (O mais honrado)**, clique em **Adicionar ponto**: a janela
 fica em segundo plano e o próximo clique esquerdo na tela registra o ponto
 `(x, y)` no log e na lista. Para remover, selecione o ponto na lista e clique em
 **Remover ponto**. Máximo de 16 pontos. Os pontos ficam salvos em
 `capture_points.json` para reaproveitar nas próximas aberturas.
-
-Ao iniciar no modo **Capture**, o bot:
-
-1. Pressiona `Z` a cada 5 segundos e também em cada ponto visitado — o `Z`
-   não entra na pausa de 1s.
-2. Pressiona `U, I, O` em lote, aguarda 1 segundo e repete, mesmo com o
-   clicker `Z` ativo.
-3. Para cada ponto marcado, move o cursor com `controller.position`, pressiona
-   `Z` e clica com o botão esquerdo uma vez.
-4. Ao terminar a lista, volta ao primeiro ponto e repete.
-
-A rotina é configurável em `config.py`: `CAPTURE_KEY`, `CAPTURE_KEY_INTERVAL`,
-`CAPTURE_EXTRA_KEYS`, `CAPTURE_EXTRA_KEYS_INTERVAL`, `CAPTURE_POINTS_MAX`,
-`CAPTURE_POINTS_FILE`, `CAPTURE_MOUSE_CLICK_BUTTON` e delays.
-
-### Modo O mais honrado
-
-Parecido com o Capture, mas sem repetir exatamente os mesmos tempos e posições.
-Usa a mesma lista de pontos do Capture (salva em `capture_points.json`).
 
 1. A cada rodada, sorteia uma ordem nova e visita **todos os pontos uma vez**
    (nenhum fica de fora e nenhum repete dentro da rodada). A ordem não repete
@@ -619,8 +599,8 @@ teclas. Nesse caso, verifique:
 Por padrão as teclas são enviadas uma por vez (`ATTACK_SEQUENTIAL = True`),
 como no código de referência. Para pressionar todas juntas, mude para `False`.
 Depois do lote completo o bot aguarda `ATTACK_INTERVAL` (1s por padrão) antes
-de repetir; no modo Capture o mesmo vale para `CAPTURE_EXTRA_KEYS`, enquanto
-`Z` continua no seu próprio intervalo (`CAPTURE_KEY_INTERVAL`).
+de repetir; no modo O mais honrado, `Z` segue o próprio intervalo
+(`HONRADO_KEY_INTERVAL`) e o trajeto até os pontos tem jitter.
 
 O rastreamento ignora cliques fora da área do jogo, cliques na interface, cliques no
 painel de loot, cliques do próprio bot e seleções cuja barra de vida não apareceu

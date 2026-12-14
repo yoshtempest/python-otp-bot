@@ -1,7 +1,7 @@
 """M├íquina de estados: combate ÔåÆ abrir loot ÔåÆ coletar ÔåÆ fechar."""
 
-from __future__ import annotationsfrom collections.abc import Callableimport config as cfgfrom modules.bot.base import BotBasefrom modules.bot.bobby_mode import BobbyModeMixinfrom modules.bot.capture_mode import CaptureModeMixinfrom modules.bot.gatuno_mode import GatunoModeMixinfrom modules.bot.honrado_mode import HonradoModeMixinfrom modules.bot.megazord_mode import MegazordModeMixinfrom modules.bot.mimic_mode import MimicModeMixinfrom modules.bot.states import Stateclass StateMachineMixin(
-    MegazordModeMixin, MimicModeMixin, GatunoModeMixin, BobbyModeMixin, HonradoModeMixin, CaptureModeMixin, BotBase
+from __future__ import annotationsfrom collections.abc import Callableimport config as cfgfrom modules.bot.base import BotBasefrom modules.bot.bobby_mode import BobbyModeMixinfrom modules.bot.gatuno_mode import GatunoModeMixinfrom modules.bot.honrado_mode import HonradoModeMixinfrom modules.bot.megazord_mode import MegazordModeMixinfrom modules.bot.mimic_mode import MimicModeMixinfrom modules.bot.states import Stateclass StateMachineMixin(
+    MegazordModeMixin, MimicModeMixin, GatunoModeMixin, BobbyModeMixin, HonradoModeMixin, BotBase
 ):
     """Executa um passo por ciclo e delega o trabalho para os outros mixins."""
 
@@ -14,7 +14,6 @@ from __future__ import annotationsfrom collections.abc import Callableimport
             State.OPEN_LOOT: self._handle_open_loot,
             State.COLLECT: self._handle_collect,
             State.CLOSE: self._handle_close,
-            State.CAPTURE: self._handle_capture,
             State.HONRADO: self._handle_honrado,
             State.GATUNO: self._handle_gatuno,
             State.BOBBY_FISCHER: self._handle_bobby,

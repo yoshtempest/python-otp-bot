@@ -120,7 +120,7 @@ class RunnerMixin(GuiBase):
             try:
                 listener.stop()
             except Exception as exc:  # noqa: BLE001 - stop do listener é best-effort
-                print(f"[Capture] Falha ao parar listener: {exc}")
+                print(f"[Pontos] Falha ao parar listener: {exc}")
             self._capture_listener = None
         if self.thread is not None and self.thread.is_alive():
             self.thread.join(timeout=2.0)

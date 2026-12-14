@@ -6,12 +6,6 @@ from modules.bot.base.attrs import BotAttrs
 
 
 class BotModesBase(BotAttrs):
-    def _handle_capture(self) -> None:
-
-        """Executa um passo do modo Capture."""
-
-        raise NotImplementedError
-
     def _handle_honrado(self) -> None:
 
         """Executa um passo do modo O mais honrado."""

@@ -216,38 +216,6 @@ class LifecycleMixin(BotBase):
 
             return
 
-        if self.mode_config.key.value == "capture":
-
-            print(
-
-                f"Tecla '{cfg.CAPTURE_KEY}' a cada {cfg.CAPTURE_KEY_INTERVAL:g}s."
-
-            )
-
-            print(
-
-                f"Teclas {', '.join(cfg.CAPTURE_EXTRA_KEYS)} a cada "
-
-                f"{cfg.CAPTURE_EXTRA_KEYS_INTERVAL:g}s (pausa ap├│s o lote)."
-
-            )
-
-            print(
-
-                f"{len(self.capture_points)} ponto(s) configurado(s); "
-
-                "o bot move o mouse, pressiona Z e clica com o bot├úo esquerdo."
-
-            )
-
-            if not self.capture_points:
-
-                print("AVISO: adicione pontos na GUI antes de iniciar.")
-
-            return
-
-
-
         if self.mode_config.detect_death:
 
             if self.death.battle_menu_ready():
@@ -438,11 +406,7 @@ class LifecycleMixin(BotBase):
 
         """Delega o passo para o handler específico do modo auxiliar."""
 
-        if mode is BotMode.CAPTURE:
-
-            self._handle_capture()
-
-        elif mode is BotMode.HONRADO:
+        if mode is BotMode.HONRADO:
 
             self._handle_honrado()
 

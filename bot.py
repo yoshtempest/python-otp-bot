@@ -81,9 +81,6 @@ class Bot(
             if capture_points is not None
             else ()
         )
-        self.capture_index = 0
-        self.capture_next_key_at = 0.0
-        self.capture_next_extra_keys_at = 0.0
         self.honrado_index = 0
         self.honrado_order = []
         self.honrado_used_orders = set()

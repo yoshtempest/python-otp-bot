@@ -1,24 +1,15 @@
-﻿"""Modos Capture, Honrado e Gatuno."""
+﻿"""Pontos compartilhados, O mais honrado e Gatuno."""
 
 from __future__ import annotations
 
 from config.paths import ROOT
 
-# Modo Capture: teclado em intervalo fixo e mouse percorrendo pontos marcados.
-CAPTURE_KEY = "z"
-CAPTURE_KEY_INTERVAL = 5.0   # Z nÃ£o entra na pausa de 1s (pode tocar sempre)
-CAPTURE_EXTRA_KEYS = ("u", "i", "o")
-# Pausa depois de pressionar TODAS as teclas extras do ciclo.
-CAPTURE_EXTRA_KEYS_INTERVAL = 1.0
+# Pontos usados pelo O mais honrado.
 CAPTURE_POINTS_MAX = 16
 CAPTURE_POINTS_FILE = ROOT / "capture_points.json"
 CAPTURE_MOUSE_CLICK_BUTTON = "left"
-CAPTURE_MOUSE_HOLD_SECONDS = 0.05
-CAPTURE_AFTER_MOVE_DELAY = 0.05
-CAPTURE_AFTER_KEY_DELAY = 0.05
-CAPTURE_AFTER_CLICK_DELAY = 0.05
 
-# Modo "O mais honrado": igual ao Capture, mas com tempos e coordenadas irregulares.
+# Modo "O mais honrado": tempos e coordenadas irregulares.
 HONRADO_KEY = "z"
 HONRADO_KEY_INTERVAL = 5.0       # base entre teclas Z
 HONRADO_POINT_INTERVAL = 0.2     # base entre pontos visitados

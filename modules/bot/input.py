@@ -26,10 +26,6 @@ class InputMixin(BotBase):
             print("\nBOT DESATIVADO")
             return
 
-        if BotMode.CAPTURE in self.active_modes:
-            self.capture_index = 0
-            self.capture_next_key_at = 0.0
-            self.capture_next_extra_keys_at = 0.0
         if BotMode.HONRADO in self.active_modes:
             self.honrado_index = 0
             self.honrado_order = []

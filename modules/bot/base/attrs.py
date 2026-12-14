@@ -36,9 +36,6 @@ class BotAttrs:
     mode_config: ModeConfig
     attack_keys: tuple[str, ...]
     capture_points: tuple[tuple[int, int], ...]
-    capture_index: int
-    capture_next_key_at: float
-    capture_next_extra_keys_at: float
     honrado_index: int
     honrado_order: list[int]
     honrado_used_orders: set[tuple[int, ...]]

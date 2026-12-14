@@ -17,7 +17,6 @@ class BotMode(str, Enum):
     KEYBOARD_MOUSE = "keyboard_mouse"
     KEYBOARD_ONLY = "keyboard_only"
     TESTER = "tester"
-    CAPTURE = "capture"
     HONRADO = "honrado"
     GATUNO = "gatuno"
     BOBBY_FISCHER = "bobby_fischer"
@@ -77,20 +76,6 @@ MODES: dict[BotMode, ModeConfig] = {
         detect_death=True,
         track_bar_movement=False,
         show_target=True,
-    ),
-    BotMode.CAPTURE: ModeConfig(
-        key=BotMode.CAPTURE,
-        label="Capture",
-        description=(
-            "Z a cada 5s; U, I, O a cada 1s (pausa após o lote); "
-            "percorre pontos do mouse com clique esquerdo."
-        ),
-        uses_mouse=False,
-        uses_clicks=False,
-        uses_loot=False,
-        detect_death=False,
-        track_bar_movement=False,
-        show_target=False,
     ),
     BotMode.HONRADO: ModeConfig(
         key=BotMode.HONRADO,
@@ -178,7 +163,6 @@ MODE_FEATURES: dict[BotMode, frozenset[str]] = {
     BotMode.KEYBOARD_MOUSE: frozenset({"combat"}),
     BotMode.KEYBOARD_ONLY: frozenset({"combat"}),
     BotMode.TESTER: frozenset({"combat"}),
-    BotMode.CAPTURE: frozenset({"capture"}),
     BotMode.HONRADO: frozenset({"honrado"}),
     BotMode.GATUNO: frozenset({"gatuno"}),
     BotMode.BOBBY_FISCHER: frozenset({"gatuno", "bobby"}),

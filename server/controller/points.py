@@ -1,4 +1,4 @@
-"""Persistência e seleção de pontos do modo Capture/Honrado."""
+"""Persistência e seleção de pontos do modo O mais honrado."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class PointsMixin:
         try:
             path.write_text(json.dumps(self.capture_points, ensure_ascii=False, indent=2), encoding="utf-8")
         except Exception as exc:  # noqa: BLE001
-            self.log(f"[Capture] Falha ao salvar pontos: {exc}\n")
+            self.log(f"[Pontos] Falha ao salvar pontos: {exc}\n")
 
     def pick_capture_point(self) -> dict[str, Any]:
         with self._lock:
@@ -63,7 +63,7 @@ class PointsMixin:
         with self._lock:
             self.capture_points.append(point)
             self._save_capture_points()
-        self.log(f"[Capture] Ponto adicionado: ({point[0]}, {point[1]})\n")
+        self.log(f"[Pontos] Ponto adicionado: ({point[0]}, {point[1]})\n")
         return self.state_payload()
 
     def remove_capture_point(self, index: int) -> dict[str, Any]:
@@ -73,5 +73,5 @@ class PointsMixin:
                 raise ControllerError("Ponto inválido.")
             removed = self.capture_points.pop(index)
             self._save_capture_points()
-        self.log(f"[Capture] Ponto removido: ({removed[0]}, {removed[1]})\n")
+        self.log(f"[Pontos] Ponto removido: ({removed[0]}, {removed[1]})\n")
         return self.state_payload()
