@@ -65,6 +65,16 @@ class GuiBase:
     mimic_delete_button: ttk.Button
     _mimic_widgets_state: EditableState | None
 
+    crazy_rules: list[dict]
+    crazy_trigger_entry: ttk.Entry
+    crazy_extra_entry: ttk.Entry
+    crazy_chance: tk.StringVar
+    crazy_chance_spin: ttk.Spinbox
+    crazy_add_button: ttk.Button
+    crazy_list: tk.Listbox
+    crazy_remove_button: ttk.Button
+    _crazy_widgets_state: EditableState | None
+
     # ------------------------------------------------------------- contrato
     def _build(self) -> None:
         """Monta todos os widgets da janela."""

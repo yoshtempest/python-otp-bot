@@ -13,6 +13,7 @@ from modules.bot.modes import DEFAULT_MODE, BotMode, ModeConfig, available_modes
 from modules.mimic.storage import list_recordings
 from server.calibration_service import CalibrationService
 from server.controller.actions import ActionsMixin
+from server.controller.crazy import CrazyMixin
 from server.controller.mimic import MimicMixin
 from server.controller.points import PointsMixin
 from server.controller.runtime import RuntimeMixin
@@ -22,7 +23,7 @@ from server.overlay import ThreadedOverlay
 
 
 class AppController(
-    StateMixin, WatchMixin, ActionsMixin, PointsMixin, MimicMixin, RuntimeMixin
+    StateMixin, WatchMixin, ActionsMixin, PointsMixin, MimicMixin, CrazyMixin, RuntimeMixin
 ):
     """Guarda escolhas da tela, executa o bot e publica o log em tempo real."""
 
@@ -42,6 +43,7 @@ class AppController(
         self.mimic_loop: bool = bool(cfg.MIMIC_LOOP)
         recordings = list_recordings()
         self.mimic_recording: str | None = recordings[0] if recordings else None
+        self.crazy_rules: list[dict] = []
 
         self.bot = None
         self.thread: threading.Thread | None = None

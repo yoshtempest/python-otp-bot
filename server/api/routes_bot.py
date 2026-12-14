@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException
 
-from server.api.models import KeysPayload, MimicPayload, ModesPayload, ModePayload
+from server.api.models import (
+    CrazyPayload,
+    KeysPayload,
+    MimicPayload,
+    ModesPayload,
+    ModePayload,
+)
 from server.controller import AppController, ControllerError
 
 
@@ -49,6 +55,13 @@ def register_bot_routes(app: FastAPI, controller: AppController) -> None:
     def delete_mimic_recording(name: str):
         try:
             return controller.delete_mimic_recording(name)
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.put("/api/crazy")
+    def set_crazy(payload: CrazyPayload):
+        try:
+            return controller.set_crazy_rules(payload.rules)
         except ControllerError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 

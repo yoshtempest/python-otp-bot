@@ -36,6 +36,11 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     run('mimic', () => api.deleteMimicRecording(name))
   }, [run, state])
 
+  const setCrazyRules = useCallback((rules) => {
+    if (!state || state.status.running) return
+    run('crazy', () => api.setCrazyRules(rules))
+  }, [run, state])
+
   const pickPoint = useCallback(async () => {
     setHint('Clique no local desejado na tela. O navegador será minimizado e volta logo após o clique.')
     await wait(900)
@@ -68,5 +73,5 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     if (result) showToast(result.status.active ? 'Bot ativado.' : 'Bot pausado.', 'success')
   }, [run, showToast])
 
-  return { toggleMode, addKeys, removeKey, setMimic, deleteMimicRecording, pickPoint, removePoint, start, stop, toggle }
+  return { toggleMode, addKeys, removeKey, setMimic, deleteMimicRecording, setCrazyRules, pickPoint, removePoint, start, stop, toggle }
 }

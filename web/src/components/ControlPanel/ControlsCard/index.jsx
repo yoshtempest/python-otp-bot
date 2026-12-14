@@ -25,8 +25,11 @@ export default function ControlsCard({
   const selectedMode = selectedModes[0]
   const isMimic = selectedKeys.includes('mimic')
   const isMegazord = selectedKeys.includes('megazord')
-  const isMimicLike = isMimic || isMegazord
-  const needsCalibration = selectedKeys.some((key) => !['mimic', 'megazord'].includes(key))
+  const isCrazy = selectedKeys.includes('crazy')
+  const isMimicLike = isMimic || isMegazord || isCrazy
+  const needsCalibration = selectedKeys.some(
+    (key) => !['mimic', 'megazord', 'crazy'].includes(key),
+  )
   const missing = calibration?.missing ?? []
   const tone = !status.running
     ? 'idle'
@@ -82,11 +85,13 @@ export default function ControlsCard({
                   ? 'Ativar modos'
                   : isMegazord
                     ? 'Iniciar Megazord'
-                    : isMimic
-                      ? state.mimic?.action === 'play'
-                        ? 'Reproduzir gravação'
-                        : 'Iniciar gravação'
-                      : 'Ativar bot'}
+                    : isCrazy
+                      ? 'Iniciar Crazy'
+                      : isMimic
+                        ? state.mimic?.action === 'play'
+                          ? 'Reproduzir gravação'
+                          : 'Iniciar gravação'
+                        : 'Ativar bot'}
             </button>
             <button
               type="button"

@@ -3,6 +3,7 @@
 from config.bobby import *
 from config.capture import *
 from config.combat import *
+from config.crazy import *
 from config.death import *
 from config.loader import *
 from config.loot import *

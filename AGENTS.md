@@ -96,6 +96,7 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `modules/bot/` | modos, estados, combate, loot flow, ciclo de vida |
 | `modules/bot/mimic_mode/` | modo Mímico: fluxo, ciclo de gravação/reprodução e instruções |
 | `modules/bot/megazord_mode/` | Megazord: Mímico + Honrado + rajadas do Gatuno |
+| `modules/bot/crazy_mode/` | Crazy: deslizes e inversão sobre uma gravação do Mímico |
 | `modules/mimic/` | gravação, reprodução e armazenamento das sequências do Mímico |
 | `modules/gui/mimic.py` | controles do Mímico na janela Tk |
 | `mimic/mobile.py` | Mímico no Android via Termux + ADB (sem interface desktop) |

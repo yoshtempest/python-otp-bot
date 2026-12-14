@@ -1,5 +1,6 @@
 import LogPanel from '../LogPanel'
 import ControlsCard from './ControlsCard'
+import CrazyCard from './CrazyCard'
 import KeysCard from './KeysCard'
 import MimicCard from './MimicCard'
 import ModeCard from './ModeCard'
@@ -14,6 +15,7 @@ export default function ControlPanel({
   onRemoveKey,
   onSetMimic,
   onDeleteMimicRecording,
+  onSetCrazyRules,
   onPickPoint,
   onRemovePoint,
   onStart,
@@ -34,6 +36,11 @@ export default function ControlPanel({
         onSetMimic={onSetMimic}
         onDeleteRecording={onDeleteMimicRecording}
         onRefresh={onRefresh}
+      />
+      <CrazyCard
+        state={state}
+        busy={busy}
+        onSetCrazyRules={onSetCrazyRules}
       />
       <div className={styles.triGrid}>
         <KeysCard

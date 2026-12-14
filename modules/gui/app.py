@@ -10,6 +10,7 @@ make_dpi_aware()
 import config as cfg
 from modules.gui.base import GuiBase
 from modules.gui.capture_points import CapturePointsMixin
+from modules.gui.crazy import CrazyMixin
 from modules.gui.keys import KeysMixin
 from modules.gui.layout import LayoutMixin
 from modules.gui.log import LogMixin
@@ -19,7 +20,14 @@ from modules.gui.tk import tk
 
 
 class BotApp(
-    LayoutMixin, RunnerMixin, KeysMixin, CapturePointsMixin, MimicMixin, LogMixin, GuiBase
+    LayoutMixin,
+    RunnerMixin,
+    KeysMixin,
+    CapturePointsMixin,
+    MimicMixin,
+    CrazyMixin,
+    LogMixin,
+    GuiBase,
 ):
     """Janela única: layout + log + execução do bot."""
 
@@ -30,6 +38,8 @@ class BotApp(
         self.mimic_action = tk.StringVar(value=cfg.MIMIC_DEFAULT_ACTION)
         self.mimic_recording = tk.StringVar(value="")
         self.mimic_loop = tk.BooleanVar(value=bool(cfg.MIMIC_LOOP))
+        self.crazy_rules: list[dict] = []
+        self.crazy_chance = tk.StringVar(value="10")
 
         self.bot = None
         self.thread = None
@@ -40,6 +50,7 @@ class BotApp(
         self.capture_points = []
         self._capture_widgets_state = None
         self._mimic_widgets_state = None
+        self._crazy_widgets_state = None
         self._capturing_point = False
         self._capture_listener = None
         self.fullscreen = False

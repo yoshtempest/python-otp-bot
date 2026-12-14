@@ -57,6 +57,7 @@ export default function App() {
             onRemoveKey={actions.removeKey}
             onSetMimic={actions.setMimic}
             onDeleteMimicRecording={actions.deleteMimicRecording}
+            onSetCrazyRules={actions.setCrazyRules}
             onPickPoint={actions.pickPoint}
             onRemovePoint={actions.removePoint}
             onStart={actions.start}

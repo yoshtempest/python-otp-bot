@@ -54,7 +54,7 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há oito modos:
+Há nove modos:
 
 | Modo | O que faz |
 | --- | --- |
@@ -65,6 +65,7 @@ Há oito modos:
 | **Gatuno** | A cada 0,5-1s pressiona Ctrl+S, Ctrl+A, Ctrl+W ou Ctrl+D, depois E (até 50ms) e mais 2 a 5 E (aleatório) com 0-100ms entre cada. Somente teclado. |
 | **BobbyFischer** | Roda o Gatuno enquanto observa a tela; ao detectar `inicio_captcha`, pausa o Gatuno, pareia as 3 imagens superiores com as 3 inferiores, clica em cada par e confirma. |
 | **Mímico** | Grava seus movimentos de mouse/teclado ou reproduz uma gravação escolhida, com opção de repetir em loop. F6 inicia e pausa; ao pausar uma gravação, ela é salva. |
+| **Crazy** | Reproduz uma gravação do Mímico com deslizes: regras "tecla gatilho → tecla extra (chance%)" e, no loop, W↔S e A↔D invertem a cada volta. |
 | **Megazord** | Reproduz o Mímico + O mais honrado; quando a gravação fica 5s sem W/A/S/D, roda o Gatuno por 10s. |
 
 Os modos são selecionáveis: clique para marcar e clique de novo para desmarcar.
@@ -243,6 +244,26 @@ variar. Use `termux-wake-lock` para o Android não suspender o Termux durante a
 gravação. Se houver mais de um touchscreen, defina `MIMIC_TOUCH_DEVICE`; para
 escolher outro executável/ dispositivo, use `MIMIC_ADB` e `MIMIC_ADB_SERIAL`.
 
+### Modo Crazy
+
+Reproduz uma gravação do Mímico aplicando “deslizes”. Na interface, adicione
+regras no formato:
+
+- **tecla gatilho**: tecla que precisa ser pressionada na gravação;
+- **tecla extra**: o que o Crazy pode enviar;
+- **chance (%)**: probabilidade de o extra acontecer naquele pressionamento.
+
+Exemplo: gatilho `W`, extra `Z`, chance `10` → sempre que a gravação pressionar
+W, há 10% de chance de o Crazy pressionar Z.
+
+Com o loop ligado, cada volta alterna a direção: na primeira, W/A/S/D saem
+normais; na segunda, W↔S e A↔D; na terceira, voltam ao normal, e assim por
+diante. As regras sempre leem a tecla **original** da gravação, antes da
+inversão.
+
+Configuração em `config/crazy.py`: `CRAZY_RULES_MAX`, `CRAZY_EXTRA_DELAY_MIN/MAX`,
+`CRAZY_EXTRA_RELEASE_MIN/MAX` e `CRAZY_WASD_SWAP`.
+
 ### Modo Megazord
 
 Combina três modos ao mesmo tempo:
@@ -321,6 +342,7 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/gui/log.py` | fila de prints, redirecionamento do stdout e área de log |
 | `modules/gui/runner.py` | thread do bot, eventos, overlay e botões iniciar/parar |
 | `modules/gui/mimic.py` | escolha de gravar/reproduzir e lista de gravações no Tk |
+| `modules/gui/crazy.py` | editor de regras do Crazy no Tk |
 | `modules/gui/app.py` | composição final de `BotApp` |
 | `interface.py` | ponto de entrada da calibração (reexporta `CalibratorApp` e `main`) |
 | `modules/calibration_ui/fields.py` | campos medidos, textos das opções e exemplos obrigatórios |
@@ -338,9 +360,11 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/bobby_mode.py` | Gatuno + detecção e resolução do captcha |
 | `modules/bot/mimic_mode/` | fluxo do estado Mímico, início/fim da gravação e textos |
 | `modules/bot/megazord_mode/` | fluxo do Megazord, reprodução combinada e threads do Honrado/Gatuno |
+| `modules/bot/crazy_mode/` | fluxo e reprodução do Crazy com regras de deslize |
 | `modules/mimic/recorder.py` | escuta global de mouse/teclado durante a gravação |
 | `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |
 | `modules/mimic/storage.py` | lista, lê e salva gravações em `mimic/recordings/` |
+| `modules/mimic/crazy.py` | regras do Crazy: inversão WASD e extras aleatórios |
 | `modules/mimic/events.py` | serialização das teclas/botões e execução de um evento |
 | `modules/mimic/android/commands.py` | chamadas ao adb e descoberta de dispositivos |
 | `modules/mimic/android/input_parser.py` | parser do `getevent`, resolução e coordenadas |

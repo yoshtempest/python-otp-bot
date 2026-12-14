@@ -77,6 +77,8 @@ class LifecycleMixin(BotBase):
 
         self._mimic_stop()
 
+        self._crazy_stop()
+
         self._megazord_stop()
 
         if self._hotkeys is not None:
@@ -421,6 +423,10 @@ class LifecycleMixin(BotBase):
         elif mode is BotMode.MIMIC:
 
             self._handle_mimic()
+
+        elif mode is BotMode.CRAZY:
+
+            self._handle_crazy()
 
         elif mode is BotMode.MEGAZORD:
 

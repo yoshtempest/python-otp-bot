@@ -27,6 +27,10 @@ class KeyPayload(BaseModel):
     key: str
 
 
+class CrazyPayload(BaseModel):
+    rules: list[dict] = Field(default_factory=list)
+
+
 class CalibrationOptionsPayload(BaseModel):
     cols: int = 5
     rows: int = 4

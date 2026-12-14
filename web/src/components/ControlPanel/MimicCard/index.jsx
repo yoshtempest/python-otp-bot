@@ -11,7 +11,8 @@ export default function MimicCard({ state, busy, onSetMimic, onDeleteRecording, 
   const selectedKeys = state.selected_modes ?? [state.selected_mode]
   const isMimic = selectedKeys.includes('mimic')
   const isMegazord = selectedKeys.includes('megazord')
-  if (!isMimic && !isMegazord) return null
+  const isCrazy = selectedKeys.includes('crazy')
+  if (!isMimic && !isMegazord && !isCrazy) return null
 
   const mimic = state.mimic ?? { action: 'record', recordings: [] }
   const recordings = mimic.recordings ?? []
@@ -40,20 +41,24 @@ export default function MimicCard({ state, busy, onSetMimic, onDeleteRecording, 
             <Repeat size={17} />
           </span>
           <div>
-            <h2>{isMegazord ? 'Megazord' : 'Mímico'}</h2>
+            <h2>{isMegazord ? 'Megazord' : isCrazy ? 'Crazy' : 'Mímico'}</h2>
             <p>
               {isMegazord
                 ? 'Reproduz a gravação com O mais honrado e rajadas do Gatuno'
-                : 'Grave ou reproduza seus movimentos de mouse e teclado'}
+                : isCrazy
+                  ? 'Reproduz a gravação com deslizes e inversão no loop'
+                  : 'Grave ou reproduza seus movimentos de mouse e teclado'}
             </p>
           </div>
         </div>
         <span className="pill pill--muted">{recordings.length} gravação(ões)</span>
       </header>
 
-      {isMegazord ? (
+      {isMegazord || isCrazy ? (
         <p className={styles.mimicNote}>
-          O Megazord sempre reproduz a gravação selecionada.
+          {isMegazord
+            ? 'O Megazord sempre reproduz a gravação selecionada.'
+            : 'O Crazy sempre reproduz a gravação selecionada.'}
         </p>
       ) : (
         <div className={styles.mimicActions}>
@@ -131,7 +136,9 @@ export default function MimicCard({ state, busy, onSetMimic, onDeleteRecording, 
       <p className="card__footnote">
         {isMegazord
           ? 'O Gatuno roda por 10s sempre que a gravação ficar 5s sem W/A/S/D.'
-          : 'F6 inicia e pausa. Ao gravar, os eventos são salvos quando você pausa.'}{' '}
+          : isCrazy
+            ? 'Loop alterna W↔S e A↔D a cada volta; regras de deslize ficam no cartão Crazy.'
+            : 'F6 inicia e pausa. Ao gravar, os eventos são salvos quando você pausa.'}{' '}
         Deixe o jogo em primeiro plano antes de gravar.
         {mimic.recordings_dir ? ` Pasta: ${mimic.recordings_dir}` : ''}
       </p>

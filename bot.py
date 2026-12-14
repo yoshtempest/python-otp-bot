@@ -59,6 +59,7 @@ class Bot(
         mimic_action: str = cfg.MIMIC_DEFAULT_ACTION,
         mimic_recording: str | None = None,
         mimic_loop: bool = cfg.MIMIC_LOOP,
+        crazy_rules: list[dict] | None = None,
         modes: tuple[BotMode | str, ...] | list[BotMode | str] | None = None,
     ) -> None:
         """Monta o bot com um ou mais modos e cria seus componentes."""
@@ -103,6 +104,9 @@ class Bot(
         self._mimic_started = False
         self._mimic_recorder = None
         self._mimic_player = None
+        self.crazy_rules = list(crazy_rules or [])
+        self._crazy_started = False
+        self._crazy_player = None
         self._megazord_started = False
         self._megazord_stop_event = None
         self._megazord_player = None

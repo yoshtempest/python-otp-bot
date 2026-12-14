@@ -59,6 +59,7 @@ class ActionsMixin:
                 mimic_action=mimic["action"] if mimic else self.mimic_action,
                 mimic_recording=mimic["recording"] if mimic else self.mimic_recording,
                 mimic_loop=mimic["loop"] if mimic else self.mimic_loop,
+                crazy_rules=self.crazy_rules,
             )
             bot.on_event = self._on_bot_event
             self.bot = bot

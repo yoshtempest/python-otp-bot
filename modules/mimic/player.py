@@ -25,11 +25,13 @@ class MimicPlayer:
         on_finished: Callable[[bool], None] | None = None,
         loop: bool = False,
         on_event: Callable[[dict[str, Any]], None] | None = None,
+        event_processor: Callable[[dict[str, Any], int], list[dict[str, Any]]] | None = None,
     ) -> None:
         self._events = list(events)
         self._should_continue = should_continue
         self._on_finished = on_finished
         self._on_event = on_event
+        self._event_processor = event_processor
         self._loop = bool(loop)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -89,26 +91,42 @@ class MimicPlayer:
         keyboard_controller = pynput_keyboard.Controller()
         target_time = time.perf_counter()
         finished = False
+        loop_index = 0
 
         try:
             print("\n[Mímico] Reproduzindo sequência...")
             if self._loop:
                 print("[Mímico] Loop ativado; F6 para parar.")
             while self._can_continue():
+                completed = True
                 for event in self._events:
                     if not self._can_continue():
+                        completed = False
                         break
-                    target_time += self._event_delay(event)
-                    if not self._wait(target_time - time.perf_counter()):
+                    processed = (
+                        self._event_processor(event, loop_index)
+                        if self._event_processor is not None
+                        else [event]
+                    )
+                    for item in processed:
+                        if not self._can_continue():
+                            completed = False
+                            break
+                        target_time += self._event_delay(item)
+                        if not self._wait(target_time - time.perf_counter()):
+                            completed = False
+                            break
+                        execute_event(item, mouse_controller, keyboard_controller)
+                        if self._on_event is not None:
+                            self._on_event(item)
+                    if not completed:
                         break
-                    execute_event(event, mouse_controller, keyboard_controller)
-                    if self._on_event is not None:
-                        self._on_event(event)
-                else:
-                    if self._loop:
-                        continue
-                    finished = True
+                if not completed:
                     break
+                if self._loop:
+                    loop_index += 1
+                    continue
+                finished = True
                 break
         except Exception as exc:  # noqa: BLE001 - entrada do sistema pode falhar
             print(f"\n[Mímico] Erro na reprodução: {exc}")

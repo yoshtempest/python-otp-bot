@@ -44,6 +44,8 @@ class InputMixin(BotBase):
             self.bobby_template_warned = False
         if BotMode.MIMIC in self.active_modes:
             self._mimic_started = False
+        if BotMode.CRAZY in self.active_modes:
+            self._crazy_started = False
         if BotMode.MEGAZORD in self.active_modes:
             self._megazord_started = False
 
@@ -70,6 +72,7 @@ class InputMixin(BotBase):
         if self._needs_mouse():
             self.tracker.set_enabled(False)
         self._mimic_stop()
+        self._crazy_stop()
         self._megazord_stop()
 
     def click(self, point: Point, button: str) -> None:

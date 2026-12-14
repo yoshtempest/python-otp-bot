@@ -21,6 +21,7 @@ class BotMode(str, Enum):
     GATUNO = "gatuno"
     BOBBY_FISCHER = "bobby_fischer"
     MIMIC = "mimic"
+    CRAZY = "crazy"
     MEGAZORD = "megazord"
 
 
@@ -136,6 +137,21 @@ MODES: dict[BotMode, ModeConfig] = {
         show_target=False,
         records_input=True,
     ),
+    BotMode.CRAZY: ModeConfig(
+        key=BotMode.CRAZY,
+        label="Crazy (Mímico com deslizes)",
+        description=(
+            "Reproduz a gravação do Mímico com deslizes: teclas gatilho podem "
+            "gerar extras aleatórios e, no loop, W/A/S/D se invertem a cada volta."
+        ),
+        uses_mouse=False,
+        uses_clicks=False,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+        records_input=True,
+    ),
     BotMode.MEGAZORD: ModeConfig(
         key=BotMode.MEGAZORD,
         label="Megazord (Mímico + Honrado + Gatuno)",
@@ -167,6 +183,7 @@ MODE_FEATURES: dict[BotMode, frozenset[str]] = {
     BotMode.GATUNO: frozenset({"gatuno"}),
     BotMode.BOBBY_FISCHER: frozenset({"gatuno", "bobby"}),
     BotMode.MIMIC: frozenset({"mimic"}),
+    BotMode.CRAZY: frozenset({"mimic", "crazy"}),
     BotMode.MEGAZORD: frozenset({"mimic", "honrado", "gatuno", "megazord"}),
 }
 

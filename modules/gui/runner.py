@@ -57,6 +57,7 @@ class RunnerMixin(GuiBase):
             mimic_action=self.mimic_action.get(),
             mimic_recording=self.mimic_recording.get() or None,
             mimic_loop=self.mimic_loop.get(),
+            crazy_rules=tuple(self.crazy_rules),
         )
         self.bot.on_event = self._on_bot_event
         self._setup_overlay()
@@ -139,6 +140,7 @@ class RunnerMixin(GuiBase):
         self._set_key_widgets("normal" if not alive else "disabled")
         self._set_capture_widgets("normal" if not alive else "disabled")
         self._set_mimic_widgets("normal" if not alive else "disabled")
+        self._set_crazy_widgets("normal" if not alive else "disabled")
         self._sync_controls(alive)
         self.root.after(150, self._refresh)
 

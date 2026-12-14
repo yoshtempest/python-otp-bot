@@ -30,6 +30,7 @@ class StateMixin:
                 "capture_points_max": int(cfg.CAPTURE_POINTS_MAX),
                 "capture_points_file": str(cfg.CAPTURE_POINTS_FILE),
                 "mimic": self.mimic_payload(),
+                "crazy": self.crazy_payload(),
                 "status": {"running": running, "active": active, "paused": running and not active, "text": status_text},
                 "calibration": self.calibration.summary(),
             }

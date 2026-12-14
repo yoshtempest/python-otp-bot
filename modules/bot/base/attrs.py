@@ -58,6 +58,9 @@ class BotAttrs:
     _mimic_started: bool
     _mimic_recorder: MimicRecorder | None
     _mimic_player: MimicPlayer | None
+    crazy_rules: list[dict]
+    _crazy_started: bool
+    _crazy_player: MimicPlayer | None
     _megazord_started: bool
     _megazord_stop_event: threading.Event | None
     _megazord_player: MimicPlayer | None
