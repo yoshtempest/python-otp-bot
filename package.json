@@ -1,5 +1,8 @@
 {
   "dependencies": {
     "tempest-react-sdk": "^0.104.1"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0"
   }
 }
