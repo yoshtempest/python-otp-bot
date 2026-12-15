@@ -8,10 +8,11 @@ import numpy as np
 
 from modules.calibration import usable_crop
 from server.calibration_service.errors import CalibrationError
+from server.calibration_service.host import CalibrationHost
 from server.desktop import hide_browser, pick_region, restore_window
 
 
-class PickMixin:
+class PickMixin(CalibrationHost):
     def pick(self, key: str) -> dict[str, Any]:
         """Abre a seleção visual de um campo e atualiza as medidas."""
         field = self._field(key)

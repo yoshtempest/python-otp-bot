@@ -7,9 +7,10 @@ from typing import Any
 import config as cfg
 from modules.mimic.storage import delete_recording, list_recordings
 from server.controller.errors import ControllerError
+from server.controller.host import ControllerHost
 
 
-class MimicMixin:
+class MimicMixin(ControllerHost):
     def mimic_payload(self) -> dict[str, Any]:
         """Retrato das gravações disponíveis e da escolha atual."""
         recordings = list_recordings()

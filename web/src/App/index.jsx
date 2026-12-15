@@ -68,6 +68,7 @@ export default function App() {
             onClearLog={() => app.setLogText('')}
             onOpenCalibration={() => app.setTab('calibration')}
             onRefresh={app.refresh}
+            showToast={app.showToast}
           />
         ) : (
           <CalibrationPanel

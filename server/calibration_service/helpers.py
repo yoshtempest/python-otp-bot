@@ -8,9 +8,10 @@ from pathlib import Path
 import config as cfg
 from modules.calibration import BOOL_KEYS, derive_overrides
 from modules.calibration_ui.fields import FIELDS
+from server.calibration_service.host import CalibrationHost
 
 
-class CalibrationHelpersMixin:
+class CalibrationHelpersMixin(CalibrationHost):
     @staticmethod
     def _field(key: str) -> dict[str, str]:
         for field in FIELDS:

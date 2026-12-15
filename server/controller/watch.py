@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 
+from server.controller.host import ControllerHost
 
-class WatchMixin:
+
+class WatchMixin(ControllerHost):
     async def watch_status(self) -> None:
         while True:
             await asyncio.sleep(0.75)

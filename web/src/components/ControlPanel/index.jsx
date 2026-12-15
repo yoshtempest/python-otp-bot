@@ -1,5 +1,6 @@
 import LogPanel from '../LogPanel'
 import ControlsCard from './ControlsCard'
+import BobbyDatasetCard from './BobbyDatasetCard'
 import CrazyCard from './CrazyCard'
 import KeysCard from './KeysCard'
 import MimicCard from './MimicCard'
@@ -26,6 +27,7 @@ export default function ControlPanel({
   onClearLog,
   onOpenCalibration,
   onRefresh,
+  showToast,
 }) {
   return (
     <div className={styles.controlView}>
@@ -37,6 +39,7 @@ export default function ControlPanel({
         onDeleteRecording={onDeleteMimicRecording}
         onRefresh={onRefresh}
       />
+      <BobbyDatasetCard busy={busy} showToast={showToast} />
       <CrazyCard
         state={state}
         busy={busy}

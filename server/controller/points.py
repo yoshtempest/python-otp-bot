@@ -8,10 +8,11 @@ from typing import Any
 
 import config as cfg
 from server.controller.errors import ControllerError
+from server.controller.host import ControllerHost
 from server.desktop import hide_browser, pick_mouse_point, restore_window
 
 
-class PointsMixin:
+class PointsMixin(ControllerHost):
     def _ensure_stopped(self, message: str) -> None:
         if self.thread is not None and self.thread.is_alive():
             raise ControllerError(message)

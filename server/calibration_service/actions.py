@@ -16,9 +16,10 @@ from modules.calibration import (
 )
 from modules.calibration_ui.fields import REQUIRED_TEMPLATES
 from server.calibration_service.errors import CalibrationError
+from server.calibration_service.host import CalibrationHost
 
 
-class ActionsMixin:
+class ActionsMixin(CalibrationHost):
     def clear(self, key: str) -> dict[str, Any]:
         """Apaga a medida do campo e o exemplo pendente correspondente."""
         field = self._field(key)

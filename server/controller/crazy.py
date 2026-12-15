@@ -7,9 +7,10 @@ from typing import Any
 import config as cfg
 from modules.mimic.crazy import normalize_rules
 from server.controller.errors import ControllerError
+from server.controller.host import ControllerHost
 
 
-class CrazyMixin:
+class CrazyMixin(ControllerHost):
     def crazy_payload(self) -> dict[str, Any]:
         """Regras atuais e limite da interface."""
         with self._lock:

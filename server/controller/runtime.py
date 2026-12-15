@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from bot import Bot
+from server.controller.host import ControllerHost
 
 
-class RuntimeMixin:
+class RuntimeMixin(ControllerHost):
     def shutdown(self) -> None:
         """Encerra a thread do bot e o marcador quando o servidor fecha."""
         self.stop()

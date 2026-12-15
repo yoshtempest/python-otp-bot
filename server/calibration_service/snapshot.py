@@ -8,9 +8,10 @@ from typing import Any
 import config as cfg
 from modules.calibration import CALIBRATION_FILE
 from modules.calibration_ui.fields import FIELDS, OPTION_LABELS, REQUIRED_TEMPLATES
+from server.calibration_service.host import CalibrationHost
 
 
-class SnapshotMixin:
+class SnapshotMixin(CalibrationHost):
     def snapshot(self) -> dict[str, Any]:
         """Devolve tudo o que a tela de calibração precisa renderizar."""
         with self._lock:

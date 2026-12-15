@@ -8,9 +8,10 @@ from typing import Any
 
 import config as cfg
 from modules.bot.modes import primary_mode
+from server.controller.host import ControllerHost
 
 
-class StateMixin:
+class StateMixin(ControllerHost):
     def state_payload(self) -> dict[str, Any]:
         """Monta o retrato enviado a cada atualização da interface."""
         with self._lock:

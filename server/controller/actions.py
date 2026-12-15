@@ -11,9 +11,10 @@ from modules.attack_keys import normalize_keys
 from modules.bot.modes import BotMode, mode_config, normalize_modes
 from modules.calibration import apply_to_config
 from server.controller.errors import ControllerError
+from server.controller.host import ControllerHost
 
 
-class ActionsMixin:
+class ActionsMixin(ControllerHost):
     def set_modes(self, modes: list[str]) -> dict[str, Any]:
         try:
             values = normalize_modes(modes)

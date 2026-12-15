@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "tempest-react-sdk": "^0.104.1"
+  }
+}

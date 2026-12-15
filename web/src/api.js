@@ -61,4 +61,7 @@ export const api = {
     request('/api/calibration/clear', json('POST', { key })),
   saveCalibration: (body) =>
     request('/api/calibration/save', json('POST', body)),
+  bobbyDataset: () => request('/api/bobby/dataset'),
+  bobbyCapture: () => request('/api/bobby/dataset/capture', { method: 'POST' }),
+  bobbyMutations: () => request('/api/bobby/dataset/mutations', { method: 'POST' }),
 }

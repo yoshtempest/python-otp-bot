@@ -1,0 +1,33 @@
+"""Rotas do dataset/captura do BobbyFischer."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI, HTTPException
+
+from modules.bobby import dataset
+from server.controller import AppController
+
+
+def register_bobby_routes(app: FastAPI, controller: AppController) -> None:
+    @app.get("/api/bobby/dataset")
+    def bobby_dataset_status():
+        try:
+            return dataset.status(controller.calibration.capture)
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @app.post("/api/bobby/dataset/capture")
+    def bobby_dataset_capture():
+        try:
+            return dataset.capture_crop(controller.calibration.capture)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @app.post("/api/bobby/dataset/mutations")
+    def bobby_dataset_mutations():
+        try:
+            return dataset.generate_mutations()
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
