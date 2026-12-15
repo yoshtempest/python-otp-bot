@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 
 from modules.bobby import dataset
 from server.controller import AppController
+from server.desktop import hide_browser, restore_window
 
 
 def register_bobby_routes(app: FastAPI, controller: AppController) -> None:
@@ -18,12 +19,15 @@ def register_bobby_routes(app: FastAPI, controller: AppController) -> None:
 
     @app.post("/api/bobby/dataset/capture")
     def bobby_dataset_capture():
+        hwnd = hide_browser()
         try:
             return dataset.capture_crop(controller.calibration.capture)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except Exception as exc:
             raise HTTPException(status_code=500, detail=str(exc)) from exc
+        finally:
+            restore_window(hwnd)
 
     @app.post("/api/bobby/dataset/mutations")
     def bobby_dataset_mutations():
