@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 
 import config as cfg
+from modules.bobby import model as bobby_model
 from modules.bot.base import BotBase
 
 
@@ -44,15 +45,25 @@ class _BobbyDetectMixin(BotBase):
         no_tpl = self._bobby_state_template("bobby_no_captcha_template", cfg.BOBBY_NO_CAPTCHA_TEMPLATE, "sem captcha")
         with_tpl = self._bobby_state_template("bobby_with_captcha_template", cfg.BOBBY_WITH_CAPTCHA_TEMPLATE, "com captcha")
         image = self.capture.grab(region)
+        old_visible = False
+        old_confidence: float | None = None
         if no_tpl is not None and with_tpl is not None:
             no_score = self._bobby_diff_score(image, no_tpl)
             with_score = self._bobby_diff_score(image, with_tpl)
             if no_score is not None and with_score is not None:
                 margin = float(cfg.BOBBY_CAPTCHA_MATCH_MARGIN)
                 if with_score + margin < no_score:
-                    return True
-                if no_score + margin < with_score:
-                    return False
-                return self.capture.similarity(image, with_tpl) > self.capture.similarity(image, no_tpl)
-        template = self._bobby_template()  # fallback legado
-        return template is not None and self.capture.find_template(image, template, cfg.BOBBY_CAPTCHA_THRESHOLD) is not None
+                    old_visible = True
+                elif no_score + margin < with_score:
+                    old_visible = False
+                else:
+                    old_visible = self.capture.similarity(image, with_tpl) > self.capture.similarity(image, no_tpl)
+                old_confidence = abs(no_score - with_score)
+            else:
+                template = self._bobby_template()
+                old_visible = template is not None and self.capture.find_template(image, template, cfg.BOBBY_CAPTCHA_THRESHOLD) is not None
+        else:
+            template = self._bobby_template()  # fallback legado
+            old_visible = template is not None and self.capture.find_template(image, template, cfg.BOBBY_CAPTCHA_THRESHOLD) is not None
+        model_decision = bobby_model.classify(image)
+        return bobby_model.resolve(model_decision, old_visible, old_confidence)

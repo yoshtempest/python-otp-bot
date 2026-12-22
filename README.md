@@ -183,6 +183,17 @@ limites ficam em `config.py` (`BOBBY_*`). A lógica de casamento está em
 O extra pós-captcha é configurado por `BOBBY_EXTRA_MOVE_MIN/MAX_PX`,
 `BOBBY_EXTRA_DRAG_MIN/MAX_PX` e `BOBBY_EXTRA_BEFORE_DRAG_DELAY`.
 
+Para o detector aprender com o captcha real, abra o card **BobbyFischer -
+dataset** na aba Controle da interface React: com a "área do desafio" calibrada,
+capture recortes enquanto o captcha aparece (a partir de 10 recortes as mutações
+são geradas automaticamente) e clique em **Treinar modelo**. O treino grava
+`captcha/dataset/model.npz` com um kNN leve (miniaturas em cinza + grade de cor)
+treinado com os recortes positivos, as mutações e negativos sem captcha. O card
+mostra a validação (recortes reais deixados de fora do treino). O bot usa o
+modelo quando ele está confiante e cai no detector antigo por templates quando
+o modelo está ausente ou incerto. Para desligar o modelo, use
+`BOBBY_DATASET_MODEL_ENABLED = False` em `config/bobby.py`.
+
 ### Modo Mímico
 
 Grava e reproduz exatamente o que você faz com mouse e teclado. Na interface
@@ -381,6 +392,8 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `mimic/console/` | menu, sessão e hotkey F6 do app de console |
 | `mimic/mobile.html` | página mobile de gravar/reproduzir |
 | `modules/bobby/positions.py` | chaves e leitura das posições salvas |
+| `modules/bobby/dataset.py` | captura de recortes, mutações e status do dataset |
+| `modules/bobby/model.py` | modelo kNN (treino, validação e classificação) |
 | `modules/bobby/solver.py` | rotação, casamento e escolha dos três pares |
 | `bobby_calibrate.py` | assistente de primeira execução do BobbyFischer |
 | `modules/loot/models.py` | `LootPanel`, `LootCell` e `CollectResult` |

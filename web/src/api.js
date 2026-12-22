@@ -64,4 +64,6 @@ export const api = {
   bobbyDataset: () => request('/api/bobby/dataset'),
   bobbyCapture: () => request('/api/bobby/dataset/capture', { method: 'POST' }),
   bobbyMutations: () => request('/api/bobby/dataset/mutations', { method: 'POST' }),
+  bobbyModel: () => request('/api/bobby/model'),
+  bobbyTrain: () => request('/api/bobby/train', { method: 'POST' }),
 }

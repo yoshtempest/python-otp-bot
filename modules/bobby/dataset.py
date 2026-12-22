@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 import config as cfg
+from modules.bobby import model
 from modules.bobby.positions import from_config
 from modules.calibration import usable_crop
 from modules.capture.capture import ScreenCapture
@@ -30,10 +31,16 @@ def _ensure_dirs() -> None:
     MUTATIONS_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def _list_raw() -> list[Path]:
+def raw_files() -> list[Path]:
     if not RAW_DIR.is_dir():
         return []
     return sorted([p for p in RAW_DIR.iterdir() if p.suffix.lower() == ".png"])
+
+
+def mutation_files() -> list[Path]:
+    if not MUTATIONS_DIR.is_dir():
+        return []
+    return sorted([p for p in MUTATIONS_DIR.iterdir() if p.suffix.lower() == ".png"])
 
 
 def status(capture: ScreenCapture | None = None) -> dict[str, Any]:
@@ -42,10 +49,15 @@ def status(capture: ScreenCapture | None = None) -> dict[str, Any]:
     try:
         positions = from_config(cfg)
         region = positions.challenge
-        raw = _list_raw()
-        visible = False
+        raw = raw_files()
+        old_visible = False
+        old_margin: float | None = None
         score = None
         detail = "Área do desafio não calibrada."
+        model_info = model.info()
+        model_available = model_info.get("available", False)
+        model_decision: bool | None = None
+        image = None
         if region is not None:
             image = cap.grab(region)
             no_tpl = cap.load_template(cfg.BOBBY_NO_CAPTCHA_TEMPLATE)
@@ -63,7 +75,8 @@ def status(capture: ScreenCapture | None = None) -> dict[str, Any]:
                 score = {"no": no_score, "with": with_score}
                 if no_score is not None and with_score is not None:
                     margin = float(cfg.BOBBY_CAPTCHA_MATCH_MARGIN)
-                    visible = (with_score + margin) < no_score
+                    old_visible = (with_score + margin) < no_score
+                    old_margin = abs(no_score - with_score)
                     detail = f"dif sem={no_score:.2f} dif com={with_score:.2f} margem={margin:.2f}"
                 else:
                     detail = "Templates incompatíveis com a região."
@@ -73,16 +86,27 @@ def status(capture: ScreenCapture | None = None) -> dict[str, Any]:
                     detail = "Templates de captcha não encontrados."
                 else:
                     found = cap.find_template(image, tpl, cfg.BOBBY_CAPTCHA_THRESHOLD)
-                    visible = found is not None
+                    old_visible = found is not None
                     detail = "Template legado usado (no/with ausentes)."
+            model_decision = model.classify(image)
+        visible = model.resolve(model_decision, old_visible, old_margin)
+        if model_available:
+            if model_decision is None:
+                detail += " | modelo: incerto (detector antigo)"
+            else:
+                detail += f" | modelo: {'com captcha' if model_decision else 'sem captcha'}"
         return {
             "visible": visible,
+            "old_visible": old_visible,
+            "model_visible": model_decision,
             "region": list(region) if region else None,
             "count": len(raw),
+            "mutations_count": len(mutation_files()),
             "target": TARGET_COUNT,
             "ready_for_mutations": len(raw) >= TARGET_COUNT,
             "detail": detail,
             "score": score,
+            "model": model_info,
             "raw_dir": str(RAW_DIR),
             "mutations_dir": str(MUTATIONS_DIR),
         }
@@ -92,7 +116,6 @@ def status(capture: ScreenCapture | None = None) -> dict[str, Any]:
             if callable(close):
                 with contextlib.suppress(Exception):
                     close()
-
 
 def capture_crop(capture: ScreenCapture | None = None) -> dict[str, Any]:
     _ensure_dirs()
@@ -117,7 +140,7 @@ def capture_crop(capture: ScreenCapture | None = None) -> dict[str, Any]:
             i += 1
         if not cv2.imwrite(str(path), image):
             raise ValueError(f"Falha ao salvar recorte em {path}.")
-        raw = _list_raw()
+        raw = raw_files()
         result = {
             "saved": name if path.name == name else path.name,
             "path": str(path),
@@ -136,7 +159,7 @@ def capture_crop(capture: ScreenCapture | None = None) -> dict[str, Any]:
                     close()
 
 
-def _mutate(image: np.ndarray, rng: random.Random) -> list[tuple[str, np.ndarray]]:
+def mutate(image: np.ndarray, rng: random.Random) -> list[tuple[str, np.ndarray]]:
     h, w = image.shape[:2]
     out: list[tuple[str, np.ndarray]] = []
     def add(name, img):
@@ -200,7 +223,7 @@ def _mutate(image: np.ndarray, rng: random.Random) -> list[tuple[str, np.ndarray
 
 def generate_mutations(limit_per_image: int | None = None) -> dict[str, Any]:
     _ensure_dirs()
-    raws = _list_raw()
+    raws = raw_files()
     rng = random.Random(42)
     created = 0
     files: list[str] = []
@@ -208,7 +231,7 @@ def generate_mutations(limit_per_image: int | None = None) -> dict[str, Any]:
         image = cv2.imread(str(src))
         if image is None or image.size == 0:
             continue
-        muts = _mutate(image, rng)
+        muts = mutate(image, rng)
         if limit_per_image is not None:
             muts = muts[: max(1, int(limit_per_image))]
         stem = src.stem
