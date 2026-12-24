@@ -1,8 +1,9 @@
 """M├íquina de estados: combate ÔåÆ abrir loot ÔåÆ coletar ÔåÆ fechar."""
 
 from __future__ import annotationsfrom collections.abc import Callableimport config as cfgfrom modules.bot.base import BotBasefrom modules.bot.bobby_mode import BobbyModeMixinfrom modules.bot.crazy_mode import CrazyModeMixinfrom modules.bot.fulano_mode import FulanoModeMixin
-from modules.bot.gatuno_mode import GatunoModeMixinfrom modules.bot.honrado_mode import HonradoModeMixinfrom modules.bot.megazord_mode import MegazordModeMixinfrom modules.bot.mimic_mode import MimicModeMixinfrom modules.bot.states import Statefrom modules.bot.za_warudo_mode import ZaWarudoModeMixinclass StateMachineMixin(
-    CrazyModeMixin, MegazordModeMixin, MimicModeMixin, GatunoModeMixin, BobbyModeMixin, HonradoModeMixin, ZaWarudoModeMixin, FulanoModeMixin, BotBase
+from modules.bot.gatuno_mode import GatunoModeMixinfrom modules.bot.honrado_mode import HonradoModeMixinfrom modules.bot.hunter_mode import HunterModeMixin
+from modules.bot.megazord_mode import MegazordModeMixinfrom modules.bot.mimic_mode import MimicModeMixinfrom modules.bot.states import Statefrom modules.bot.za_warudo_mode import ZaWarudoModeMixinclass StateMachineMixin(
+    CrazyModeMixin, MegazordModeMixin, MimicModeMixin, GatunoModeMixin, BobbyModeMixin, HonradoModeMixin, ZaWarudoModeMixin, FulanoModeMixin, HunterModeMixin, BotBase
 ):
     """Executa um passo por ciclo e delega o trabalho para os outros mixins."""
 

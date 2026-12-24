@@ -25,6 +25,7 @@ class BotMode(str, Enum):
     MEGAZORD = "megazord"
     ZA_WARUDO = "za_warudo"
     FULANO = "fulano"
+    HUNTER = "hunter"
 
 
 @dataclass(frozen=True)
@@ -198,6 +199,20 @@ MODES: dict[BotMode, ModeConfig] = {
         track_bar_movement=False,
         show_target=False,
     ),
+    BotMode.HUNTER: ModeConfig(
+        key=BotMode.HUNTER,
+        label="Hunter x Hunter",
+        description=(
+            "Anda pela hunt com W/A/S/D enquanto não há inimigo, usa Q/E, "
+            "pressiona 3 a cada 10-20s e segue até escadas e cordas calibradas."
+        ),
+        uses_mouse=False,
+        uses_clicks=True,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+    ),
 }
 
 DEFAULT_MODE = BotMode.KEYBOARD_MOUSE
@@ -218,6 +233,8 @@ MODE_FEATURES: dict[BotMode, frozenset[str]] = {
     BotMode.MEGAZORD: frozenset({"mimic", "honrado", "gatuno", "megazord"}),
     BotMode.ZA_WARUDO: frozenset({"za_warudo"}),
     BotMode.FULANO: frozenset({"fulano"}),
+    # Anda sozinho: não combina com outros modos que controlam W/A/S/D.
+    BotMode.HUNTER: frozenset({"hunter", "gatuno", "mimic"}),
 }
 
 

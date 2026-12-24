@@ -69,6 +69,7 @@ Há dez modos:
 | **Megazord** | Reproduz o Mímico + O mais honrado; quando a gravação fica 5s sem W/A/S/D, roda o Gatuno por 10s. |
 | **Za warudo** | A cada 10-15s (aleatório) pausa os outros modos, pressiona `G`, move o mouse até o ponto salvo e clica com o botão esquerdo; fica pausado enquanto o captcha é detectado/resolvido. |
 | **Fulano** | Quando aparece um jogador ou uma mensagem no chat, pausa os outros modos e cola um print na conversa aberta do WhatsApp Web. Pode rodar junto com qualquer outro modo. |
+| **Hunter x Hunter** | Anda com W/A/S/D enquanto não há inimigo no BattleMenu, usa Q/E, pressiona 3 a cada 10-20s e vai até escadas e cordas calibradas. |
 
 Os modos são selecionáveis: clique para marcar e clique de novo para desmarcar.
 Você pode rodar mais de um ao mesmo tempo (por exemplo, O mais honrado +
@@ -340,6 +341,22 @@ plano não for o WhatsApp, nada é colado. O bot continua pausado até você ape
 F6. Com o Fulano ligado, o alerta próprio do Gatuno não é disparado. Os tempos
 ficam em `config/fulano.py`.
 
+### Modo Hunter x Hunter
+
+- **Movimento**: W, A, S ou D em intervalos de 0 a 1 s, só quando o BattleMenu
+  não está como `battle_menu_with_enemy`.
+- **Ação**: Q ou E em intervalos de 0 a 1 s, com ou sem inimigo.
+- **Tecla 3**: uma vez a cada 10 a 20 s.
+- **Escadas e cordas**: capture **Hunter: escada** e/ou **Hunter: corda** na aba
+  **Calibração** e meça a **Área do jogo (mapa)**. O bot considera o jogador no
+  centro do mapa, calcula a distância em quadrados até a escada mais próxima,
+  anda até ela e a usa com o botão direito. Se ficar bloqueado, desiste por 15 s.
+
+`HUNTER_VIEW_TILES` em `config/hunter.py` precisa ser igual ao número de quadrados
+visíveis no seu cliente (padrão 15x11). O Hunter não contorna obstáculos nem segue
+rota traçada, e não combina com modos que também andam (Gatuno, BobbyFischer,
+Mímico, Crazy e Megazord).
+
 ### Modo Za warudo
 
 A cada intervalo aleatório de **10 a 15 segundos**:
@@ -505,6 +522,7 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/crazy_mode/` | fluxo e reprodução do Crazy com regras de deslize |
 | `modules/bot/fulano_mode.py` | aviso com print no WhatsApp |
 | `modules/windows_focus.py` | busca e foco de janelas pelo título |
+| `modules/bot/hunter_mode.py` | caça: movimento, ações e navegação até escadas/cordas |
 | `modules/bot/za_warudo_mode.py` | ciclo do Za warudo: pausa os modos, tecla G, movimento e clique |
 | `modules/mimic/recorder.py` | escuta global de mouse/teclado durante a gravação |
 | `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |

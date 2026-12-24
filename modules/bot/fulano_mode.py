@@ -59,7 +59,9 @@ class FulanoModeMixin(BotBase):
 
     def _fulano_watches_players(self) -> bool:
         """O BattleMenu só indica jogadores se nenhum modo o usa para monstros."""
-        return not any(mode_config(mode).detect_death for mode in self.modes)
+        return BotMode.HUNTER not in self.active_modes and not any(
+            mode_config(mode).detect_death for mode in self.modes
+        )
 
     def _fulano_print_instructions(self) -> None:
         print(
@@ -68,7 +70,7 @@ class FulanoModeMixin(BotBase):
         )
         if not self._fulano_watches_players():
             print(
-                "[Fulano] O modo de combate usa o BattleMenu para monstros; "
+                "[Fulano] Outro modo selecionado usa o BattleMenu para monstros; "
                 "a detecção de jogador fica desligada."
             )
         elif self.death.battle_menu_ready():

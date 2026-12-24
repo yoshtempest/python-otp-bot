@@ -136,6 +136,8 @@ class Bot(
         self.za_warudo_missing_warned = False
         self._fulano_capture = None
         self._fulano_reset()
+        self._hunter_capture = None
+        self._hunter_reset()
         self._worker_threads = []
         self.on_event = None
 

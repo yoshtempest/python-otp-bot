@@ -97,6 +97,9 @@ python diagnose.py                   # diagnóstico de OCR/config
 | `modules/bot/mimic_mode/` | modo Mímico: fluxo, ciclo de gravação/reprodução e instruções |
 | `modules/bot/megazord_mode/` | Megazord: Mímico + Honrado + rajadas do Gatuno |
 | `modules/bot/crazy_mode/` | Crazy: deslizes e inversão sobre uma gravação do Mímico |
+| `modules/bot/fulano_mode.py` | Fulano: print no WhatsApp ao detectar jogador ou mensagem |
+| `modules/bot/hunter_mode.py` | Hunter x Hunter: caça e navegação até escadas/cordas |
+| `modules/mimic/reactions.py` | reações por imagem do Mímico (dados em `mimic/reactions/`) |
 | `modules/mimic/` | gravação, reprodução e armazenamento das sequências do Mímico |
 | `modules/gui/mimic.py` | controles do Mímico na janela Tk |
 | `mimic/mobile.py` | Mímico no Android via Termux + ADB (sem interface desktop) |

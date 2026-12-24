@@ -59,6 +59,8 @@ class InputMixin(BotBase):
 
         if BotMode.FULANO in self.active_modes:
             self._fulano_reset()
+        if BotMode.HUNTER in self.active_modes:
+            self._hunter_reset()
         if self._primary_mode is not None:
             if self.state is not State.COMBAT:
                 self._finish_loot()

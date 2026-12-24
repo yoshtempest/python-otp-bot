@@ -84,6 +84,18 @@ class BotModesBase(BotAttrs):
         """Mostra as instruções do Fulano no console."""
         raise NotImplementedError
 
+    def _hunter_reset(self) -> None:
+        """Recomeça os relógios do Hunter."""
+        raise NotImplementedError
+
+    def _hunter_tick(self) -> None:
+        """Executa um passo do modo Hunter x Hunter."""
+        raise NotImplementedError
+
+    def _hunter_print_instructions(self) -> None:
+        """Mostra as instruções do Hunter no console."""
+        raise NotImplementedError
+
     def _bobby_captcha_visible_now(self) -> bool:
         """Informa se o captcha do BobbyFischer está visível neste instante."""
         raise NotImplementedError

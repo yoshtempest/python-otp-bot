@@ -95,6 +95,14 @@ class BotAttrs:
     fulano_chat_baseline: np.ndarray | None
     fulano_chat_hits: int
     _fulano_capture: ScreenCapture | None
+    hunter_next_move_at: float
+    hunter_next_action_at: float
+    hunter_next_timed_at: float
+    hunter_next_scan_at: float
+    hunter_last_offset: tuple[int, int] | None
+    hunter_blocked: int
+    _hunter_templates: list[tuple[str, np.ndarray]] | None
+    _hunter_capture: ScreenCapture | None
     capture: ScreenCapture
     tracker: MouseTracker
     death: DeathDetector

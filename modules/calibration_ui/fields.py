@@ -52,6 +52,22 @@ FULANO_FIELDS: tuple[Field, ...] = (
     },
 )
 
+# Campos do Hunter: exemplos de escada/corda procurados no mapa.
+HUNTER_FIELDS: tuple[Field, ...] = (
+    {
+        "key": "HUNTER_LADDER_REGION",
+        "label": "Hunter: escada",
+        "mode": "region",
+        "template": "hunter_ladder.png",
+    },
+    {
+        "key": "HUNTER_ROPE_REGION",
+        "label": "Hunter: corda",
+        "mode": "region",
+        "template": "hunter_rope.png",
+    },
+)
+
 FIELDS: tuple[Field, ...] = (
     {"key": "GAME_VIEW_REGION", "label": "Área do jogo (mapa)", "mode": "region"},
     {"key": "PANEL_REGION", "label": "Painel de loot inteiro", "mode": "region"},
@@ -68,7 +84,7 @@ FIELDS: tuple[Field, ...] = (
     {"key": "BATTLE_MENU_NO_ENEMY", "label": "BattleMenu sem inimigo", "mode": "region", "template": "battle_menu_no_enemy.png", "use_region": "BATTLE_MENU_REGION"},
     {"key": "TARGET_BAR_REGION", "label": "Barra de vida do alvo", "mode": "region", "template": "target_bar.png"},
     {"key": "LOG_REGION", "label": "Chat / log", "mode": "region"},
-) + BOBBY_FIELDS + ZA_WARUDO_FIELDS + FULANO_FIELDS
+) + BOBBY_FIELDS + ZA_WARUDO_FIELDS + FULANO_FIELDS + HUNTER_FIELDS
 
 # Texto explicativo de cada caixa de seleção (BOOL_KEYS em modules/calibration.py).
 OPTION_LABELS: dict[str, str] = {
