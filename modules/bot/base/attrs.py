@@ -90,6 +90,8 @@ class BotAttrs:
     _thread_mode: threading.local
     za_warudo_next_at: float
     za_warudo_missing_warned: bool
+    fulano_next_check_at: float
+    fulano_player_seen_at: float
     capture: ScreenCapture
     tracker: MouseTracker
     death: DeathDetector

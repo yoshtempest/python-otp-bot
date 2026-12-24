@@ -115,6 +115,10 @@ class LifecycleMixin(BotBase):
             if self.mode_config.key is BotMode.ZA_WARUDO:
                 return
 
+        if BotMode.FULANO in self.active_modes:
+            self._fulano_print_instructions()
+            if self.mode_config.key is BotMode.FULANO:
+                return
         if self.mode_config.key.value == "honrado":
 
             print(
@@ -458,6 +462,8 @@ class LifecycleMixin(BotBase):
         elif mode is BotMode.ZA_WARUDO:
 
             self._za_warudo_tick()
+        elif mode is BotMode.FULANO:
+            self._fulano_tick()
 
     def _main_loop(self) -> None:
 

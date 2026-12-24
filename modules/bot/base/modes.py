@@ -68,6 +68,22 @@ class BotModesBase(BotAttrs):
 
 
 
+    def _gatuno_copy_screenshot_to_clipboard(self) -> bool:
+        """Copia um print da tela para a área de transferência."""
+        raise NotImplementedError
+
+    def _fulano_reset(self) -> None:
+        """Esquece as leituras anteriores do Fulano."""
+        raise NotImplementedError
+
+    def _fulano_tick(self) -> None:
+        """Executa um passo do modo Fulano."""
+        raise NotImplementedError
+
+    def _fulano_print_instructions(self) -> None:
+        """Mostra as instruções do Fulano no console."""
+        raise NotImplementedError
+
     def _bobby_captcha_visible_now(self) -> bool:
         """Informa se o captcha do BobbyFischer está visível neste instante."""
         raise NotImplementedError

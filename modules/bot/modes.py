@@ -24,6 +24,7 @@ class BotMode(str, Enum):
     CRAZY = "crazy"
     MEGAZORD = "megazord"
     ZA_WARUDO = "za_warudo"
+    FULANO = "fulano"
 
 
 @dataclass(frozen=True)
@@ -183,6 +184,20 @@ MODES: dict[BotMode, ModeConfig] = {
         track_bar_movement=False,
         show_target=False,
     ),
+    BotMode.FULANO: ModeConfig(
+        key=BotMode.FULANO,
+        label="Fulano (aviso no WhatsApp)",
+        description=(
+            "Ao detectar um jogador, pausa os outros modos e cola um print na "
+            "conversa aberta do WhatsApp Web."
+        ),
+        uses_mouse=False,
+        uses_clicks=False,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+    ),
 }
 
 DEFAULT_MODE = BotMode.KEYBOARD_MOUSE
@@ -202,6 +217,7 @@ MODE_FEATURES: dict[BotMode, frozenset[str]] = {
     BotMode.CRAZY: frozenset({"mimic", "crazy"}),
     BotMode.MEGAZORD: frozenset({"mimic", "honrado", "gatuno", "megazord"}),
     BotMode.ZA_WARUDO: frozenset({"za_warudo"}),
+    BotMode.FULANO: frozenset({"fulano"}),
 }
 
 

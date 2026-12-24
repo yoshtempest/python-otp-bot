@@ -57,6 +57,8 @@ class InputMixin(BotBase):
             self.za_warudo_missing_warned = False
             self._za_warudo_schedule_next()
 
+        if BotMode.FULANO in self.active_modes:
+            self._fulano_reset()
         if self._primary_mode is not None:
             if self.state is not State.COMBAT:
                 self._finish_loot()

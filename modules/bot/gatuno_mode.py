@@ -117,7 +117,11 @@ class GatunoModeMixin(BotBase):
         Retorna True quando o alerta foi disparado (fluxo especial executado).
         """
         # Só no modo Gatuno puro (BobbyFischer reaproveita _gatuno_tick).
-        if self.mode_config.key.value != 'gatuno':
+        # Com o Fulano ligado, quem avisa é ele.
+        if (
+            self.mode_config.key.value != 'gatuno'
+            or BotMode.FULANO in self.active_modes
+        ):
             self._gatuno_reset_enemy_alert()
             return False
 

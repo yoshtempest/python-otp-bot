@@ -68,6 +68,7 @@ Há dez modos:
 | **Crazy** | Reproduz uma gravação do Mímico com deslizes: regras "tecla gatilho → tecla extra (chance%)" e, no loop, W↔S e A↔D invertem a cada volta. |
 | **Megazord** | Reproduz o Mímico + O mais honrado; quando a gravação fica 5s sem W/A/S/D, roda o Gatuno por 10s. |
 | **Za warudo** | A cada 10-15s (aleatório) pausa os outros modos, pressiona `G`, move o mouse até o ponto salvo e clica com o botão esquerdo; fica pausado enquanto o captcha é detectado/resolvido. |
+| **Fulano** | Ao detectar um jogador, pausa os outros modos e cola um print na conversa aberta do WhatsApp Web. Pode rodar junto com qualquer outro modo. |
 
 Os modos são selecionáveis: clique para marcar e clique de novo para desmarcar.
 Você pode rodar mais de um ao mesmo tempo (por exemplo, O mais honrado +
@@ -319,6 +320,22 @@ Configuração em `config/megazord.py`: `MEGAZORD_WASD_KEYS`,
 `MEGAZORD_GATUNO_GAP_SECONDS`, `MEGAZORD_GATUNO_BURST_SECONDS` e
 `MEGAZORD_TICK_SECONDS`.
 
+### Modo Fulano
+
+Selecione **Fulano** junto com os modos que quiser vigiar. Antes de ativar:
+
+- deixe o WhatsApp Web aberto na conversa que deve receber a foto, como aba
+  ativa da janela do navegador (o título da janela precisa conter "WhatsApp");
+- calibre as duas imagens do BattleMenu e configure o jogo para que ele mostre
+  apenas jogadores. Nos modos que usam o BattleMenu para monstros (Teclado +
+  mouse e Tester), a detecção de jogador fica desligada.
+
+Quando um jogador fica visível por 2 s, o Fulano pausa tudo, copia um print,
+foca o WhatsApp, cola, envia e devolve o foco ao jogo. Se a janela em primeiro
+plano não for o WhatsApp, nada é colado. O bot continua pausado até você apertar
+F6. Com o Fulano ligado, o alerta próprio do Gatuno não é disparado. Os tempos
+ficam em `config/fulano.py`.
+
 ### Modo Za warudo
 
 A cada intervalo aleatório de **10 a 15 segundos**:
@@ -482,6 +499,8 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/mimic_mode/` | fluxo do estado Mímico, início/fim da gravação e textos |
 | `modules/bot/megazord_mode/` | fluxo do Megazord, reprodução combinada e threads do Honrado/Gatuno |
 | `modules/bot/crazy_mode/` | fluxo e reprodução do Crazy com regras de deslize |
+| `modules/bot/fulano_mode.py` | aviso com print no WhatsApp |
+| `modules/windows_focus.py` | busca e foco de janelas pelo título |
 | `modules/bot/za_warudo_mode.py` | ciclo do Za warudo: pausa os modos, tecla G, movimento e clique |
 | `modules/mimic/recorder.py` | escuta global de mouse/teclado durante a gravação |
 | `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |
