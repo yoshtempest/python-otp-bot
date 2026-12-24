@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException
 from server.api.models import (
     CrazyPayload,
     KeysPayload,
+    LoopIntervalPayload,
     MimicPayload,
     ModesPayload,
     ModePayload,
@@ -41,6 +42,13 @@ def register_bot_routes(app: FastAPI, controller: AppController) -> None:
     def set_attack_keys(payload: KeysPayload):
         try:
             return controller.set_attack_keys(payload.keys)
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.put("/api/loop-interval")
+    def set_loop_interval(payload: LoopIntervalPayload):
+        try:
+            return controller.set_loop_interval(payload.seconds)
         except ControllerError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 

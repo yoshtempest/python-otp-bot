@@ -103,6 +103,22 @@ class LayoutMixin(GuiBase):
         self.key_list = tk.Listbox(frame, height=4, exportselection=False)
         self.key_list.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(8, 0))
 
+        ttk.Label(
+            frame,
+            text="Tempo entre loops, em segundos (só no modo Apenas teclado):",
+        ).grid(row=3, column=0, sticky="w", pady=(8, 0))
+        self.loop_interval_spin = ttk.Spinbox(
+            frame,
+            from_=cfg.KEYBOARD_ONLY_LOOP_INTERVAL_MIN,
+            to=cfg.KEYBOARD_ONLY_LOOP_INTERVAL_MAX,
+            increment=1,
+            width=8,
+            textvariable=self.loop_interval,
+        )
+        self.loop_interval_spin.grid(
+            row=3, column=1, columnspan=2, sticky="w", pady=(8, 0)
+        )
+
         self._refresh_key_list()
 
     def _build_capture_points(self, parent: ttk.Frame) -> None:

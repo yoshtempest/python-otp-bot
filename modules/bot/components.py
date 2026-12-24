@@ -6,6 +6,7 @@ import pyautogui
 
 import config as cfg
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 from modules.capture.capture import ScreenCapture
 from modules.combat import CombatController
 from modules.death.detector import DeathDetector
@@ -116,6 +117,10 @@ class ComponentBuilderMixin(BotBase):
         # ``press_once`` já bloqueia até enviar todas as teclas; aqui o intervalo
         # é só a pausa depois do lote (padrão: 1s em ATTACK_INTERVAL).
         interval = cfg.ATTACK_INTERVAL
+        gap_range = None
+        if self.mode_config.key is BotMode.KEYBOARD_ONLY:
+            interval = self.loop_interval
+            gap_range = (cfg.KEYBOARD_ONLY_KEY_GAP_MIN, cfg.KEYBOARD_ONLY_KEY_GAP_MAX)
         return CombatController(
             keys,
             interval,
@@ -127,6 +132,9 @@ class ComponentBuilderMixin(BotBase):
             escape_before_attack=cfg.ESCAPE_BEFORE_ATTACK,
             escape_callback=self.press_escape_safely,
             keys_callback=self.resolve_attack_keys,
+            gap_range=gap_range,
+            is_active=self._is_active,
+            is_blocked=lambda: self._mode_gate_blocked(self._get_thread_mode()),
         )
 
     def _build_collector(self) -> LootCollector:

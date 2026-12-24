@@ -8,7 +8,7 @@ import threading
 from typing import Any
 
 import config as cfg
-from modules.attack_keys import normalize_keys
+from modules.attack_keys import default_loop_interval, normalize_keys
 from modules.bot.modes import DEFAULT_MODE, BotMode, ModeConfig, available_modes
 from modules.mimic.storage import list_recordings
 from modules.music import MUSIC
@@ -44,6 +44,7 @@ class AppController(
         self.modes: list[ModeConfig] = available_modes()
         self.selected_modes: list[BotMode] = [DEFAULT_MODE]
         self.attack_keys: list[str] = normalize_keys(cfg.ATTACK_KEYS)
+        self.loop_interval: float = default_loop_interval()
         self.capture_points: list[tuple[int, int]] = self._load_capture_points()
         self.mimic_action: str = str(cfg.MIMIC_DEFAULT_ACTION)
         self.mimic_loop: bool = bool(cfg.MIMIC_LOOP)

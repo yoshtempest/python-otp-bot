@@ -86,6 +86,7 @@ class KeysMixin(GuiBase):
             self.add_key_button,
             self.remove_key_button,
             self.key_list,
+            self.loop_interval_spin,
         ):
             widget.configure(state=state)
         self._keys_widgets_state = state

@@ -10,6 +10,7 @@ import sys
 import threading
 
 import config as cfg
+from modules.attack_keys import default_loop_interval, parse_loop_interval
 from modules.dpi import make_dpi_aware
 
 # Antes de qualquer módulo que importe pyautogui/pynput. Sem isso o pyautogui
@@ -62,6 +63,7 @@ class Bot(
         mimic_loop: bool = cfg.MIMIC_LOOP,
         crazy_rules: list[dict] | None = None,
         modes: tuple[BotMode | str, ...] | list[BotMode | str] | None = None,
+        loop_interval: float | None = None,
     ) -> None:
         """Monta o bot com um ou mais modos e cria seus componentes."""
         self.running = threading.Event()
@@ -82,6 +84,11 @@ class Bot(
 
         self.attack_keys = (
             tuple(attack_keys) if attack_keys is not None else tuple(cfg.ATTACK_KEYS)
+        )
+        self.loop_interval = (
+            default_loop_interval()
+            if loop_interval is None
+            else parse_loop_interval(loop_interval)
         )
         self.capture_points = (
             tuple((int(x), int(y)) for x, y in capture_points)

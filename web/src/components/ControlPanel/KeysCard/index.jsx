@@ -1,12 +1,56 @@
 import { useState } from 'react'
-import { Keyboard, Plus, Trash2 } from 'lucide-react'
+import { Check, Keyboard, Plus, Trash2 } from 'lucide-react'
 import { Spinner } from '../../Spinner'
 import styles from '../styles.module.css'
 
-export default function KeysCard({ state, busy, onAddKeys, onRemoveKey }) {
+function LoopIntervalForm({ interval, running, busy, onSave }) {
+  const [draft, setDraft] = useState(String(interval.seconds))
+  const disabled = running || busy === 'interval'
+  const changed = draft !== '' && Number(draft) !== interval.seconds
+
+  const submit = (event) => {
+    event.preventDefault()
+    if (changed) onSave(Number(draft))
+  }
+
+  return (
+    <>
+      <label className={styles.intervalLabel} htmlFor="loop-interval">
+        Tempo entre loops (segundos)
+      </label>
+      <form className={styles.inlineForm} onSubmit={submit}>
+        <input
+          id="loop-interval"
+          type="number"
+          min={interval.min}
+          max={interval.max}
+          step="any"
+          required
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          disabled={disabled}
+        />
+        <button
+          type="submit"
+          className="button button--secondary"
+          disabled={disabled || !changed}
+        >
+          {busy === 'interval' ? <Spinner /> : <Check size={16} />}
+          Salvar
+        </button>
+      </form>
+      <p className="card__footnote">
+        Em uso: {interval.seconds}s. Entre uma tecla e outra, a pausa é sorteada de 1 a 2s.
+      </p>
+    </>
+  )
+}
+
+export default function KeysCard({ state, busy, onAddKeys, onRemoveKey, onSetLoopInterval }) {
   const [draft, setDraft] = useState('')
   const running = state.status.running
   const keys = state.attack_keys
+  const keyboardOnly = (state.selected_modes ?? [state.selected_mode]).includes('keyboard_only')
 
   const submit = async (event) => {
     event.preventDefault()
@@ -76,6 +120,15 @@ export default function KeysCard({ state, busy, onAddKeys, onRemoveKey }) {
         Separe por espaço, vírgula ou +. Nomes como <code>space</code>,{' '}
         <code>enter</code> e <code>f1</code> também funcionam.
       </p>
+
+      {keyboardOnly && (
+        <LoopIntervalForm
+          interval={state.loop_interval}
+          running={running}
+          busy={busy}
+          onSave={onSetLoopInterval}
+        />
+      )}
     </section>
   )
 }

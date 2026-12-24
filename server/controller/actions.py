@@ -7,7 +7,7 @@ from typing import Any
 
 import config as cfg
 from bot import Bot
-from modules.attack_keys import normalize_keys
+from modules.attack_keys import normalize_keys, parse_loop_interval
 from modules.bot.modes import BotMode, mode_config, normalize_modes
 from modules.calibration import apply_to_config
 from modules.profile import PROFILE
@@ -39,6 +39,16 @@ class ActionsMixin(ControllerHost):
             self.attack_keys = normalized
         return self.state_payload()
 
+    def set_loop_interval(self, seconds: float) -> dict[str, Any]:
+        """Define o tempo entre loops do modo Apenas teclado."""
+        try:
+            value = parse_loop_interval(seconds)
+        except ValueError as exc:
+            raise ControllerError(str(exc)) from exc
+        with self._lock:
+            self._ensure_stopped("Não dá para editar o tempo entre loops com o bot em execução.")
+            self.loop_interval = value
+        return self.state_payload()
 
     def start(self) -> dict[str, Any]:
         with self._lock:
@@ -57,6 +67,7 @@ class ActionsMixin(ControllerHost):
             bot = Bot(
                 modes=modes,
                 attack_keys=tuple(self.attack_keys),
+                loop_interval=self.loop_interval,
                 capture_points=tuple(self.capture_points),
                 mimic_action=mimic["action"] if mimic else self.mimic_action,
                 mimic_recording=mimic["recording"] if mimic else self.mimic_recording,

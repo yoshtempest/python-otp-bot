@@ -27,6 +27,11 @@ class StateMixin(ControllerHost):
                 "selected_mode": (primary_mode(self.selected_modes) or self.selected_modes[0]).value,
                 "selected_modes": [mode.value for mode in self.selected_modes],
                 "attack_keys": list(self.attack_keys),
+                "loop_interval": {
+                    "seconds": self.loop_interval,
+                    "min": cfg.KEYBOARD_ONLY_LOOP_INTERVAL_MIN,
+                    "max": cfg.KEYBOARD_ONLY_LOOP_INTERVAL_MAX,
+                },
                 "capture_points": [list(point) for point in self.capture_points],
                 "capture_points_max": int(cfg.CAPTURE_POINTS_MAX),
                 "capture_points_file": str(cfg.CAPTURE_POINTS_FILE),

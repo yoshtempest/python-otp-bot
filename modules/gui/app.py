@@ -8,6 +8,7 @@ from modules.dpi import make_dpi_aware
 make_dpi_aware()
 
 import config as cfg
+from modules.attack_keys import default_loop_interval
 from modules.gui.base import GuiBase
 from modules.gui.capture_points import CapturePointsMixin
 from modules.gui.crazy import CrazyMixin
@@ -48,6 +49,7 @@ class BotApp(
         self.overlay = None
         self.mode_buttons = []
         self.attack_keys = list(cfg.ATTACK_KEYS)
+        self.loop_interval = tk.StringVar(value=f"{default_loop_interval():g}")
         self._keys_widgets_state = None
         self.capture_points = []
         self._capture_widgets_state = None

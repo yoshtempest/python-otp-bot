@@ -133,7 +133,7 @@ Rotas principais (FastAPI, `server/api.py`):
 | Método/rota | Uso |
 | --- | --- |
 | `GET /api/state` | retrato completo (modos, teclas, pontos, status, resumo) |
-| `PUT /api/mode` / `PUT /api/attack-keys` | escolhas da próxima execução |
+| `PUT /api/mode` / `PUT /api/attack-keys` / `PUT /api/loop-interval` | escolhas da próxima execução |
 | `POST /api/bot/start` | cria a thread já **pausada** |
 | `POST /api/bot/toggle` | equivalente a F6 (ativar/pausar) |
 | `POST /api/bot/stop` | encerra a thread e esconde o overlay |

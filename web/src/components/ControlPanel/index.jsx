@@ -15,6 +15,7 @@ export default function ControlPanel({
   onToggleMode,
   onAddKeys,
   onRemoveKey,
+  onSetLoopInterval,
   onSetMimic,
   onDeleteMimicRecording,
   onSetCrazyRules,
@@ -60,6 +61,7 @@ export default function ControlPanel({
           busy={busy}
           onAddKeys={onAddKeys}
           onRemoveKey={onRemoveKey}
+          onSetLoopInterval={onSetLoopInterval}
         />
         <PointsCard
           state={state}

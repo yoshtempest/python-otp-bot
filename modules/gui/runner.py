@@ -7,6 +7,7 @@ import threading
 
 import config as cfg
 from bot import Bot
+from modules.attack_keys import parse_loop_interval
 from modules.bot.modes import BotMode, mode_config, normalize_modes
 from modules.calibration import apply_to_config
 from modules.gui.base import GuiBase
@@ -49,11 +50,20 @@ class RunnerMixin(GuiBase):
         if modes is None:
             return
 
+        loop_interval = None
+        if BotMode.KEYBOARD_ONLY in modes:
+            try:
+                loop_interval = parse_loop_interval(self.loop_interval.get())
+            except ValueError as exc:
+                messagebox.showerror("Tempo entre loops", str(exc))
+                return
+
         # Relê a calibração salva (o assistente do Bobby grava em outro processo).
         apply_to_config(cfg)
         self.bot = Bot(
             modes=modes,
             attack_keys=tuple(self.attack_keys),
+            loop_interval=loop_interval,
             capture_points=tuple(self.capture_points),
             mimic_action=self.mimic_action.get(),
             mimic_recording=self.mimic_recording.get() or None,

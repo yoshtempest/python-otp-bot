@@ -40,6 +40,8 @@ class GuiBase:
     fullscreen: bool
 
     attack_keys: list[str]
+    loop_interval: tk.StringVar
+    loop_interval_spin: ttk.Spinbox
     key_entry: tk.Entry
     key_list: tk.Listbox
     add_key_button: ttk.Button

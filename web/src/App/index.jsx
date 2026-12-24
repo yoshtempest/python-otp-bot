@@ -64,6 +64,7 @@ export default function App() {
             onToggleMode={actions.toggleMode}
             onAddKeys={actions.addKeys}
             onRemoveKey={actions.removeKey}
+            onSetLoopInterval={actions.setLoopInterval}
             onSetMimic={actions.setMimic}
             onDeleteMimicRecording={actions.deleteMimicRecording}
             onSetCrazyRules={actions.setCrazyRules}

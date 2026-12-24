@@ -17,6 +17,10 @@ class KeysPayload(BaseModel):
     keys: list[str] = Field(default_factory=list)
 
 
+class LoopIntervalPayload(BaseModel):
+    seconds: float
+
+
 class MimicPayload(BaseModel):
     action: str = "record"
     recording: str | None = None

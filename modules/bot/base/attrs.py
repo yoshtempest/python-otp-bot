@@ -35,6 +35,7 @@ class BotAttrs:
     _worker_threads: list[threading.Thread]
     mode_config: ModeConfig
     attack_keys: tuple[str, ...]
+    loop_interval: float
     capture_points: tuple[tuple[int, int], ...]
     honrado_index: int
     honrado_order: list[int]

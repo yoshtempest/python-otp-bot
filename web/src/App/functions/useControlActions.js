@@ -26,6 +26,11 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     run('keys', () => api.setAttackKeys(state.attack_keys.filter((item) => item !== key)), null)
   }, [run, state])
 
+  const setLoopInterval = useCallback((seconds) => {
+    if (!state || state.status.running) return
+    run('interval', () => api.setLoopInterval(seconds), 'Tempo entre loops atualizado.')
+  }, [run, state])
+
   const setMimic = useCallback((action, recording, loop) => {
     if (!state || state.status.running) return
     run('mimic', () => api.setMimic(action, recording, loop))
@@ -99,5 +104,5 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     run('music', api.clearMusic, 'Música de fundo removida.')
   }, [run])
 
-  return { toggleMode, addKeys, removeKey, setMimic, deleteMimicRecording, setCrazyRules, pickPoint, removePoint, start, stop, toggle, updateNickname, updateAvatar, pickMusic, clearMusic }
+  return { toggleMode, addKeys, removeKey, setLoopInterval, setMimic, deleteMimicRecording, setCrazyRules, pickPoint, removePoint, start, stop, toggle, updateNickname, updateAvatar, pickMusic, clearMusic }
 }

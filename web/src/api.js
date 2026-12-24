@@ -51,6 +51,8 @@ export const api = {
   setMode: (mode) => request('/api/mode', json('PUT', { mode })),
   setModes: (modes) => request('/api/modes', json('PUT', { modes })),
   setAttackKeys: (keys) => request('/api/attack-keys', json('PUT', { keys })),
+  setLoopInterval: (seconds) =>
+    request('/api/loop-interval', json('PUT', { seconds })),
   setMimic: (action, recording, loop) =>
     request('/api/mimic', json('PUT', { action, recording, loop })),
   deleteMimicRecording: (name) =>

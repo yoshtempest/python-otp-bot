@@ -59,7 +59,7 @@ Há dez modos:
 | Modo | O que faz |
 | --- | --- |
 | **Teclado + mouse (atual)** | U/I/O/P em lote (1s de pausa), detecta morte, clica direito nos 3 locais salvos até abrir o painel, coleta e fecha. |
-| **Apenas teclado** | Só U/I/O/P em lote (1s de pausa). Não envia cliques e não mexe com loot. |
+| **Apenas teclado** | Só U/I/O/P, uma por vez, com pausa aleatória de 1 a 2s entre as teclas e tempo entre loops definido na interface. Não envia cliques e não mexe com loot. |
 | **Tester (marcar alvo)** | U/I/O/P em lote (1s de pausa), sem loot, com marcador visual no inimigo: azul ao selecionar e vermelho ao abater. |
 | **O mais honrado** | Percorre os pontos salvos pressionando apenas `Z`, com intervalos irregulares (±50ms), clique variando até 10px, trajeto de mouse não linear e ordem dos pontos sorteada a cada rodada. |
 | **Gatuno** | A cada 0,5-1s pressiona Ctrl+S, Ctrl+A, Ctrl+W ou Ctrl+D, depois E (até 50ms) e mais 2 a 5 E (aleatório) com 0-100ms entre cada. Somente teclado. |
@@ -390,6 +390,14 @@ biblioteca `keyboard`, como `space`, `enter` e `f1`, também funcionam.
 
 As teclas escolhidas valem para a próxima execução iniciada pela janela; o
 terminal (`python bot.py`) continua usando `ATTACK_KEYS` do `config.py`.
+
+No modo **Apenas teclado**, o campo **Tempo entre loops** define quantos segundos
+(de 1 a 3600; padrão 1) o bot espera entre a última tecla de um loop e o início
+do próximo. Entre uma tecla e outra a pausa é sempre sorteada de 1 a 2s, inclusive
+depois do ESC que abre cada loop (`ESCAPE_BEFORE_ATTACK`). Na interface React,
+clique em **Salvar** com o bot parado; na Tk, o valor é lido ao clicar em
+**Iniciar**. Como as teclas, o valor volta ao padrão ao reabrir a interface.
+A rota é `PUT /api/loop-interval` (`{"seconds": 5}`).
 
 Quando o BattleMenu estiver igual a `battle_menu_no_enemy.png`, o bot usa
 somente `o`, `u` e `a` (limitados às teclas permitidas na interface). Se o

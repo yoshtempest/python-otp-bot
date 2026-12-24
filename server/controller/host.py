@@ -23,6 +23,7 @@ class ControllerHost:
     selected_modes: list[Any]
     modes: list[Any]
     attack_keys: list[str]
+    loop_interval: float
     capture_points: list[tuple[int, int]]
     mimic_action: str
     mimic_recording: str | None

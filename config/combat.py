@@ -8,6 +8,13 @@ ATTACK_KEYS = ("u", "i", "o", "p")
 ATTACK_KEYS_NO_ENEMY = ("o", "u")
 
 ATTACK_INTERVAL = 1.0        # pausa após pressionar todas as teclas do ciclo
+# Modo Apenas teclado: pausa sorteada entre uma tecla e outra e limites do tempo
+# entre loops escolhido na interface (o padrão é ATTACK_INTERVAL).
+KEYBOARD_ONLY_KEY_GAP_MIN = 1.0
+KEYBOARD_ONLY_KEY_GAP_MAX = 2.0
+KEYBOARD_ONLY_LOOP_INTERVAL_MIN = 1.0
+KEYBOARD_ONLY_LOOP_INTERVAL_MAX = 3600.0
+
 KEY_HOLD_SECONDS = 0.05      # usado apenas no modo simultâneo
 ATTACK_SEQUENTIAL = True     # keyboard.send() (aperta e solta) uma por vez
 KEY_GAP_SECONDS = 0.05       # pausa entre as teclas no modo sequencial
