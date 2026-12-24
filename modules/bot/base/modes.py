@@ -68,4 +68,40 @@ class BotModesBase(BotAttrs):
 
 
 
+    def _bobby_captcha_visible_now(self) -> bool:
+        """Informa se o captcha do BobbyFischer está visível neste instante."""
+        raise NotImplementedError
+
+    def _mimic_print_instructions(self) -> None:
+        """Mostra as instruções do modo Mímico no console."""
+        raise NotImplementedError
+
+    def _mimic_stop(self) -> None:
+        """Encerra gravação/reprodução e libera recursos do modo Mímico."""
+        raise NotImplementedError
+
+    def _crazy_stop(self) -> None:
+        """Encerra a reprodução e libera recursos do modo Crazy."""
+        raise NotImplementedError
+
+    def _megazord_print_instructions(self) -> None:
+        """Mostra as instruções do modo Megazord no console."""
+        raise NotImplementedError
+
+    def _megazord_start_workers(self) -> None:
+        """Sobe as threads auxiliares do Megazord."""
+        raise NotImplementedError
+
+    def _megazord_stop_workers(self) -> None:
+        """Encerra as threads auxiliares do Megazord."""
+        raise NotImplementedError
+
+    def _megazord_on_event(self, event: dict[str, object]) -> None:
+        """Recebe eventos da reprodução do Mímico no Megazord."""
+        raise NotImplementedError
+
+    def _megazord_stop(self) -> None:
+        """Encerra o Mímico e todas as threads auxiliares do Megazord."""
+        raise NotImplementedError
+
     #fluxo do loot

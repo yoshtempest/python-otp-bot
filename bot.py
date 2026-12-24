@@ -34,9 +34,10 @@ from modules.bot.states import State
 
 # O console do Windows pode estar em cp1252 e quebrar ao imprimir textos com
 # acentos/símbolos dos modos. UTF-8 com substituição evita derrubar o bot.
-if hasattr(sys.stdout, "reconfigure"):
+_reconfigure = getattr(sys.stdout, "reconfigure", None)
+if callable(_reconfigure):
     try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        _reconfigure(encoding="utf-8", errors="replace")
     except (OSError, ValueError):
         pass
 

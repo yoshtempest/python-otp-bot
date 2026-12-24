@@ -16,6 +16,9 @@ class BotInputBase(BotAttrs):
     def _pause(self) -> None:
         raise NotImplementedError
 
+    def _needs_mouse(self) -> bool:
+        raise NotImplementedError
+
     def click(self, point: Point, button: str) -> None:
         raise NotImplementedError
 

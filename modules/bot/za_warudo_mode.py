@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 import time
+from typing import TYPE_CHECKING
 
 import keyboard as keyboard_lib
 from pynput import mouse as pynput_mouse
@@ -16,6 +17,11 @@ from modules.sounds import SOUNDS
 
 class ZaWarudoModeMixin(BotBase):
     """Executa o ciclo do Za warudo em intervalos aleatórios de 10-15s."""
+
+    if TYPE_CHECKING:
+        # Implementado por BobbyModeMixin em tempo de execução; declarado aqui
+        # para o verificador de tipos enxergar a chamada entre mixins.
+        def _bobby_captcha_visible_now(self) -> bool: ...
 
     def _za_warudo_target(self) -> tuple[int, int] | None:
         value = getattr(cfg, "ZA_WARUDO_POINT", None)
