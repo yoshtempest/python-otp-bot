@@ -15,6 +15,7 @@ from modules.bot.modes import BotMode, mode_config
 from modules.bot.states import State
 from modules.capture.capture import Point
 from modules.profile import PROFILE
+from modules.sounds import SOUNDS
 
 
 class InputMixin(BotBase):
@@ -24,6 +25,7 @@ class InputMixin(BotBase):
         """Liga ou pausa o bot (tecla F6)."""
         if self.running.is_set():
             self._pause()
+            SOUNDS.play_bot_off()
             print("\nBOT DESATIVADO")
             return
 
@@ -43,6 +45,7 @@ class InputMixin(BotBase):
         if BotMode.BOBBY_FISCHER in self.active_modes:
             self.bobby_next_detect_at = 0.0
             self.bobby_template_warned = False
+            self._stop_captcha_audio()
         if BotMode.MIMIC in self.active_modes:
             self._mimic_started = False
         if BotMode.CRAZY in self.active_modes:
@@ -64,6 +67,7 @@ class InputMixin(BotBase):
             self.tracker.set_enabled(True)
         self.running.set()
         PROFILE.tick(True)
+        SOUNDS.play_bot_on()
         self.combat.resume()
         print("\nBOT ATIVADO")
 
@@ -75,6 +79,7 @@ class InputMixin(BotBase):
         """Pausa o bot e avisa o usuário no log."""
         self.running.clear()
         PROFILE.tick(False)
+        self._stop_captcha_audio()
         with self._gate:
             self._exclusive_mode = None
             self._captcha_active = False
@@ -248,6 +253,34 @@ class InputMixin(BotBase):
             self._captcha_active = False
             self._captcha_pending = False
             self._gate.notify_all()
+
+    def _start_captcha_audio(self) -> None:
+        """Toca o tema do captcha e marca o início da tentativa."""
+        if self._bobby_captcha_music:
+            return
+        self._bobby_captcha_music = True
+        self._bobby_captcha_started_at = time.monotonic()
+        self._bobby_captcha_failure_sounded = False
+        SOUNDS.start_captcha_theme()
+
+    def _stop_captcha_audio(self) -> None:
+        """Interrompe o tema do captcha e limpa o estado da tentativa."""
+        was_playing = self._bobby_captcha_music
+        self._bobby_captcha_music = False
+        self._bobby_captcha_started_at = 0.0
+        self._bobby_captcha_failure_sounded = False
+        if was_playing:
+            SOUNDS.stop_captcha_theme()
+
+    def _note_captcha_failure(self) -> None:
+        """Toca 'Gomen Yamanai' após 20s sem resolver o mesmo captcha."""
+        if not self._bobby_captcha_music or self._bobby_captcha_failure_sounded:
+            return
+        threshold = max(0.0, float(cfg.SOUND_CAPTCHA_FAILURE_SECONDS))
+        if time.monotonic() - self._bobby_captcha_started_at < threshold:
+            return
+        self._bobby_captcha_failure_sounded = True
+        SOUNDS.play_captcha_failed()
 
     def _can_work(self) -> bool:
         """Indica se o bot está ativo e se o modo da thread pode agir."""

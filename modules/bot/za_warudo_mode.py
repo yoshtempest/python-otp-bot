@@ -11,6 +11,7 @@ from pynput import mouse as pynput_mouse
 import config as cfg
 from modules.bot.base import BotBase
 from modules.bot.modes import BotMode
+from modules.sounds import SOUNDS
 
 
 class ZaWarudoModeMixin(BotBase):
@@ -110,6 +111,7 @@ class ZaWarudoModeMixin(BotBase):
             print("[Za warudo] Captcha visível; ciclo adiado para não interromper a resolução.")
             return False
 
+        SOUNDS.play_za_warudo()
         print(
             f"[Za warudo] Pausando os outros modos: tecla "
             f"'{cfg.ZA_WARUDO_KEY}' e clique esquerdo em {target}."

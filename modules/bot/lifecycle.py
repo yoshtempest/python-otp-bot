@@ -14,6 +14,7 @@ from modules.bot.base import BotBase
 from modules.bot.modes import PRIMARY_MODES, BotMode, mode_config
 from modules.bot.states import State
 from modules.profile import PROFILE
+from modules.sounds import SOUNDS
 
 
 class LifecycleMixin(BotBase):
@@ -43,6 +44,10 @@ class LifecycleMixin(BotBase):
             self.running.clear()
 
             PROFILE.tick(False)
+
+            self._stop_captcha_audio()
+
+            SOUNDS.stop_all()
 
             self.shutdown.set()
 

@@ -52,6 +52,9 @@ class BotAttrs:
     bobby_no_captcha_template_warned: bool
     bobby_with_captcha_template: np.ndarray | None
     bobby_with_captcha_template_warned: bool
+    _bobby_captcha_music: bool
+    _bobby_captcha_started_at: float
+    _bobby_captcha_failure_sounded: bool
     mimic_action: str
     mimic_recording: str | None
     mimic_loop: bool

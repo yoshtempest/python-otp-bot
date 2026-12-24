@@ -339,6 +339,24 @@ Rotas da API: `GET /api/profile`, `PUT /api/profile/nickname`,
 `PUT /api/profile/avatar` e `GET /api/profile/avatar`. A lógica de XP e
 persistência fica em `modules/profile.py`.
 
+### Efeitos sonoros
+
+O bot dispara os arquivos de `assets/sounds/` nos seguintes eventos:
+
+- **`botOn.mp3`**: ao ligar o bot com F6 (ou o botão Ativar).
+- **`botOff.mp3`**: ao desligar o bot com F6 (ou o botão Pausar).
+- **`zaWarudo.mp3`**: quando o Za warudo assume a ação e pausa os outros modos.
+- **`L-Theme.m4a`**: em loop quando o BobbyFischer detecta o captcha; para
+  quando o captcha é resolvido (ou o bot é pausado/encerrado).
+- **`gomenAmanai.mp3`**: uma vez por captcha se o bot passar 20s ou mais
+  tentando resolvê-lo sem conseguir.
+
+Os sons são controlados por `modules/sounds.py` e configurados em
+`config/sounds.py` (`SOUNDS_ENABLED`, `SOUNDS_VOLUME` e
+`SOUND_CAPTCHA_FAILURE_SECONDS`). No Windows, os MP3 tocam pelo MCI e o tema do
+captcha usa um processo PowerShell/WPF em loop (`modules/sound_loop.ps1`) para
+poder ser interrompido no meio.
+
 ### Teclas de ataque na interface
 
 Na seção **Teclas de ataque** da janela, digite uma ou mais teclas separadas
@@ -472,6 +490,9 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/capture/capture.py` | composição fina do `ScreenCapture` |
 | `modules/ui/target_overlay.py` | marcador visual do alvo no modo tester |
 | `modules/profile.py` | perfil do usuário: apelido, avatar, XP por segundo ativo e níveis |
+| `modules/sounds.py` | efeitos sonoros: MCI para MP3 e tema do captcha em loop controlável |
+| `modules/sound_loop.ps1` | reprodutor WPF em loop usado para o tema do captcha |
+| `config/sounds.py` | caminhos dos sons, volume, ativação e limite de 20s do captcha |
 | `server/controller/profile.py` | ações de perfil no controlador e publicação do estado |
 | `server/api/routes_profile.py` | rotas REST de perfil, apelido e avatar |
 | `web/src/App/ProfileBar/` | barra de perfil sempre visível abaixo do cabeçalho |

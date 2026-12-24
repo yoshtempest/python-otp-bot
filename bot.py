@@ -103,6 +103,9 @@ class Bot(
         self.bobby_no_captcha_template_warned = False
         self.bobby_with_captcha_template = None
         self.bobby_with_captcha_template_warned = False
+        self._bobby_captcha_music = False
+        self._bobby_captcha_started_at = 0.0
+        self._bobby_captcha_failure_sounded = False
         self.mimic_action = str(mimic_action)
         self.mimic_recording = mimic_recording
         self.mimic_loop = bool(mimic_loop)

@@ -55,6 +55,15 @@ class BotInputBase(BotAttrs):
     def _end_captcha(self) -> None:
         raise NotImplementedError
 
+    def _start_captcha_audio(self) -> None:
+        raise NotImplementedError
+
+    def _stop_captcha_audio(self) -> None:
+        raise NotImplementedError
+
+    def _note_captcha_failure(self) -> None:
+        raise NotImplementedError
+
     def _set_thread_mode(self, mode: BotMode | None) -> None:
         raise NotImplementedError
 

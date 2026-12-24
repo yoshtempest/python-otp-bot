@@ -45,18 +45,23 @@ class BobbyModeMixin(_BobbySolveMixin):
                     )
                     self.bobby_next_detect_at = time.monotonic() + cfg.BOBBY_RETRY_INTERVAL
                     return
+                self._start_captcha_audio()
                 try:
                     solved = self._bobby_solve(positions)
                 finally:
                     self._end_captcha()
                 if solved:
+                    self._stop_captcha_audio()
                     print("[BobbyFischer] Captcha resolvido; retomando os outros modos.")
                     self.gatuno_next_combo_at = time.monotonic()
                     self.bobby_next_detect_at = time.monotonic() + cfg.BOBBY_AFTER_SOLVE_DELAY
                 else:
+                    self._note_captcha_failure()
                     print(f"[BobbyFischer] Não consegui parear as imagens; tentando de novo em {cfg.BOBBY_RETRY_INTERVAL:g}s.")
                     self.bobby_next_detect_at = time.monotonic() + cfg.BOBBY_RETRY_INTERVAL
                 return
+            if self._bobby_captcha_music:
+                self._stop_captcha_audio()
         # O Gatuno do BobbyFischer respeita a pausa pedida por outro modo.
         if not self._can_work():
             return
