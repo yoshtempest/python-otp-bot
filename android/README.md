@@ -72,6 +72,10 @@ mesmo assim, é porque ele foi projetado para desconfiar de apps fora da loja.
 
 1. **Acessibilidade**: Configurações → Acessibilidade → Mímico OTP → ativar.
    É o que permite observar toques e injetar gestos.
+   No Android 13+, um APK instalado fora da loja pode mostrar "Configuração
+   restrita". O app exibe um tutorial com atalhos: tente ativar a acessibilidade
+   uma vez, abra as informações do app, toque em **⋮ → Permitir configurações
+   restritas** e ative de novo.
 2. **Sobreposição** (`SYSTEM_ALERT_WINDOW`): necessária para os controles
    flutuantes sobre o jogo.
 3. **Notificações** (Android 13+): mostra o aviso do serviço flutuante.

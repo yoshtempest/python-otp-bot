@@ -130,6 +130,24 @@ fun MimicScreen() {
                 )
             }
 
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !accessibility) {
+                item {
+                    RestrictedSettingsCard(
+                        onAccessibility = {
+                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        },
+                        onAppInfo = {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:${context.packageName}"),
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+
             item {
                 CompatibilityCard(
                     shellMode = shellMode,
@@ -272,6 +290,66 @@ private fun PermissionsCard(
                 granted = notificationsGranted,
                 actionLabel = "Pedir",
                 onAction = onNotifications,
+            )
+        }
+    }
+}
+
+/**
+ * Passo a passo das "configurações restritas" (Android 13+).
+ *
+ * O sistema bloqueia a acessibilidade de APKs instalados fora da loja e não
+ * permite que o próprio app libere isso; só dá para abrir as telas certas.
+ */
+@Composable
+private fun RestrictedSettingsCard(
+    onAccessibility: () -> Unit,
+    onAppInfo: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                "Acessibilidade bloqueada? Permita configurações restritas",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                "No Android 13 ou superior, apps instalados por APK precisam desta liberação uma vez.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "1. Abra a acessibilidade e tente ativar o Mímico OTP. Se aparecer " +
+                    "\"Configuração restrita\", feche o aviso. Sem essa tentativa, a opção " +
+                    "do passo 3 não aparece.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            OutlinedButton(onClick = onAccessibility) {
+                Text("Abrir acessibilidade")
+            }
+            Text(
+                "2. Abra as informações do app.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            OutlinedButton(onClick = onAppInfo) {
+                Text("Abrir informações do app")
+            }
+            Text(
+                "3. Toque no menu ⋮ (canto superior direito) e em \"Permitir " +
+                    "configurações restritas\". Confirme com a senha ou digital.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                "4. Volte à acessibilidade e ative o Mímico OTP. Este tutorial some " +
+                    "quando o serviço conectar.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                "O nome e o lugar da opção podem variar conforme a marca do aparelho.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
