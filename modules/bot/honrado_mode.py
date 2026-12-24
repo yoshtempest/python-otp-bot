@@ -58,6 +58,8 @@ class HonradoModeMixin(BotBase):
         """Pressiona só Z e visita todos os pontos em ordem sorteada por rodada."""
         if BotMode.HONRADO not in self.active_modes and BotMode.MEGAZORD not in self.active_modes:
             return
+        if not self._can_work():
+            return
 
         self._honrado_press_key_if_due()
 
@@ -98,6 +100,8 @@ class HonradoModeMixin(BotBase):
 
     def _honrado_press_key_if_due(self) -> None:
         """Pressiona apenas Z, em intervalos irregulares."""
+        if not self._can_work():
+            return
         if time.monotonic() < self.honrado_next_key_at:
             return
         keyboard_lib.send(cfg.HONRADO_KEY)
@@ -189,11 +193,15 @@ class HonradoModeMixin(BotBase):
         delay = self._honrado_delay(cfg.HONRADO_AFTER_MOVE_DELAY)
         if delay > 0:
             time.sleep(delay)
+        if not self._can_work():
+            return
 
         keyboard_lib.send(cfg.HONRADO_KEY)
         delay = self._honrado_delay(cfg.HONRADO_AFTER_KEY_DELAY)
         if delay > 0:
             time.sleep(delay)
+        if not self._can_work():
+            return
 
         button = pynput_mouse.Button.left
         if cfg.CAPTURE_MOUSE_CLICK_BUTTON == "right":

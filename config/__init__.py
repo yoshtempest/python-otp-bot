@@ -10,5 +10,6 @@ from config.loot import *
 from config.megazord import *
 from config.mimic import *
 from config.paths import *
+from config.za_warudo import *
 
 apply_saved_calibration()

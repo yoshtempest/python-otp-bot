@@ -48,6 +48,24 @@ class BotModesBase(BotAttrs):
 
         raise NotImplementedError
 
+    def _za_warudo_tick(self) -> None:
+
+        """Executa um passo do modo Za warudo."""
+
+        raise NotImplementedError
+
+    def _za_warudo_schedule_next(self) -> None:
+
+        """Agenda o próximo ciclo aleatório do Za warudo."""
+
+        raise NotImplementedError
+
+    def _za_warudo_print_instructions(self) -> None:
+
+        """Mostra as instruções do Za warudo no console."""
+
+        raise NotImplementedError
+
 
 
     #fluxo do loot

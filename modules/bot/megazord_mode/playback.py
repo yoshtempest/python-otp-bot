@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 from modules.mimic.player import MimicPlayer
 from modules.mimic.storage import load_recording
 
@@ -36,10 +37,11 @@ class MegazordPlaybackMixin(BotBase):
         self._megazord_start_workers()
         player = MimicPlayer(
             events,
-            should_continue=self._can_work,
+            should_continue=self._is_active,
             on_finished=self._megazord_finished,
             loop=bool(self.mimic_loop),
             on_event=self._megazord_on_event,
+            should_pause=lambda: self._mode_gate_blocked(BotMode.MEGAZORD),
         )
         self._megazord_player = player
         player.start()

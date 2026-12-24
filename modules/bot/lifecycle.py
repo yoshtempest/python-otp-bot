@@ -100,7 +100,10 @@ class LifecycleMixin(BotBase):
 
         print("F6: ligar/desligar | ESC: encerrar")
 
-
+        if BotMode.ZA_WARUDO in self.active_modes:
+            self._za_warudo_print_instructions()
+            if self.mode_config.key is BotMode.ZA_WARUDO:
+                return
 
         if self.mode_config.key.value == "honrado":
 
@@ -384,9 +387,19 @@ class LifecycleMixin(BotBase):
 
         """Executa o handler do modo enquanto o bot estiver rodando."""
 
+        self._set_thread_mode(mode)
+
         while not self.shutdown.is_set():
 
             if not self.running.is_set():
+
+                time.sleep(cfg.LOOP_TICK)
+
+                continue
+
+            # O BobbyFischer continua detectando o captcha mesmo durante uma
+            # ação exclusiva; o próprio fluxo dele decide quando pausar o Gatuno.
+            if mode is not BotMode.BOBBY_FISCHER and self._mode_gate_blocked(mode):
 
                 time.sleep(cfg.LOOP_TICK)
 
@@ -432,13 +445,25 @@ class LifecycleMixin(BotBase):
 
             self._handle_megazord()
 
+        elif mode is BotMode.ZA_WARUDO:
+
+            self._za_warudo_tick()
+
     def _main_loop(self) -> None:
 
         """Repete o passo atual at├® o usu├írio pedir para sair."""
 
+        self._set_thread_mode(self._primary_mode)
+
         while not self.shutdown.is_set():
 
             if self.running.is_set():
+
+                if self._mode_gate_blocked(self._get_thread_mode()):
+
+                    time.sleep(cfg.LOOP_TICK)
+
+                    continue
 
                 try:
 

@@ -8,6 +8,7 @@ from collections.abc import Callable
 
 import config as cfg
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 
 
 class MegazordWorkersMixin(BotBase):
@@ -18,7 +19,11 @@ class MegazordWorkersMixin(BotBase):
         return stop is None or stop.is_set()
 
     def _megazord_spawn(self, target: Callable[[], None], name: str) -> threading.Thread:
-        thread = threading.Thread(target=target, name=name, daemon=True)
+        def runner() -> None:
+            self._set_thread_mode(BotMode.MEGAZORD)
+            target()
+
+        thread = threading.Thread(target=runner, name=name, daemon=True)
         thread.start()
         return thread
 
@@ -59,18 +64,22 @@ class MegazordWorkersMixin(BotBase):
 
     def _megazord_honrado_loop(self) -> None:
         """Mantém o ciclo de O mais honrado rodando junto com o Mímico."""
-        while self._can_work() and not self._megazord_stopping():
-            try:
-                self._handle_honrado()
-            except Exception as exc:  # noqa: BLE001 - thread auxiliar não derruba o bot
-                print(f"\n[Megazord] Erro no O mais honrado: {exc}")
-                return
+        while self._is_active() and not self._megazord_stopping():
+            if not self._mode_gate_blocked(BotMode.MEGAZORD):
+                try:
+                    self._handle_honrado()
+                except Exception as exc:  # noqa: BLE001 - thread auxiliar não derruba o bot
+                    print(f"\n[Megazord] Erro no O mais honrado: {exc}")
+                    return
             time.sleep(cfg.MEGAZORD_TICK_SECONDS)
 
     def _megazord_gap_monitor(self) -> None:
         """Dispara o Gatuno uma vez a cada intervalo de 5s sem WASD."""
         gap = float(cfg.MEGAZORD_GATUNO_GAP_SECONDS)
-        while self._can_work() and not self._megazord_stopping():
+        while self._is_active() and not self._megazord_stopping():
+            if self._mode_gate_blocked(BotMode.MEGAZORD):
+                time.sleep(cfg.MEGAZORD_TICK_SECONDS)
+                continue
             now = time.monotonic()
             with self._megazord_lock:
                 armed = self._megazord_gap_armed
@@ -118,11 +127,12 @@ class MegazordWorkersMixin(BotBase):
             self.gatuno_next_combo_at = 0.0
             end = time.monotonic() + float(cfg.MEGAZORD_GATUNO_BURST_SECONDS)
             while (
-                self._can_work()
+                self._is_active()
                 and not self._megazord_stopping()
                 and time.monotonic() < end
             ):
-                self._gatuno_tick()
+                if not self._mode_gate_blocked(BotMode.MEGAZORD):
+                    self._gatuno_tick()
                 time.sleep(cfg.MEGAZORD_TICK_SECONDS)
         except Exception as exc:  # noqa: BLE001 - thread auxiliar não derruba o bot
             print(f"\n[Megazord] Erro no Gatuno: {exc}")

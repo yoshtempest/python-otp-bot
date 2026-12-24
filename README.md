@@ -54,7 +54,7 @@ python bot_gui.py
 python bot.py --gui
 ```
 
-Há nove modos:
+Há dez modos:
 
 | Modo | O que faz |
 | --- | --- |
@@ -67,6 +67,7 @@ Há nove modos:
 | **Mímico** | Grava seus movimentos de mouse/teclado ou reproduz uma gravação escolhida, com opção de repetir em loop. F6 inicia e pausa; ao pausar uma gravação, ela é salva. |
 | **Crazy** | Reproduz uma gravação do Mímico com deslizes: regras "tecla gatilho → tecla extra (chance%)" e, no loop, W↔S e A↔D invertem a cada volta. |
 | **Megazord** | Reproduz o Mímico + O mais honrado; quando a gravação fica 5s sem W/A/S/D, roda o Gatuno por 10s. |
+| **Za warudo** | A cada 10-15s (aleatório) pausa os outros modos, pressiona `G`, move o mouse até o ponto salvo e clica com o botão esquerdo; fica pausado enquanto o captcha é detectado/resolvido. |
 
 Os modos são selecionáveis: clique para marcar e clique de novo para desmarcar.
 Você pode rodar mais de um ao mesmo tempo (por exemplo, O mais honrado +
@@ -300,6 +301,23 @@ Configuração em `config/megazord.py`: `MEGAZORD_WASD_KEYS`,
 `MEGAZORD_GATUNO_GAP_SECONDS`, `MEGAZORD_GATUNO_BURST_SECONDS` e
 `MEGAZORD_TICK_SECONDS`.
 
+### Modo Za warudo
+
+A cada intervalo aleatório de **10 a 15 segundos**:
+
+1. pausa os outros modos (O mais honrado, Gatuno, BobbyFischer, Mímico,
+   Crazy, Megazord e combate);
+2. pressiona `G`;
+3. move o mouse até o ponto configurado e clica com o botão esquerdo;
+4. retoma os outros modos.
+
+O captcha tem prioridade: se o BobbyFischer detectar o captcha (ou estiver
+resolvendo), o Za warudo fica pausado e não inicia nem continua o ciclo; quando o
+captcha termina, os modos são retomados. O ponto do clique é configurado no
+campo **Za warudo: ponto do clique** da aba **Calibração** e salvo em
+`calibration.json` (`ZA_WARUDO_POINT`). Os tempos e passos do movimento ficam em
+`config/za_warudo.py`.
+
 ### Teclas de ataque na interface
 
 Na seção **Teclas de ataque** da janela, digite uma ou mais teclas separadas
@@ -377,6 +395,7 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/mimic_mode/` | fluxo do estado Mímico, início/fim da gravação e textos |
 | `modules/bot/megazord_mode/` | fluxo do Megazord, reprodução combinada e threads do Honrado/Gatuno |
 | `modules/bot/crazy_mode/` | fluxo e reprodução do Crazy com regras de deslize |
+| `modules/bot/za_warudo_mode.py` | ciclo do Za warudo: pausa os modos, tecla G, movimento e clique |
 | `modules/mimic/recorder.py` | escuta global de mouse/teclado durante a gravação |
 | `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |
 | `modules/mimic/storage.py` | lista, lê e salva gravações em `mimic/recordings/` |
@@ -513,8 +532,9 @@ não aparecerem, a imagem calibrada e a área capturada não estão batendo —
 refaça os dois exemplos na interface.
 
 O `calibration.json` guarda preferências (linhas, colunas e caixas), as regiões
-de segurança **Área do jogo (mapa)** e **Chat / log**, os **3 locais de clique**
-e a área do BattleMenu com suas duas imagens. Mapa e chat só impedem cliques
+de segurança **Área do jogo (mapa)** e **Chat / log**, os **3 locais de clique**,
+a área do BattleMenu com suas duas imagens e o ponto do clique do **Za warudo**
+(**Za warudo: ponto do clique**). Mapa e chat só impedem cliques
 fora do jogo; os locais de clique abrem o baú; o BattleMenu decide a morte.
 As demais coordenadas X/Y **não são usadas como âncora**: a janela pode mudar
 de lugar, então o bot procura os exemplos na tela inteira — exceto o

@@ -23,6 +23,7 @@ class BotMode(str, Enum):
     MIMIC = "mimic"
     CRAZY = "crazy"
     MEGAZORD = "megazord"
+    ZA_WARUDO = "za_warudo"
 
 
 @dataclass(frozen=True)
@@ -167,6 +168,21 @@ MODES: dict[BotMode, ModeConfig] = {
         show_target=False,
         records_input=True,
     ),
+    BotMode.ZA_WARUDO: ModeConfig(
+        key=BotMode.ZA_WARUDO,
+        label="Za warudo",
+        description=(
+            "Cada 10-15s (aleatório) pausa os outros modos, pressiona G, "
+            "move o mouse até o ponto salvo e clica com o botão esquerdo; "
+            "é pausado enquanto o captcha é resolvido."
+        ),
+        uses_mouse=False,
+        uses_clicks=True,
+        uses_loot=False,
+        detect_death=False,
+        track_bar_movement=False,
+        show_target=False,
+    ),
 }
 
 DEFAULT_MODE = BotMode.KEYBOARD_MOUSE
@@ -185,6 +201,7 @@ MODE_FEATURES: dict[BotMode, frozenset[str]] = {
     BotMode.MIMIC: frozenset({"mimic"}),
     BotMode.CRAZY: frozenset({"mimic", "crazy"}),
     BotMode.MEGAZORD: frozenset({"mimic", "honrado", "gatuno", "megazord"}),
+    BotMode.ZA_WARUDO: frozenset({"za_warudo"}),
 }
 
 

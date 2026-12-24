@@ -48,6 +48,9 @@ class InputMixin(BotBase):
             self._crazy_started = False
         if BotMode.MEGAZORD in self.active_modes:
             self._megazord_started = False
+        if BotMode.ZA_WARUDO in self.active_modes:
+            self.za_warudo_missing_warned = False
+            self._za_warudo_schedule_next()
 
         if self._primary_mode is not None:
             if self.state is not State.COMBAT:
@@ -69,6 +72,11 @@ class InputMixin(BotBase):
     def _pause(self) -> None:
         """Pausa o bot e avisa o usuário no log."""
         self.running.clear()
+        with self._gate:
+            self._exclusive_mode = None
+            self._captcha_active = False
+            self._captcha_pending = False
+            self._gate.notify_all()
         if self._needs_mouse():
             self.tracker.set_enabled(False)
         self._mimic_stop()
@@ -165,9 +173,84 @@ class InputMixin(BotBase):
             return
         self.shutdown.set()
 
-    def _can_work(self) -> bool:
-        """Indica se o bot está ativo e pode agir."""
+    def _is_active(self) -> bool:
+        """Bot ligado e sem pedido de encerramento (ignora o portão de modos)."""
         return self.running.is_set() and not self.shutdown.is_set()
+
+    def _set_thread_mode(self, mode: BotMode | None) -> None:
+        """Guarda o modo dono da thread atual para o portão de prioridade."""
+        self._thread_mode.value = mode
+
+    def _get_thread_mode(self) -> BotMode | None:
+        return getattr(self._thread_mode, "value", None)
+
+    def _mode_gate_blocked(self, mode: BotMode | None) -> bool:
+        """True quando o portão pede para este modo ficar em espera.
+
+        O captcha tem prioridade total: enquanto está pendente ou sendo
+        resolvido, todos ficam bloqueados, exceto o próprio BobbyFischer.
+        Durante uma ação exclusiva (ex.: Za warudo), os outros modos esperam.
+        """
+        with self._gate:
+            if self._captcha_pending or self._captcha_active:
+                return mode is not BotMode.BOBBY_FISCHER
+            if self._exclusive_mode is not None:
+                return mode != self._exclusive_mode
+            return False
+
+    def _begin_exclusive(self, mode: BotMode) -> bool:
+        """Reserva os outros modos para uma ação exclusiva deste modo."""
+        with self._gate:
+            if self._captcha_pending or self._captcha_active:
+                return False
+            if self._exclusive_mode is not None and self._exclusive_mode != mode:
+                return False
+            self._exclusive_mode = mode
+            return True
+
+    def _end_exclusive(self, mode: BotMode) -> None:
+        """Libera a ação exclusiva e acorda quem estiver esperando."""
+        with self._gate:
+            if self._exclusive_mode == mode:
+                self._exclusive_mode = None
+                self._gate.notify_all()
+
+    def _begin_captcha(self) -> bool:
+        """Assume prioridade máxima e espera ações exclusivas terminarem."""
+        with self._gate:
+            if not self._is_active():
+                return False
+            self._captcha_pending = True
+            self._gate.notify_all()
+            try:
+                deadline = time.monotonic() + 2.0
+                while self._exclusive_mode is not None:
+                    if not self._is_active():
+                        return False
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        return False
+                    self._gate.wait(timeout=min(0.05, remaining))
+                if not self._is_active():
+                    return False
+                self._captcha_active = True
+                return True
+            finally:
+                self._captcha_pending = False
+                self._gate.notify_all()
+
+    def _end_captcha(self) -> None:
+        """Encerra a prioridade do captcha e retoma os outros modos."""
+        with self._gate:
+            self._captcha_active = False
+            self._captcha_pending = False
+            self._gate.notify_all()
+
+    def _can_work(self) -> bool:
+        """Indica se o bot está ativo e se o modo da thread pode agir."""
+        if not self._is_active():
+            return False
+        return not self._mode_gate_blocked(self._get_thread_mode())
 
     def _on_enemy_selected(self, position: Point) -> None:
         """Valida o clique do usuário e arma a detecção de morte."""

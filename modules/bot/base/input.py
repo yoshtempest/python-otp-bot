@@ -5,6 +5,7 @@ from __future__ import annotations
 from pynput import mouse as pynput_mouse
 
 from modules.bot.base.attrs import BotAttrs
+from modules.bot.modes import BotMode
 from modules.capture.capture import Point
 
 
@@ -35,6 +36,31 @@ class BotInputBase(BotAttrs):
 
     def _can_work(self) -> bool:
         raise NotImplementedError
+
+    def _is_active(self) -> bool:
+        raise NotImplementedError
+
+    def _mode_gate_blocked(self, mode: BotMode | None) -> bool:
+        raise NotImplementedError
+
+    def _begin_exclusive(self, mode: BotMode) -> bool:
+        raise NotImplementedError
+
+    def _end_exclusive(self, mode: BotMode) -> None:
+        raise NotImplementedError
+
+    def _begin_captcha(self) -> bool:
+        raise NotImplementedError
+
+    def _end_captcha(self) -> None:
+        raise NotImplementedError
+
+    def _set_thread_mode(self, mode: BotMode | None) -> None:
+        raise NotImplementedError
+
+    def _get_thread_mode(self) -> BotMode | None:
+        raise NotImplementedError
+
 
     def _on_enemy_selected(self, position: Point) -> None:
         raise NotImplementedError

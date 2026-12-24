@@ -26,9 +26,11 @@ class MimicPlayer:
         loop: bool = False,
         on_event: Callable[[dict[str, Any]], None] | None = None,
         event_processor: Callable[[dict[str, Any], int], list[dict[str, Any]]] | None = None,
+        should_pause: Callable[[], bool] | None = None,
     ) -> None:
         self._events = list(events)
         self._should_continue = should_continue
+        self._should_pause = should_pause
         self._on_finished = on_finished
         self._on_event = on_event
         self._event_processor = event_processor
@@ -61,11 +63,30 @@ class MimicPlayer:
     def _can_continue(self) -> bool:
         return not self._stop.is_set() and self._should_continue()
 
+    def _is_paused(self) -> bool:
+        return self._should_pause is not None and bool(self._should_pause())
+
+    def _wait_for_resume(self) -> bool:
+        """Aguarda uma pausa de prioridade sem encerrar a reprodução."""
+        while self._is_paused():
+            if not self._can_continue():
+                return False
+            time.sleep(cfg.MIMIC_WAIT_SLICE)
+        return self._can_continue()
+
     def _wait(self, seconds: float) -> bool:
         end = time.perf_counter() + max(0.0, seconds)
         while True:
             if not self._can_continue():
                 return False
+            if self._is_paused():
+                # Pausa de prioridade (captcha/ação exclusiva): o tempo parado
+                # não consome o atraso restante do evento.
+                paused_at = time.perf_counter()
+                if not self._wait_for_resume():
+                    return False
+                end += max(0.0, time.perf_counter() - paused_at)
+                continue
             remaining = end - time.perf_counter()
             if remaining <= 0:
                 return True
@@ -103,6 +124,9 @@ class MimicPlayer:
                     if not self._can_continue():
                         completed = False
                         break
+                    if not self._wait_for_resume():
+                        completed = False
+                        break
                     processed = (
                         self._event_processor(event, loop_index)
                         if self._event_processor is not None
@@ -112,8 +136,14 @@ class MimicPlayer:
                         if not self._can_continue():
                             completed = False
                             break
+                        if not self._wait_for_resume():
+                            completed = False
+                            break
                         target_time += self._event_delay(item)
                         if not self._wait(target_time - time.perf_counter()):
+                            completed = False
+                            break
+                        if not self._wait_for_resume():
                             completed = False
                             break
                         execute_event(item, mouse_controller, keyboard_controller)

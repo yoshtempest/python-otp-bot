@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 from modules.mimic.crazy import CrazyTransform
 from modules.mimic.player import MimicPlayer
 from modules.mimic.storage import load_recording
@@ -32,10 +33,11 @@ class CrazyPlaybackMixin(BotBase):
         transform = CrazyTransform(list(self.crazy_rules))
         player = MimicPlayer(
             events,
-            should_continue=self._can_work,
+            should_continue=self._is_active,
             on_finished=self._crazy_finished,
             loop=bool(self.mimic_loop),
             event_processor=transform,
+            should_pause=lambda: self._mode_gate_blocked(BotMode.CRAZY),
         )
         self._crazy_player = player
         player.start()

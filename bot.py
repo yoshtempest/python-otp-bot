@@ -65,6 +65,11 @@ class Bot(
         """Monta o bot com um ou mais modos e cria seus componentes."""
         self.running = threading.Event()
         self.shutdown = threading.Event()
+        self._gate = threading.Condition()
+        self._exclusive_mode = None
+        self._captcha_active = False
+        self._captcha_pending = False
+        self._thread_mode = threading.local()
 
         selected = modes if modes is not None else [mode if mode is not None else DEFAULT_MODE]
         self.modes = tuple(normalize_modes(selected))
@@ -115,6 +120,8 @@ class Bot(
         self._megazord_last_wasd_at = 0.0
         self._megazord_gap_armed = True
         self._megazord_gatuno_active = False
+        self.za_warudo_next_at = 0.0
+        self.za_warudo_missing_warned = False
         self._worker_threads = []
         self.on_event = None
 

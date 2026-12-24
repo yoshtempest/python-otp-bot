@@ -75,6 +75,15 @@ class BotAttrs:
     _target_mark_position: Point | None
     _hotkeys: pynput_keyboard.GlobalHotKeys | None
     _suppress_exit_until: float
+    # Portão de prioridade: "exclusivo" (ex.: Za warudo) pausa os demais modos
+    # durante uma ação; o captcha tem prioridade máxima e pausa todos.
+    _gate: threading.Condition
+    _exclusive_mode: BotMode | None
+    _captcha_active: bool
+    _captcha_pending: bool
+    _thread_mode: threading.local
+    za_warudo_next_at: float
+    za_warudo_missing_warned: bool
     capture: ScreenCapture
     tracker: MouseTracker
     death: DeathDetector

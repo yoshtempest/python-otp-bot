@@ -116,6 +116,10 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
     if bobby_confirm is not None:
         overrides["BOBBY_CONFIRM_POINT"] = bobby_confirm
 
+    za_warudo_point = _point(data.get("ZA_WARUDO_POINT"))
+    if za_warudo_point is not None:
+        overrides["ZA_WARUDO_POINT"] = za_warudo_point
+
     panel = _region(data, "PANEL_REGION")
     if panel is not None:
         overrides["PANEL_SIZE_FROM_TEMPLATE"] = (panel[2], panel[3])

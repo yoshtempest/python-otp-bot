@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from modules.bot.base import BotBase
+from modules.bot.modes import BotMode
 from modules.mimic.player import MimicPlayer
 from modules.mimic.recorder import MimicRecorder
 from modules.mimic.storage import load_recording, save_recording
@@ -13,7 +14,9 @@ class MimicLifecycleMixin(BotBase):
 
     def _mimic_start_recording(self) -> None:
         """Começa a observar mouse e teclado em segundo plano."""
-        recorder = MimicRecorder()
+        recorder = MimicRecorder(
+            should_pause=lambda: self._mode_gate_blocked(BotMode.MIMIC)
+        )
         try:
             recorder.start()
         except Exception:
@@ -45,9 +48,10 @@ class MimicLifecycleMixin(BotBase):
 
         player = MimicPlayer(
             events,
-            should_continue=self._can_work,
+            should_continue=self._is_active,
             on_finished=self._mimic_finished,
             loop=bool(getattr(self, "mimic_loop", False)),
+            should_pause=lambda: self._mode_gate_blocked(BotMode.MIMIC),
         )
         self._mimic_player = player
         player.start()
