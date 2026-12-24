@@ -2,7 +2,7 @@
 
 try:
     import tkinter as tk
-    from tkinter import messagebox, ttk
+    from tkinter import filedialog, messagebox, ttk
     from tkinter.scrolledtext import ScrolledText
 except ImportError as exc:  # WSL costuma vir sem Tkinter
     raise SystemExit(
@@ -11,4 +11,4 @@ except ImportError as exc:  # WSL costuma vir sem Tkinter
         "WSL: sudo apt install python3-tk (e use WSLg para abrir a janela)."
     ) from exc
 
-__all__ = ["ScrolledText", "messagebox", "tk", "ttk"]
+__all__ = ["ScrolledText", "filedialog", "messagebox", "tk", "ttk"]

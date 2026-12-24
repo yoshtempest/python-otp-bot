@@ -11,6 +11,45 @@
   gap: 18px;
 }
 
+.musicRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.musicInfo {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.musicInfo strong {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.musicInfo span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.musicActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .modeGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));

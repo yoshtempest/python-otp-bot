@@ -357,6 +357,28 @@ Os sons são controlados por `modules/sounds.py` e configurados em
 captcha usa um processo PowerShell/WPF em loop (`modules/sound_loop.ps1`) para
 poder ser interrompido no meio.
 
+### Música de fundo
+
+Na aba **Controle** (React em **Música de fundo**, ou a seção de mesmo nome na
+janela Tk), clique em **Definir música**. A janela de seleção abre na pasta
+**Downloads** do usuário e aceita arquivos `.mp3` e `.m4a`.
+
+- A música escolhida toca **em loop enquanto o bot está ativo** (ligado com F6
+  ou pelo botão Ativar). Pausar com F6/Parar encerra a música; retomar com F6
+  volta a tocá-la.
+- Se nenhuma música estiver definida, nenhuma música de fundo toca.
+- O botão **Remover** apaga a escolha; **Trocar música** abre novamente o
+  seletor. A troca vale na hora se o bot estiver ativo.
+- O caminho absoluto é salvo em `music.json` (ignorado pelo Git); o áudio não é
+  copiado para o projeto.
+- MP3 toca em loop pelo MCI (`play ... repeat`) e M4A pelo mesmo reprodutor
+  WPF/PowerShell em loop dos efeitos. O volume fica em
+  `SOUNDS_MUSIC_VOLUME` (`config/sounds.py`).
+
+Rotas da API: `GET /api/music`, `POST /api/music/pick` e
+`DELETE /api/music`. A persistência fica em `modules/music.py` e a seleção
+nativa em `server/desktop_pick.py` (`pick_audio_file`).
+
 ### Teclas de ataque na interface
 
 Na seção **Teclas de ataque** da janela, digite uma ou mais teclas separadas
@@ -490,11 +512,16 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/capture/capture.py` | composição fina do `ScreenCapture` |
 | `modules/ui/target_overlay.py` | marcador visual do alvo no modo tester |
 | `modules/profile.py` | perfil do usuário: apelido, avatar, XP por segundo ativo e níveis |
-| `modules/sounds.py` | efeitos sonoros: MCI para MP3 e tema do captcha em loop controlável |
-| `modules/sound_loop.ps1` | reprodutor WPF em loop usado para o tema do captcha |
-| `config/sounds.py` | caminhos dos sons, volume, ativação e limite de 20s do captcha |
+| `modules/sounds.py` | efeitos sonoros, tema do captcha e música de fundo em loop |
+| `modules/sound_loop.ps1` | reprodutor WPF em loop usado para M4A e tema do captcha |
+| `config/sounds.py` | caminhos dos sons, volumes, ativação e limite de 20s do captcha |
+| `modules/music.py` | música de fundo escolhida pelo usuário e `music.json` |
+| `modules/gui/music.py` | seção de música de fundo na janela Tk |
 | `server/controller/profile.py` | ações de perfil no controlador e publicação do estado |
 | `server/api/routes_profile.py` | rotas REST de perfil, apelido e avatar |
+| `server/controller/music.py` | ações da música de fundo no controlador |
+| `server/api/routes_music.py` | rotas REST de seleção e remoção da música |
+| `web/src/components/ControlPanel/MusicCard/` | botão Definir música e status na aba Controle |
 | `web/src/App/ProfileBar/` | barra de perfil sempre visível abaixo do cabeçalho |
 
 ## Instalação (Windows)

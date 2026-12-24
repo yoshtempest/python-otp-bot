@@ -14,6 +14,7 @@ from modules.bot.base import BotBase
 from modules.bot.modes import BotMode, mode_config
 from modules.bot.states import State
 from modules.capture.capture import Point
+from modules.music import MUSIC
 from modules.profile import PROFILE
 from modules.sounds import SOUNDS
 
@@ -68,6 +69,7 @@ class InputMixin(BotBase):
         self.running.set()
         PROFILE.tick(True)
         SOUNDS.play_bot_on()
+        self._start_background_music()
         self.combat.resume()
         print("\nBOT ATIVADO")
 
@@ -80,6 +82,7 @@ class InputMixin(BotBase):
         self.running.clear()
         PROFILE.tick(False)
         self._stop_captcha_audio()
+        self._stop_background_music()
         with self._gate:
             self._exclusive_mode = None
             self._captcha_active = False
@@ -281,6 +284,23 @@ class InputMixin(BotBase):
             return
         self._bobby_captcha_failure_sounded = True
         SOUNDS.play_captcha_failed()
+
+    def _start_background_music(self) -> None:
+        """Toca em loop a música escolhida pelo usuário, se houver."""
+        path = MUSIC.configured_path()
+        if path is None:
+            SOUNDS.stop_background_music()
+            return
+        SOUNDS.start_background_music(str(path))
+
+    def _stop_background_music(self) -> None:
+        SOUNDS.stop_background_music()
+
+    def refresh_background_music(self) -> None:
+        """Aplica a música atual: troca/para já ou apenas guarda para o próximo F6."""
+        self._stop_background_music()
+        if self.running.is_set() and not self.shutdown.is_set():
+            self._start_background_music()
 
     def _can_work(self) -> bool:
         """Indica se o bot está ativo e se o modo da thread pode agir."""

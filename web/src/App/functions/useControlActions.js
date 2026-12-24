@@ -83,5 +83,21 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     [run],
   )
 
-  return { toggleMode, addKeys, removeKey, setMimic, deleteMimicRecording, setCrazyRules, pickPoint, removePoint, start, stop, toggle, updateNickname, updateAvatar }
+  const pickMusic = useCallback(async () => {
+    const result = await run('music', api.pickMusic)
+    if (!result) return
+    if (result.cancelled) {
+      showToast('Nenhuma música selecionada.', 'info')
+      return
+    }
+    if (result.music?.name) {
+      showToast(`Música de fundo definida: ${result.music.name}`, 'success')
+    }
+  }, [run, showToast])
+
+  const clearMusic = useCallback(() => {
+    run('music', api.clearMusic, 'Música de fundo removida.')
+  }, [run])
+
+  return { toggleMode, addKeys, removeKey, setMimic, deleteMimicRecording, setCrazyRules, pickPoint, removePoint, start, stop, toggle, updateNickname, updateAvatar, pickMusic, clearMusic }
 }

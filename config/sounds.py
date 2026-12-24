@@ -6,6 +6,7 @@ from config.paths import ROOT
 
 SOUNDS_ENABLED = True
 SOUNDS_VOLUME = 1.0  # 0.0 (mudo) a 1.0
+SOUNDS_MUSIC_VOLUME = 1.0  # volume da música de fundo escolhida pelo usuário
 
 SOUNDS_DIR = ROOT / "assets" / "sounds"
 SOUND_BOT_ON = str(SOUNDS_DIR / "botOn.mp3")

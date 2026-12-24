@@ -78,6 +78,8 @@ export default function App() {
             onOpenCalibration={() => app.setTab('calibration')}
             onRefresh={app.refresh}
             showToast={app.showToast}
+            onPickMusic={actions.pickMusic}
+            onClearMusic={actions.clearMusic}
           />
         ) : (
           <CalibrationPanel

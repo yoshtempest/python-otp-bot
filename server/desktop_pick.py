@@ -51,3 +51,30 @@ def pick_mouse_point(timeout: float = 45.0) -> tuple[int, int] | None:
         except Exception:  # noqa: BLE001,S110 - stop do listener é best-effort
             pass
     return result.get("point")
+
+
+def pick_audio_file() -> str | None:
+    """Abre o seletor de arquivos na pasta Downloads (apenas MP3/M4A)."""
+    from modules.gui.tk import filedialog, tk
+    from modules.music import MUSIC_FILETYPES, downloads_dir
+
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        try:
+            root.attributes("-topmost", True)
+            root.update()
+        except Exception:  # noqa: BLE001,S110 - foco é best-effort
+            pass
+        selected = filedialog.askopenfilename(
+            parent=root,
+            title="Escolher música de fundo",
+            initialdir=str(downloads_dir()),
+            filetypes=list(MUSIC_FILETYPES),
+        )
+        return str(selected) if selected else None
+    finally:
+        try:
+            root.destroy()
+        except Exception:  # noqa: BLE001,S110 - o Tk já pode ter sido destruído
+            pass

@@ -5,6 +5,7 @@ import CrazyCard from './CrazyCard'
 import KeysCard from './KeysCard'
 import MimicCard from './MimicCard'
 import ModeCard from './ModeCard'
+import MusicCard from './MusicCard'
 import PointsCard from './PointsCard'
 import styles from './styles.module.css'
 
@@ -28,10 +29,18 @@ export default function ControlPanel({
   onOpenCalibration,
   onRefresh,
   showToast,
+  onPickMusic,
+  onClearMusic,
 }) {
   return (
     <div className={styles.controlView}>
       <ModeCard state={state} busy={busy} onToggleMode={onToggleMode} />
+      <MusicCard
+        state={state}
+        busy={busy}
+        onPickMusic={onPickMusic}
+        onClearMusic={onClearMusic}
+      />
       <MimicCard
         state={state}
         busy={busy}

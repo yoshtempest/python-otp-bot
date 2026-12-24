@@ -45,6 +45,9 @@ export const api = {
     request('/api/profile/nickname', json('PUT', { nickname })),
   setAvatar: (image) =>
     request('/api/profile/avatar', json('PUT', { image })),
+  music: () => request('/api/music'),
+  pickMusic: () => request('/api/music/pick', { method: 'POST' }),
+  clearMusic: () => request('/api/music', { method: 'DELETE' }),
   setMode: (mode) => request('/api/mode', json('PUT', { mode })),
   setModes: (modes) => request('/api/modes', json('PUT', { modes })),
   setAttackKeys: (keys) => request('/api/attack-keys', json('PUT', { keys })),

@@ -75,6 +75,10 @@ class GuiBase:
     crazy_remove_button: ttk.Button
     _crazy_widgets_state: EditableState | None
 
+    music_status: ttk.Label
+    set_music_button: ttk.Button
+    clear_music_button: ttk.Button
+
     # ------------------------------------------------------------- contrato
     def _build(self) -> None:
         """Monta todos os widgets da janela."""
@@ -162,6 +166,10 @@ class GuiBase:
 
     def _set_mimic_widgets(self, state: EditableState) -> None:
         """Habilita ou desabilita os controles do mímico."""
+        raise NotImplementedError
+
+    def _build_music(self, parent: ttk.Frame) -> None:
+        """Cria os controles da música de fundo."""
         raise NotImplementedError
 
     def _init_logging(self) -> None:

@@ -34,6 +34,8 @@ class ControllerHost:
     thread: Any
     calibration: Any
     profile: Any
+    music: Any
+    _picking_music: bool
 
     def _ensure_stopped(self, message: str) -> None:
         raise NotImplementedError
@@ -60,6 +62,9 @@ class ControllerHost:
         raise NotImplementedError
 
     def profile_payload(self) -> dict[str, Any]:
+        raise NotImplementedError
+
+    def music_payload(self) -> dict[str, Any]:
         raise NotImplementedError
 
     def profile_avatar_path(self) -> Any:

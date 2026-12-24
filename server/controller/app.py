@@ -11,11 +11,13 @@ import config as cfg
 from modules.attack_keys import normalize_keys
 from modules.bot.modes import DEFAULT_MODE, BotMode, ModeConfig, available_modes
 from modules.mimic.storage import list_recordings
+from modules.music import MUSIC
 from modules.profile import PROFILE
 from server.calibration_service import CalibrationService
 from server.controller.actions import ActionsMixin
 from server.controller.crazy import CrazyMixin
 from server.controller.mimic import MimicMixin
+from server.controller.music import MusicMixin
 from server.controller.points import PointsMixin
 from server.controller.profile import ProfileMixin
 from server.controller.runtime import RuntimeMixin
@@ -25,7 +27,8 @@ from server.overlay import ThreadedOverlay
 
 
 class AppController(
-    StateMixin, WatchMixin, ActionsMixin, PointsMixin, MimicMixin, CrazyMixin, ProfileMixin, RuntimeMixin
+    StateMixin, WatchMixin, ActionsMixin, PointsMixin, MimicMixin, CrazyMixin,
+    ProfileMixin, MusicMixin, RuntimeMixin
 ):
     """Guarda escolhas da tela, executa o bot e publica o log em tempo real."""
 
@@ -35,6 +38,7 @@ class AppController(
         self._loop: asyncio.AbstractEventLoop | None = None
         self._last_status: dict[str, Any] | None = None
         self._picking_point = False
+        self._picking_music = False
         self._console = sys.stdout
 
         self.modes: list[ModeConfig] = available_modes()
@@ -52,3 +56,4 @@ class AppController(
         self.overlay = ThreadedOverlay()
         self.calibration = CalibrationService()
         self.profile = PROFILE
+        self.music = MUSIC

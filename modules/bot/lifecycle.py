@@ -47,6 +47,8 @@ class LifecycleMixin(BotBase):
 
             self._stop_captcha_audio()
 
+            self._stop_background_music()
+
             SOUNDS.stop_all()
 
             self.shutdown.set()
