@@ -134,6 +134,7 @@ class Bot(
         self._megazord_gatuno_active = False
         self.za_warudo_next_at = 0.0
         self.za_warudo_missing_warned = False
+        self._fulano_capture = None
         self._fulano_reset()
         self._worker_threads = []
         self.on_event = None

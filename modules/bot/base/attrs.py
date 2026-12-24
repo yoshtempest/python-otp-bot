@@ -92,6 +92,9 @@ class BotAttrs:
     za_warudo_missing_warned: bool
     fulano_next_check_at: float
     fulano_player_seen_at: float
+    fulano_chat_baseline: np.ndarray | None
+    fulano_chat_hits: int
+    _fulano_capture: ScreenCapture | None
     capture: ScreenCapture
     tracker: MouseTracker
     death: DeathDetector

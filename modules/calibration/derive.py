@@ -120,6 +120,10 @@ def derive_overrides(data: dict[str, Any]) -> dict[str, Any]:
     if za_warudo_point is not None:
         overrides["ZA_WARUDO_POINT"] = za_warudo_point
 
+    fulano_chat = _region(data, "FULANO_CHAT_REGION")
+    if fulano_chat is not None:
+        overrides["FULANO_CHAT_REGION"] = fulano_chat
+
     panel = _region(data, "PANEL_REGION")
     if panel is not None:
         overrides["PANEL_SIZE_FROM_TEMPLATE"] = (panel[2], panel[3])

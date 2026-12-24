@@ -188,8 +188,8 @@ MODES: dict[BotMode, ModeConfig] = {
         key=BotMode.FULANO,
         label="Fulano (aviso no WhatsApp)",
         description=(
-            "Ao detectar um jogador, pausa os outros modos e cola um print na "
-            "conversa aberta do WhatsApp Web."
+            "Quando aparece um jogador ou uma mensagem no chat, pausa os outros "
+            "modos e cola um print na conversa aberta do WhatsApp Web."
         ),
         uses_mouse=False,
         uses_clicks=False,

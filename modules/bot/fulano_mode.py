@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import time
 
+import cv2
 import keyboard as keyboard_lib
+import numpy as np
 
 import config as cfg
 from modules.bot.base import BotBase
 from modules.bot.modes import BotMode, mode_config
+from modules.capture.capture import ScreenCapture
 from modules.windows_focus import (
     find_window,
     focus_window,
@@ -24,6 +27,35 @@ class FulanoModeMixin(BotBase):
         """Esquece as leituras anteriores ao ligar o bot."""
         self.fulano_next_check_at = 0.0
         self.fulano_player_seen_at = 0.0
+        self.fulano_chat_baseline = None
+        self.fulano_chat_hits = 0
+
+    def _fulano_read_chat(self) -> np.ndarray | None:
+        """Recorte em cinza do chat calibrado."""
+        region = cfg.FULANO_CHAT_REGION
+        if region is None:
+            return None
+        if self._fulano_capture is None:
+            # O mss pertence à thread que o cria; este é usado só pelo Fulano.
+            self._fulano_capture = ScreenCapture()
+        return self._fulano_capture.grab_gray(region)
+
+    def _fulano_chat_changed(self) -> bool:
+        """True quando o chat difere, em duas leituras, de quando o bot ligou."""
+        current = self._fulano_read_chat()
+        if current is None:
+            return False
+        baseline = self.fulano_chat_baseline
+        if baseline is None or baseline.shape != current.shape:
+            self.fulano_chat_baseline = current
+            self.fulano_chat_hits = 0
+            return False
+        changed = cv2.absdiff(current, baseline) > cfg.FULANO_CHAT_PIXEL_DIFF
+        if float(changed.mean()) >= cfg.FULANO_CHAT_MIN_CHANGE:
+            self.fulano_chat_hits += 1
+        else:
+            self.fulano_chat_hits = 0
+        return self.fulano_chat_hits >= 2
 
     def _fulano_watches_players(self) -> bool:
         """O BattleMenu só indica jogadores se nenhum modo o usa para monstros."""
@@ -46,9 +78,18 @@ class FulanoModeMixin(BotBase):
             )
         else:
             print("AVISO: calibre as imagens do BattleMenu para detectar jogadores.")
+        if cfg.FULANO_CHAT_REGION is None:
+            print(
+                "AVISO: calibre 'Fulano: chat com jogadores' para ser avisado "
+                "das mensagens."
+            )
+        else:
+            print("[Fulano] Qualquer texto novo na área do chat dispara o aviso.")
 
     def _fulano_reason(self) -> str | None:
         """Motivo do aviso, ou None se não há nada para avisar."""
+        if self._fulano_chat_changed():
+            return "mensagem nova no chat"
         now = time.monotonic()
         if self._fulano_watches_players() and self.death.enemy_present() is True:
             if self.fulano_player_seen_at <= 0.0:

@@ -68,7 +68,7 @@ Há dez modos:
 | **Crazy** | Reproduz uma gravação do Mímico com deslizes: regras "tecla gatilho → tecla extra (chance%)" e, no loop, W↔S e A↔D invertem a cada volta. |
 | **Megazord** | Reproduz o Mímico + O mais honrado; quando a gravação fica 5s sem W/A/S/D, roda o Gatuno por 10s. |
 | **Za warudo** | A cada 10-15s (aleatório) pausa os outros modos, pressiona `G`, move o mouse até o ponto salvo e clica com o botão esquerdo; fica pausado enquanto o captcha é detectado/resolvido. |
-| **Fulano** | Ao detectar um jogador, pausa os outros modos e cola um print na conversa aberta do WhatsApp Web. Pode rodar junto com qualquer outro modo. |
+| **Fulano** | Quando aparece um jogador ou uma mensagem no chat, pausa os outros modos e cola um print na conversa aberta do WhatsApp Web. Pode rodar junto com qualquer outro modo. |
 
 Os modos são selecionáveis: clique para marcar e clique de novo para desmarcar.
 Você pode rodar mais de um ao mesmo tempo (por exemplo, O mais honrado +
@@ -328,9 +328,13 @@ Selecione **Fulano** junto com os modos que quiser vigiar. Antes de ativar:
   ativa da janela do navegador (o título da janela precisa conter "WhatsApp");
 - calibre as duas imagens do BattleMenu e configure o jogo para que ele mostre
   apenas jogadores. Nos modos que usam o BattleMenu para monstros (Teclado +
-  mouse e Tester), a detecção de jogador fica desligada.
+  mouse e Tester), a detecção de jogador fica desligada;
+- para ser avisado quando conversarem com você, meça **Fulano: chat com
+  jogadores** na aba **Calibração**. Escolha uma área que só mude com mensagens
+  de jogadores (por exemplo, a aba de mensagens privadas): qualquer texto novo
+  ali dispara o aviso, inclusive mensagens do sistema.
 
-Quando um jogador fica visível por 2 s, o Fulano pausa tudo, copia um print,
+Quando um jogador fica visível por 2 s ou o chat muda, o Fulano pausa tudo, copia um print,
 foca o WhatsApp, cola, envia e devolve o foco ao jogo. Se a janela em primeiro
 plano não for o WhatsApp, nada é colado. O bot continua pausado até você apertar
 F6. Com o Fulano ligado, o alerta próprio do Gatuno não é disparado. Os tempos
