@@ -35,3 +35,11 @@ class CalibrationOptionsPayload(BaseModel):
     cols: int = 5
     rows: int = 4
     options: dict[str, bool] = Field(default_factory=dict)
+
+
+class NicknamePayload(BaseModel):
+    nickname: str
+
+
+class AvatarPayload(BaseModel):
+    image: str

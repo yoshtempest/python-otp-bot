@@ -4,3 +4,5 @@ recordings/
 package-lock.json
 package.json
 captcha/dataset/*.npz
+profile.json*
+profile_avatar.png*

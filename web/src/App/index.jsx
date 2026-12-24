@@ -3,6 +3,7 @@ import ControlPanel from '../components/ControlPanel'
 import { HintOverlay, Toast } from '../components/Overlays'
 import BootScreen from './BootScreen'
 import Footer from './Footer'
+import ProfileBar from './ProfileBar'
 import Topbar from './Topbar'
 import { useAppController } from './functions/useAppController'
 import { useControlActions } from './functions/useControlActions'
@@ -45,6 +46,14 @@ export default function App() {
         connectionLabel={connectionLabel}
         tone={tone}
         missingCount={missing.length}
+      />
+
+      <ProfileBar
+        profile={state.profile}
+        busy={busy}
+        onUpdateNickname={actions.updateNickname}
+        onUpdateAvatar={actions.updateAvatar}
+        showToast={app.showToast}
       />
 
       <main className={styles.page}>

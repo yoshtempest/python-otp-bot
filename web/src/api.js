@@ -40,6 +40,11 @@ const json = (method, body) => ({
 
 export const api = {
   state: () => request('/api/state'),
+  profile: () => request('/api/profile'),
+  setNickname: (nickname) =>
+    request('/api/profile/nickname', json('PUT', { nickname })),
+  setAvatar: (image) =>
+    request('/api/profile/avatar', json('PUT', { image })),
   setMode: (mode) => request('/api/mode', json('PUT', { mode })),
   setModes: (modes) => request('/api/modes', json('PUT', { modes })),
   setAttackKeys: (keys) => request('/api/attack-keys', json('PUT', { keys })),

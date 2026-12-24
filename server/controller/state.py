@@ -34,6 +34,7 @@ class StateMixin(ControllerHost):
                 "crazy": self.crazy_payload(),
                 "status": {"running": running, "active": active, "paused": running and not active, "text": status_text},
                 "calibration": self.calibration.summary(),
+                "profile": self.profile_payload(),
             }
 
     def attach_loop(self, loop: asyncio.AbstractEventLoop) -> None:

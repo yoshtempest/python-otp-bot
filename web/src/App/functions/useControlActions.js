@@ -73,5 +73,15 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     if (result) showToast(result.status.active ? 'Bot ativado.' : 'Bot pausado.', 'success')
   }, [run, showToast])
 
-  return { toggleMode, addKeys, removeKey, setMimic, deleteMimicRecording, setCrazyRules, pickPoint, removePoint, start, stop, toggle }
+  const updateNickname = useCallback(
+    (nickname) => run('profile', () => api.setNickname(nickname), 'Apelido atualizado.'),
+    [run],
+  )
+
+  const updateAvatar = useCallback(
+    (image) => run('avatar', () => api.setAvatar(image), 'Foto de perfil atualizada.'),
+    [run],
+  )
+
+  return { toggleMode, addKeys, removeKey, setMimic, deleteMimicRecording, setCrazyRules, pickPoint, removePoint, start, stop, toggle, updateNickname, updateAvatar }
 }

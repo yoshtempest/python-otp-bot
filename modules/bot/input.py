@@ -14,6 +14,7 @@ from modules.bot.base import BotBase
 from modules.bot.modes import BotMode, mode_config
 from modules.bot.states import State
 from modules.capture.capture import Point
+from modules.profile import PROFILE
 
 
 class InputMixin(BotBase):
@@ -62,6 +63,7 @@ class InputMixin(BotBase):
         if self._needs_mouse():
             self.tracker.set_enabled(True)
         self.running.set()
+        PROFILE.tick(True)
         self.combat.resume()
         print("\nBOT ATIVADO")
 
@@ -72,6 +74,7 @@ class InputMixin(BotBase):
     def _pause(self) -> None:
         """Pausa o bot e avisa o usuário no log."""
         self.running.clear()
+        PROFILE.tick(False)
         with self._gate:
             self._exclusive_mode = None
             self._captcha_active = False

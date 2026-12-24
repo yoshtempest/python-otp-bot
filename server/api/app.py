@@ -44,6 +44,7 @@ def create_app() -> FastAPI:
     )
     app.state.controller = controller
     app.state.calibration = controller.calibration
+    app.state.profile = controller.profile
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],

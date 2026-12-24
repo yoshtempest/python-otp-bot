@@ -318,6 +318,27 @@ campo **Za warudo: ponto do clique** da aba **Calibração** e salvo em
 `calibration.json` (`ZA_WARUDO_POINT`). Os tempos e passos do movimento ficam em
 `config/za_warudo.py`.
 
+### Perfil e XP
+
+Na interface React, uma barra de perfil fica sempre visível logo abaixo do
+cabeçalho, tanto na aba **Controle** quanto na aba **Calibração**. Ela mostra a
+foto de perfil, o apelido (editável a qualquer momento), o nível e a barra de XP.
+
+- Enquanto o bot está **ativo** (ligado com F6; apenas iniciar a thread pausada
+  não conta), o usuário ganha **1 XP por segundo**.
+- O nível começa em 1 e não tem limite. O XP para subir de nível é:
+  - níveis 1 a 9: `10 × nível` (10 a 90 XP);
+  - níveis 10 a 19: `nível²` (100 a 361 XP);
+  - níveis 20 a 29: `nível³` (8.000 a 24.389 XP);
+  - a cada faixa seguinte de 10 níveis o expoente sobe 1 (30–39 à quarta
+    potência etc.), ou seja, `nível ** (nível // 10 + 1)` a partir do nível 10.
+- O apelido e a foto (PNG quadrado de até 256×256, recortado ao enviar) são
+  salvos em `profile.json` e `profile_avatar.png`, ambos ignorados pelo Git.
+
+Rotas da API: `GET /api/profile`, `PUT /api/profile/nickname`,
+`PUT /api/profile/avatar` e `GET /api/profile/avatar`. A lógica de XP e
+persistência fica em `modules/profile.py`.
+
 ### Teclas de ataque na interface
 
 Na seção **Teclas de ataque** da janela, digite uma ou mais teclas separadas
@@ -450,6 +471,10 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/capture/debug.py` | salvamento e desenho de imagens de diagnóstico |
 | `modules/capture/capture.py` | composição fina do `ScreenCapture` |
 | `modules/ui/target_overlay.py` | marcador visual do alvo no modo tester |
+| `modules/profile.py` | perfil do usuário: apelido, avatar, XP por segundo ativo e níveis |
+| `server/controller/profile.py` | ações de perfil no controlador e publicação do estado |
+| `server/api/routes_profile.py` | rotas REST de perfil, apelido e avatar |
+| `web/src/App/ProfileBar/` | barra de perfil sempre visível abaixo do cabeçalho |
 
 ## Instalação (Windows)
 

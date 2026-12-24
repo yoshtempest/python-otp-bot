@@ -33,6 +33,7 @@ class ControllerHost:
     overlay: Any
     thread: Any
     calibration: Any
+    profile: Any
 
     def _ensure_stopped(self, message: str) -> None:
         raise NotImplementedError
@@ -56,6 +57,12 @@ class ControllerHost:
         raise NotImplementedError
 
     def crazy_payload(self) -> dict[str, Any]:
+        raise NotImplementedError
+
+    def profile_payload(self) -> dict[str, Any]:
+        raise NotImplementedError
+
+    def profile_avatar_path(self) -> Any:
         raise NotImplementedError
 
     def _run_bot(self, bot: Any) -> None:

@@ -13,6 +13,7 @@ import config as cfg
 from modules.bot.base import BotBase
 from modules.bot.modes import PRIMARY_MODES, BotMode, mode_config
 from modules.bot.states import State
+from modules.profile import PROFILE
 
 
 class LifecycleMixin(BotBase):
@@ -40,6 +41,8 @@ class LifecycleMixin(BotBase):
         finally:
 
             self.running.clear()
+
+            PROFILE.tick(False)
 
             self.shutdown.set()
 
@@ -456,6 +459,8 @@ class LifecycleMixin(BotBase):
         self._set_thread_mode(self._primary_mode)
 
         while not self.shutdown.is_set():
+
+            PROFILE.tick(self.running.is_set())
 
             if self.running.is_set():
 

@@ -10,6 +10,7 @@ from bot import Bot
 from modules.attack_keys import normalize_keys
 from modules.bot.modes import BotMode, mode_config, normalize_modes
 from modules.calibration import apply_to_config
+from modules.profile import PROFILE
 from server.controller.errors import ControllerError
 from server.controller.host import ControllerHost
 
@@ -89,5 +90,6 @@ class ActionsMixin(ControllerHost):
             if bot is not None:
                 bot.running.clear()
                 bot.shutdown.set()
+        PROFILE.tick(False)
         self.publish({"type": "status", "state": self.state_payload()})
         return self.state_payload()

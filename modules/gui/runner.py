@@ -11,6 +11,7 @@ from modules.bot.modes import BotMode, mode_config, normalize_modes
 from modules.calibration import apply_to_config
 from modules.gui.base import GuiBase
 from modules.gui.tk import messagebox
+from modules.profile import PROFILE
 from modules.ui.target_overlay import TargetOverlay
 
 
@@ -110,6 +111,7 @@ class RunnerMixin(GuiBase):
         if self.bot is None:
             return
         self.bot.running.clear()
+        PROFILE.tick(False)
         self.bot.shutdown.set()
         self.status.configure(text="Encerrando...", foreground="#990000")
 

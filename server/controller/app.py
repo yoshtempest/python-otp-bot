@@ -11,11 +11,13 @@ import config as cfg
 from modules.attack_keys import normalize_keys
 from modules.bot.modes import DEFAULT_MODE, BotMode, ModeConfig, available_modes
 from modules.mimic.storage import list_recordings
+from modules.profile import PROFILE
 from server.calibration_service import CalibrationService
 from server.controller.actions import ActionsMixin
 from server.controller.crazy import CrazyMixin
 from server.controller.mimic import MimicMixin
 from server.controller.points import PointsMixin
+from server.controller.profile import ProfileMixin
 from server.controller.runtime import RuntimeMixin
 from server.controller.state import StateMixin
 from server.controller.watch import WatchMixin
@@ -23,7 +25,7 @@ from server.overlay import ThreadedOverlay
 
 
 class AppController(
-    StateMixin, WatchMixin, ActionsMixin, PointsMixin, MimicMixin, CrazyMixin, RuntimeMixin
+    StateMixin, WatchMixin, ActionsMixin, PointsMixin, MimicMixin, CrazyMixin, ProfileMixin, RuntimeMixin
 ):
     """Guarda escolhas da tela, executa o bot e publica o log em tempo real."""
 
@@ -49,3 +51,4 @@ class AppController(
         self.thread: threading.Thread | None = None
         self.overlay = ThreadedOverlay()
         self.calibration = CalibrationService()
+        self.profile = PROFILE
