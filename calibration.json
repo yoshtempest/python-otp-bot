@@ -153,5 +153,11 @@
   "RESET_AFTER_LOOT": false,
   "RETRY_OPEN_LOOT": false,
   "RELOCATE_PANEL_EACH_CLICK": false,
-  "USE_OCR_PANEL_ANCHOR": false
+  "USE_OCR_PANEL_ANCHOR": false,
+  "ZA_WARUDO_POINT": [
+    735,
+    419,
+    1,
+    1
+  ]
 }
