@@ -5,9 +5,18 @@ from __future__ import annotations
 from typing import Any
 
 import config as cfg
+from modules.mimic.reactions import (
+    add_reaction,
+    describe,
+    ensure_room,
+    load_reactions,
+    normalize_reaction,
+    remove_reaction,
+)
 from modules.mimic.storage import delete_recording, list_recordings
 from server.controller.errors import ControllerError
 from server.controller.host import ControllerHost
+from server.desktop import hide_browser, pick_region, restore_window
 
 
 class MimicMixin(ControllerHost):
@@ -26,6 +35,8 @@ class MimicMixin(ControllerHost):
             "loop": loop,
             "recordings": recordings,
             "recordings_dir": str(cfg.MIMIC_RECORDINGS_DIR),
+            "reactions": load_reactions(),
+            "max_reactions": int(cfg.MIMIC_REACTIONS_MAX),
         }
 
     def set_mimic(
@@ -71,4 +82,56 @@ class MimicMixin(ControllerHost):
                 remaining = list_recordings()
                 self.mimic_recording = remaining[0] if remaining else None
         self.log(f"[Mímico] Gravação excluída: {recording}\n")
+        return self.state_payload()
+
+    def pick_mimic_reaction(
+        self, message: str, keys: list[str], behavior: str
+    ) -> dict[str, Any]:
+        """Recorta uma imagem da tela e a liga à reação informada."""
+        try:
+            normalize_reaction(message, keys, behavior)
+            ensure_room()
+        except (TypeError, ValueError) as exc:
+            raise ControllerError(str(exc)) from exc
+        with self._lock:
+            self._ensure_stopped("Pare o bot antes de adicionar uma reação.")
+            if self._picking_reaction:
+                raise ControllerError("Já existe uma seleção de imagem em andamento.")
+            self._picking_reaction = True
+        try:
+            # Captura própria: o mss pertence à thread desta requisição.
+            from modules.capture.capture import ScreenCapture
+
+            capture = ScreenCapture()
+            hwnd = hide_browser()
+            try:
+                region = pick_region(capture.bounds, "region")
+                crop = (
+                    capture.grab(region)  # type: ignore[arg-type]
+                    if region is not None and region[2] > 0 and region[3] > 0
+                    else None
+                )
+            finally:
+                restore_window(hwnd)
+            if region is None:
+                raise ControllerError("Seleção cancelada.")
+            try:
+                item = add_reaction(message, keys, behavior, crop)
+            except (OSError, TypeError, ValueError) as exc:
+                raise ControllerError(str(exc)) from exc
+        finally:
+            with self._lock:
+                self._picking_reaction = False
+        self.log(f"[Mímico] Reação adicionada: {describe(item)}\n")
+        return self.state_payload()
+
+    def remove_mimic_reaction(self, index: int) -> dict[str, Any]:
+        """Remove uma reação e a imagem dela."""
+        with self._lock:
+            self._ensure_stopped("Pare o bot antes de remover uma reação.")
+            try:
+                removed = remove_reaction(index)
+            except (OSError, ValueError) as exc:
+                raise ControllerError(str(exc)) from exc
+        self.log(f"[Mímico] Reação removida: {describe(removed)}\n")
         return self.state_payload()

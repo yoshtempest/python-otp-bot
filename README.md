@@ -209,8 +209,26 @@ exclui a gravação escolhida, com confirmação.
 
 As gravações ficam em `mimic/recordings/` como JSON (lista de eventos com o
 atraso em milissegundos). F6 e ESC não entram na gravação, para não acionarem o
-próprio bot durante a reprodução. O mímico não usa calibração, loot nem leitura
-de tela.
+próprio bot durante a reprodução. O mímico não usa calibração nem loot, e só lê a
+tela quando há reações cadastradas.
+
+#### Reações por imagem
+
+No cartão **Reações do Mímico** (React ou Tk), escreva uma mensagem que
+identifique a situação, informe as teclas e clique em **Selecionar imagem** para
+recortar da tela o que o bot deve reconhecer. Durante a reprodução, quando algo
+parecido aparece:
+
+1. a gravação para no ponto atual e solta as teclas/botões pressionados;
+2. as teclas da reação são enviadas em ordem aleatória, com 100 ms a 1 s entre
+   elas: uma vez cada ou, com **Repetir até a imagem sumir**, continuamente;
+3. a gravação continua de onde parou.
+
+A mensagem aparece no log; ela não é interpretada como instrução. No
+comportamento "uma vez", a reação só dispara de novo depois que a imagem some.
+As reações valem para o modo Mímico no desktop e ficam em `mimic/reactions/`
+(fora do Git). A sensibilidade está em `MIMIC_REACTION_THRESHOLD`
+(`config/mimic.py`).
 
 ### Mímico no Android (APK nativo)
 
@@ -467,6 +485,7 @@ Bot(mode=BotMode.KEYBOARD_ONLY).run()
 | `modules/bot/za_warudo_mode.py` | ciclo do Za warudo: pausa os modos, tecla G, movimento e clique |
 | `modules/mimic/recorder.py` | escuta global de mouse/teclado durante a gravação |
 | `modules/mimic/player.py` | reprodução dos eventos com os atrasos gravados |
+| `modules/mimic/reactions.py` | reações por imagem: armazenamento, detecção e teclas |
 | `modules/mimic/storage.py` | lista, lê e salva gravações em `mimic/recordings/` |
 | `modules/mimic/crazy.py` | regras do Crazy: inversão WASD e extras aleatórios |
 | `modules/mimic/events.py` | serialização das teclas/botões e execução de um evento |

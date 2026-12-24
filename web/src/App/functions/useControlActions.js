@@ -41,6 +41,22 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     run('mimic', () => api.deleteMimicRecording(name))
   }, [run, state])
 
+  const pickMimicReaction = useCallback(async (reaction) => {
+    if (!state || state.status.running) return null
+    setHint('Arraste sobre a imagem que o bot deve reconhecer. O navegador será minimizado; ESC cancela.')
+    await wait(900)
+    try {
+      return await run('reaction', () => api.pickMimicReaction(reaction), 'Reação adicionada.')
+    } finally {
+      setHint(null)
+    }
+  }, [run, setHint, state])
+
+  const removeMimicReaction = useCallback((index) => {
+    if (!state || state.status.running) return
+    run('reaction', () => api.removeMimicReaction(index))
+  }, [run, state])
+
   const setCrazyRules = useCallback((rules) => {
     if (!state || state.status.running) return
     run('crazy', () => api.setCrazyRules(rules))
@@ -104,5 +120,5 @@ export function useControlActions({ state, run, showToast, refresh, setHint }) {
     run('music', api.clearMusic, 'Música de fundo removida.')
   }, [run])
 
-  return { toggleMode, addKeys, removeKey, setLoopInterval, setMimic, deleteMimicRecording, setCrazyRules, pickPoint, removePoint, start, stop, toggle, updateNickname, updateAvatar, pickMusic, clearMusic }
+  return { toggleMode, addKeys, removeKey, setLoopInterval, setMimic, deleteMimicRecording, pickMimicReaction, removeMimicReaction, setCrazyRules, pickPoint, removePoint, start, stop, toggle, updateNickname, updateAvatar, pickMusic, clearMusic }
 }

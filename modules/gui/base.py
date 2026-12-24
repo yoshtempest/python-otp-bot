@@ -67,6 +67,14 @@ class GuiBase:
     mimic_delete_button: ttk.Button
     _mimic_widgets_state: EditableState | None
 
+    reaction_message_entry: ttk.Entry
+    reaction_keys_entry: ttk.Entry
+    reaction_repeat: tk.BooleanVar
+    reaction_repeat_check: ttk.Checkbutton
+    reaction_add_button: ttk.Button
+    reaction_list: tk.Listbox
+    reaction_remove_button: ttk.Button
+    _reaction_widgets_state: EditableState | None
     crazy_rules: list[dict]
     crazy_trigger_entry: ttk.Entry
     crazy_extra_entry: ttk.Entry
@@ -168,6 +176,14 @@ class GuiBase:
 
     def _set_mimic_widgets(self, state: EditableState) -> None:
         """Habilita ou desabilita os controles do mímico."""
+        raise NotImplementedError
+
+    def _build_reactions(self, parent: ttk.Frame) -> None:
+        """Cria o editor de reações por imagem do Mímico."""
+        raise NotImplementedError
+
+    def _set_reaction_widgets(self, state: EditableState) -> None:
+        """Habilita ou desabilita o editor de reações."""
         raise NotImplementedError
 
     def _build_music(self, parent: ttk.Frame) -> None:

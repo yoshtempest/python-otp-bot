@@ -27,6 +27,12 @@ class MimicPayload(BaseModel):
     loop: bool | None = None
 
 
+class MimicReactionPayload(BaseModel):
+    message: str
+    keys: list[str] = Field(default_factory=list)
+    behavior: str = "once"
+
+
 class KeyPayload(BaseModel):
     key: str
 

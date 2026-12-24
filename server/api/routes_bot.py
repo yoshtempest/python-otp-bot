@@ -9,6 +9,7 @@ from server.api.models import (
     KeysPayload,
     LoopIntervalPayload,
     MimicPayload,
+    MimicReactionPayload,
     ModesPayload,
     ModePayload,
 )
@@ -63,6 +64,22 @@ def register_bot_routes(app: FastAPI, controller: AppController) -> None:
     def delete_mimic_recording(name: str):
         try:
             return controller.delete_mimic_recording(name)
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/mimic/reactions/pick")
+    def pick_mimic_reaction(payload: MimicReactionPayload):
+        try:
+            return controller.pick_mimic_reaction(
+                payload.message, payload.keys, payload.behavior
+            )
+        except ControllerError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.delete("/api/mimic/reactions/{index}")
+    def remove_mimic_reaction(index: int):
+        try:
+            return controller.remove_mimic_reaction(index)
         except ControllerError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 

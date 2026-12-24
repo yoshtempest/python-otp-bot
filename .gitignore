@@ -7,3 +7,4 @@ captcha/dataset/*.npz
 profile.json*
 profile_avatar.png*
 music.json*
+mimic/reactions/

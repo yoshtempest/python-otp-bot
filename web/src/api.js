@@ -57,6 +57,10 @@ export const api = {
     request('/api/mimic', json('PUT', { action, recording, loop })),
   deleteMimicRecording: (name) =>
     request(`/api/mimic/recordings/${encodeURIComponent(name)}`, { method: 'DELETE' }),
+  pickMimicReaction: (reaction) =>
+    request('/api/mimic/reactions/pick', json('POST', reaction)),
+  removeMimicReaction: (index) =>
+    request(`/api/mimic/reactions/${index}`, { method: 'DELETE' }),
   setCrazyRules: (rules) => request('/api/crazy', json('PUT', { rules })),
   pickPoint: () => request('/api/capture-points/pick', { method: 'POST' }),
   removePoint: (index) =>

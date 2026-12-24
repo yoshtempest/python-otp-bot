@@ -39,6 +39,7 @@ class AppController(
         self._last_status: dict[str, Any] | None = None
         self._picking_point = False
         self._picking_music = False
+        self._picking_reaction = False
         self._console = sys.stdout
 
         self.modes: list[ModeConfig] = available_modes()

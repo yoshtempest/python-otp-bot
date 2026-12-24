@@ -37,6 +37,7 @@ class ControllerHost:
     profile: Any
     music: Any
     _picking_music: bool
+    _picking_reaction: bool
 
     def _ensure_stopped(self, message: str) -> None:
         raise NotImplementedError

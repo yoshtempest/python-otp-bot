@@ -37,6 +37,10 @@ class MimicPlayer:
         self._loop = bool(loop)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._target_time = 0.0
+        # Teclas/botões que a gravação deixou pressionados neste instante.
+        self._held: dict[tuple[str, str], dict[str, Any]] = {}
+        self._execute: Callable[[dict[str, Any]], None] = lambda _event: None
 
     def start(self) -> None:
         """Inicia a reprodução em uma thread separada."""
@@ -67,27 +71,52 @@ class MimicPlayer:
         return self._should_pause is not None and bool(self._should_pause())
 
     def _wait_for_resume(self) -> bool:
-        """Aguarda uma pausa de prioridade sem encerrar a reprodução."""
+        """Aguarda uma pausa de prioridade sem encerrar a reprodução.
+
+        Solta o que estava pressionado, desloca o relógio pelo tempo parado (os
+        próximos eventos não saem em rajada) e pressiona de novo ao voltar.
+        """
+        if not self._is_paused():
+            return self._can_continue()
+        paused_at = time.perf_counter()
+        held = self._release_held()
         while self._is_paused():
             if not self._can_continue():
                 return False
             time.sleep(cfg.MIMIC_WAIT_SLICE)
-        return self._can_continue()
+        self._target_time += max(0.0, time.perf_counter() - paused_at)
+        if not self._can_continue():
+            return False
+        for event in held:
+            self._perform(event)
+        return True
 
-    def _wait(self, seconds: float) -> bool:
-        end = time.perf_counter() + max(0.0, seconds)
+    def _perform(self, event: dict[str, Any]) -> None:
+        """Executa o evento e lembra o que ficou pressionado."""
+        self._execute(event)
+        kind = str(event.get("type"))
+        if kind not in ("key", "click"):
+            return
+        identity = (kind, repr(event.get("key" if kind == "key" else "button")))
+        if event.get("pressed"):
+            self._held[identity] = event
+        else:
+            self._held.pop(identity, None)
+
+    def _release_held(self) -> list[dict[str, Any]]:
+        """Solta tudo que está pressionado e devolve os eventos originais."""
+        held = list(self._held.values())
+        self._held.clear()
+        for event in held:
+            self._execute({**event, "pressed": False})
+        return held
+
+    def _wait_target(self) -> bool:
+        """Espera o horário do próximo evento, que se desloca nas pausas."""
         while True:
-            if not self._can_continue():
+            if not self._wait_for_resume():
                 return False
-            if self._is_paused():
-                # Pausa de prioridade (captcha/ação exclusiva): o tempo parado
-                # não consome o atraso restante do evento.
-                paused_at = time.perf_counter()
-                if not self._wait_for_resume():
-                    return False
-                end += max(0.0, time.perf_counter() - paused_at)
-                continue
-            remaining = end - time.perf_counter()
+            remaining = self._target_time - time.perf_counter()
             if remaining <= 0:
                 return True
             time.sleep(min(remaining, cfg.MIMIC_WAIT_SLICE))
@@ -110,7 +139,10 @@ class MimicPlayer:
             return
         mouse_controller = pynput_mouse.Controller()
         keyboard_controller = pynput_keyboard.Controller()
-        target_time = time.perf_counter()
+        self._execute = lambda event: execute_event(
+            event, mouse_controller, keyboard_controller
+        )
+        self._target_time = time.perf_counter()
         finished = False
         loop_index = 0
 
@@ -139,14 +171,11 @@ class MimicPlayer:
                         if not self._wait_for_resume():
                             completed = False
                             break
-                        target_time += self._event_delay(item)
-                        if not self._wait(target_time - time.perf_counter()):
+                        self._target_time += self._event_delay(item)
+                        if not self._wait_target():
                             completed = False
                             break
-                        if not self._wait_for_resume():
-                            completed = False
-                            break
-                        execute_event(item, mouse_controller, keyboard_controller)
+                        self._perform(item)
                         if self._on_event is not None:
                             self._on_event(item)
                     if not completed:
@@ -161,6 +190,10 @@ class MimicPlayer:
         except Exception as exc:  # noqa: BLE001 - entrada do sistema pode falhar
             print(f"\n[Mímico] Erro na reprodução: {exc}")
         finally:
+            try:
+                self._release_held()
+            except Exception as exc:  # noqa: BLE001 - entrada do sistema pode falhar
+                print(f"\n[Mímico] Falha ao soltar as teclas: {exc}")
             if not self._stop.is_set() and self._on_finished is not None:
                 self._on_finished(finished)
             elif not finished:

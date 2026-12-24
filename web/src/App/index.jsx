@@ -67,6 +67,8 @@ export default function App() {
             onSetLoopInterval={actions.setLoopInterval}
             onSetMimic={actions.setMimic}
             onDeleteMimicRecording={actions.deleteMimicRecording}
+            onPickMimicReaction={actions.pickMimicReaction}
+            onRemoveMimicReaction={actions.removeMimicReaction}
             onSetCrazyRules={actions.setCrazyRules}
             onPickPoint={actions.pickPoint}
             onRemovePoint={actions.removePoint}

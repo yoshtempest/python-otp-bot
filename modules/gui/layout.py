@@ -47,6 +47,7 @@ class LayoutMixin(GuiBase):
         self._build_keys(self.content_frame)
         self._build_capture_points(self.content_frame)
         self._build_mimic(self.content_frame)
+        self._build_reactions(self.content_frame)
         self._build_crazy(self.content_frame)
         self._build_music(self.content_frame)
         self._build_controls(self.content_frame)

@@ -20,6 +20,7 @@ from modules.tracker.tracker import MouseTracker
 
 if TYPE_CHECKING:
     from modules.mimic.player import MimicPlayer
+    from modules.mimic.reactions import ReactionWatcher
     from modules.mimic.recorder import MimicRecorder
 
 
@@ -62,6 +63,7 @@ class BotAttrs:
     _mimic_started: bool
     _mimic_recorder: MimicRecorder | None
     _mimic_player: MimicPlayer | None
+    _mimic_watcher: ReactionWatcher | None
     crazy_rules: list[dict]
     _crazy_started: bool
     _crazy_player: MimicPlayer | None

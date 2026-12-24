@@ -17,6 +17,7 @@ from modules.gui.layout import LayoutMixin
 from modules.gui.log import LogMixin
 from modules.gui.mimic import MimicMixin
 from modules.gui.music import MusicMixin
+from modules.gui.reactions import ReactionsMixin
 from modules.gui.runner import RunnerMixin
 from modules.gui.tk import tk
 
@@ -27,6 +28,7 @@ class BotApp(
     KeysMixin,
     CapturePointsMixin,
     MimicMixin,
+    ReactionsMixin,
     CrazyMixin,
     MusicMixin,
     LogMixin,

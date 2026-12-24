@@ -120,6 +120,7 @@ class Bot(
         self._mimic_started = False
         self._mimic_recorder = None
         self._mimic_player = None
+        self._mimic_watcher = None
         self.crazy_rules = list(crazy_rules or [])
         self._crazy_started = False
         self._crazy_player = None

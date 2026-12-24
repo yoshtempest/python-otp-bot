@@ -7,6 +7,7 @@ import MimicCard from './MimicCard'
 import ModeCard from './ModeCard'
 import MusicCard from './MusicCard'
 import PointsCard from './PointsCard'
+import ReactionsCard from './ReactionsCard'
 import styles from './styles.module.css'
 
 export default function ControlPanel({
@@ -18,6 +19,8 @@ export default function ControlPanel({
   onSetLoopInterval,
   onSetMimic,
   onDeleteMimicRecording,
+  onPickMimicReaction,
+  onRemoveMimicReaction,
   onSetCrazyRules,
   onPickPoint,
   onRemovePoint,
@@ -49,6 +52,13 @@ export default function ControlPanel({
         onDeleteRecording={onDeleteMimicRecording}
         onRefresh={onRefresh}
       />
+      <ReactionsCard
+        state={state}
+        busy={busy}
+        onPick={onPickMimicReaction}
+        onRemove={onRemoveMimicReaction}
+      />
+
       <BobbyDatasetCard busy={busy} showToast={showToast} />
       <CrazyCard
         state={state}

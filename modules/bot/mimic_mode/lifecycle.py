@@ -5,6 +5,7 @@ from __future__ import annotations
 from modules.bot.base import BotBase
 from modules.bot.modes import BotMode
 from modules.mimic.player import MimicPlayer
+from modules.mimic.reactions import ReactionWatcher, load_reactions
 from modules.mimic.recorder import MimicRecorder
 from modules.mimic.storage import load_recording, save_recording
 
@@ -46,19 +47,30 @@ class MimicLifecycleMixin(BotBase):
             self._pause()
             return
 
+        reactions = load_reactions()
+        watcher = ReactionWatcher(
+            reactions,
+            can_act=lambda: self._is_active()
+            and not self._mode_gate_blocked(BotMode.MIMIC),
+        )
+        self._mimic_watcher = watcher
         player = MimicPlayer(
             events,
             should_continue=self._is_active,
             on_finished=self._mimic_finished,
             loop=bool(getattr(self, "mimic_loop", False)),
-            should_pause=lambda: self._mode_gate_blocked(BotMode.MIMIC),
+            should_pause=lambda: watcher.holding
+            or self._mode_gate_blocked(BotMode.MIMIC),
         )
         self._mimic_player = player
         player.start()
+        watcher.start()
         print(
             f"\n[Mímico] Reproduzindo {name} ({len(events)} evento(s)). "
             "F6 pausa."
         )
+        if reactions:
+            print(f"[Mímico] {len(reactions)} reação(ões) por imagem ativa(s).")
 
     def _mimic_stop(self) -> None:
         """Encerra a gravação (salvando) ou a reprodução em andamento."""
@@ -75,6 +87,10 @@ class MimicLifecycleMixin(BotBase):
             except OSError as exc:
                 print(f"\n[Mímico] Falha ao salvar a gravação: {exc}")
 
+        watcher = self._mimic_watcher
+        self._mimic_watcher = None
+        if watcher is not None:
+            watcher.stop()
         player = self._mimic_player
         self._mimic_player = None
         if player is not None:
@@ -85,6 +101,10 @@ class MimicLifecycleMixin(BotBase):
     def _mimic_finished(self, completed: bool) -> None:
         """Chamado pela thread de reprodução quando a sequência termina."""
         self._mimic_player = None
+        watcher = self._mimic_watcher
+        self._mimic_watcher = None
+        if watcher is not None:
+            watcher.stop()
         if len(self.active_modes) <= 1:
             self._mimic_started = False
             self.running.clear()
