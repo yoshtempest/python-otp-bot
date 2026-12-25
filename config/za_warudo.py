@@ -8,6 +8,7 @@ ZA_WARUDO_KEY = "g"
 ZA_WARUDO_INTERVAL_MIN = 10.0   # espera mínima entre ciclos
 ZA_WARUDO_INTERVAL_MAX = 15.0   # espera máxima entre ciclos
 ZA_WARUDO_AFTER_KEY_DELAY = 0.05
+ZA_WARUDO_POSITION_JITTER_PX = 10  # distância máxima do ponto salvo, em qualquer direção
 ZA_WARUDO_MOVE_STEPS = 15       # posições intermediárias até o ponto
 ZA_WARUDO_MOVE_STEP_DELAY = 0.012
 ZA_WARUDO_MOUSE_HOLD_SECONDS = 0.05

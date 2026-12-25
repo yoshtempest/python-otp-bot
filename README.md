@@ -367,7 +367,9 @@ A cada intervalo aleatório de **10 a 15 segundos**:
 1. pausa os outros modos (O mais honrado, Gatuno, BobbyFischer, Mímico,
    Crazy, Megazord e combate);
 2. pressiona `G`;
-3. move o mouse até o ponto configurado e clica com o botão esquerdo;
+3. move o mouse até um ponto sorteado a no máximo 10px do configurado, em
+   qualquer direção (`ZA_WARUDO_POSITION_JITTER_PX`), e clica com o botão
+   esquerdo;
 4. retoma os outros modos.
 
 O captcha tem prioridade: se o BobbyFischer detectar o captcha (ou estiver

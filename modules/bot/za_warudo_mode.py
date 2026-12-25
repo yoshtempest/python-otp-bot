@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import random
 import time
 from typing import TYPE_CHECKING
@@ -31,6 +32,21 @@ class ZaWarudoModeMixin(BotBase):
             return int(value[0]), int(value[1])
         except (TypeError, ValueError):
             return None
+
+    def _za_warudo_jittered(self, point: tuple[int, int]) -> tuple[int, int]:
+        """Sorteia um alvo dentro do raio de erro ao redor do ponto salvo."""
+        radius = max(0, int(cfg.ZA_WARUDO_POSITION_JITTER_PX))
+        # Sorteio no círculo: na diagonal o desvio também não passa do raio.
+        while True:
+            dx = random.randint(-radius, radius)
+            dy = random.randint(-radius, radius)
+            if math.hypot(dx, dy) <= radius:
+                break
+        left, top, width, height = self.capture.bounds
+        return (
+            min(max(point[0] + dx, left), left + width - 1),
+            min(max(point[1] + dy, top), top + height - 1),
+        )
 
     def _za_warudo_interval(self) -> tuple[float, float]:
         low = max(0.0, float(cfg.ZA_WARUDO_INTERVAL_MIN))
@@ -117,6 +133,7 @@ class ZaWarudoModeMixin(BotBase):
             print("[Za warudo] Captcha visível; ciclo adiado para não interromper a resolução.")
             return False
 
+        target = self._za_warudo_jittered(target)
         SOUNDS.play_za_warudo()
         print(
             f"[Za warudo] Pausando os outros modos: tecla "
