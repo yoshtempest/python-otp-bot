@@ -90,31 +90,96 @@ class ZaWarudoModeMixin(BotBase):
             print(f"[Za warudo] Falha ao checar o captcha: {exc}")
             return False
 
+    def _za_warudo_path(
+        self,
+        start: tuple[int, int],
+        target: tuple[int, int],
+    ) -> list[tuple[int, int]]:
+        """Monta uma curva de Bézier sorteada, nunca reta, até o alvo."""
+        delta_x, delta_y = target[0] - start[0], target[1] - start[1]
+        distance = math.hypot(delta_x, delta_y)
+        if distance < 1:
+            return [target]
+
+        left, top, width, height = self.capture.bounds
+        # Vetor perpendicular ao trajeto: os dois controles ficam do mesmo lado,
+        # o que garante um arco de verdade em vez de um "S" quase reto.
+        normal_x, normal_y = -delta_y / distance, delta_x / distance
+        middle_x = (start[0] + target[0]) / 2
+        middle_y = (start[1] + target[1]) / 2
+
+        def room(side: int) -> float:
+            """Espaço livre até a borda da tela, no meio do trajeto."""
+            limits = [distance]
+            for middle, normal, low, size in (
+                (middle_x, normal_x * side, left, width),
+                (middle_y, normal_y * side, top, height),
+            ):
+                if normal > 1e-9:
+                    limits.append((low + size - 1 - middle) / normal)
+                elif normal < -1e-9:
+                    limits.append((low - middle) / normal)
+            return min(limits)
+
+        curve_low, curve_high = cfg.ZA_WARUDO_MOVE_CURVE_MIN, cfg.ZA_WARUDO_MOVE_CURVE_MAX
+        bends = [max(4.0, distance * random.uniform(curve_low, curve_high)) for _ in range(2)]
+        side = random.choice((-1, 1))
+        if room(side) < max(bends):  # perto da borda, curva para dentro da tela
+            side = max((-1, 1), key=room)
+        controls = [
+            (
+                start[0] + delta_x * along + normal_x * side * bend,
+                start[1] + delta_y * along + normal_y * side * bend,
+            )
+            for along, bend in zip(
+                (random.uniform(0.2, 0.4), random.uniform(0.6, 0.8)), bends, strict=True
+            )
+        ]
+
+        steps = max(
+            1,
+            int(cfg.ZA_WARUDO_MOVE_STEPS),
+            min(
+                int(cfg.ZA_WARUDO_MOVE_MAX_STEPS),
+                int(distance / max(1, cfg.ZA_WARUDO_MOVE_STEP_PIXELS)),
+            ),
+        )
+        path: list[tuple[int, int]] = []
+        for step in range(1, steps):
+            ratio = step / steps
+            t = ratio * ratio * (3 - 2 * ratio)
+            u = 1 - t
+            weights = (u**3, 3 * u * u * t, 3 * u * t * t, t**3)
+            points = (start, *controls, target)
+            x = sum(w * p[0] for w, p in zip(weights, points, strict=True))
+            y = sum(w * p[1] for w, p in zip(weights, points, strict=True))
+            path.append(
+                (
+                    min(max(round(x), left), left + width - 1),
+                    min(max(round(y), top), top + height - 1),
+                )
+            )
+        path.append(target)
+        return path
+
     def _za_warudo_move(
         self,
         controller: pynput_mouse.Controller,
         target: tuple[int, int],
     ) -> bool:
-        """Move o cursor em passos suaves até o ponto absoluto salvo."""
+        """Move o cursor em curva, com ritmo irregular, até o alvo absoluto."""
         start = controller.position
         if start is None:
             controller.position = target
             return self._can_work()
 
-        start_x, start_y = int(start[0]), int(start[1])
-        target_x, target_y = target
-        steps = max(1, int(cfg.ZA_WARUDO_MOVE_STEPS))
-        for step in range(1, steps + 1):
+        for point in self._za_warudo_path((int(start[0]), int(start[1])), target):
             if not self._can_work():
                 return False
-            ratio = step / steps
-            eased = ratio * ratio * (3 - 2 * ratio)
-            x = round(start_x + (target_x - start_x) * eased)
-            y = round(start_y + (target_y - start_y) * eased)
-            controller.position = (x, y)
-            if not self._za_warudo_wait(cfg.ZA_WARUDO_MOVE_STEP_DELAY):
+            controller.position = point
+            delay = cfg.ZA_WARUDO_MOVE_STEP_DELAY * random.uniform(0.6, 1.5)
+            if not self._za_warudo_wait(delay):
                 return False
-        controller.position = target
         return self._can_work()
 
     def _za_warudo_run_cycle(self) -> bool:
