@@ -187,9 +187,12 @@ O extra pós-captcha é configurado por `BOBBY_EXTRA_MOVE_MIN/MAX_PX`,
 `BOBBY_EXTRA_DRAG_MIN/MAX_PX` e `BOBBY_EXTRA_BEFORE_DRAG_DELAY`.
 
 Para o detector aprender com o captcha real, abra o card **BobbyFischer -
-dataset** na aba Controle da interface React: com a "área do desafio" calibrada,
-capture recortes enquanto o captcha aparece (a partir de 10 recortes as mutações
-são geradas automaticamente) e clique em **Treinar modelo**. O treino grava
+dataset** na aba Controle da interface React. Com a "área do desafio" calibrada, o
+bot salva sozinho um recorte em `captcha/dataset/raw/` a cada captcha detectado
+(um por aparição, antes de qualquer clique); o botão de captura manual continua
+disponível e `BOBBY_AUTO_CAPTURE = False` desliga o automático. A partir de 10
+recortes as mutações são geradas automaticamente. Para o modelo aprender com os
+recortes novos, clique em **Treinar modelo**. O treino grava
 `captcha/dataset/model.npz` com um kNN leve (miniaturas em cinza + grade de cor)
 treinado com os recortes positivos, as mutações e negativos sem captcha. O card
 mostra a validação (recortes reais deixados de fora do treino). O bot usa o

@@ -48,6 +48,7 @@ class BotAttrs:
     gatuno_enemy_seen_at: float
     gatuno_enemy_alert_after: float
     bobby_next_detect_at: float
+    bobby_captcha_captured: bool
     bobby_template: np.ndarray | None
     bobby_template_warned: bool
     bobby_no_captcha_template: np.ndarray | None

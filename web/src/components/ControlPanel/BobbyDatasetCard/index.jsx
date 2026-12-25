@@ -148,7 +148,7 @@ export default function BobbyDatasetCard({ busy, showToast }) {
         </div>
 
         <p className="card__footnote">
-          Quando o captcha aparecer, o botão de captura fica destacado. Ao chegar em {target} imagens, as mutações são geradas automaticamente. Depois de capturar e gerar mutações, clique em "Treinar modelo": o bot passa a usar o modelo treinado e cai no detector antigo quando ficar incerto.
+          Com o BobbyFischer ativo, cada captcha detectado é salvo automaticamente. O botão captura manualmente e fica destacado quando o captcha aparece. Ao chegar em {target} imagens, as mutações são geradas automaticamente. Depois de capturar e gerar mutações, clique em "Treinar modelo": o bot passa a usar o modelo treinado e cai no detector antigo quando ficar incerto.
         </p>
       </div>
     </section>

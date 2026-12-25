@@ -3,6 +3,7 @@ from __future__ import annotations
 import time
 
 import config as cfg
+from modules.bobby import dataset
 from modules.bobby.positions import from_config
 from modules.bot.bobby_mode.solve import _BobbySolveMixin
 from modules.bot.modes import BotMode
@@ -19,6 +20,18 @@ class BobbyModeMixin(_BobbySolveMixin):
         if region is None:
             return False
         return self._bobby_captcha_visible(region)
+
+    def _bobby_auto_capture(self) -> None:
+        """Salva um recorte do captcha no dataset, uma vez por aparição."""
+        if not cfg.BOBBY_AUTO_CAPTURE or self.bobby_captcha_captured:
+            return
+        try:
+            result = dataset.capture_crop(self.capture)
+        except Exception as exc:  # noqa: BLE001 - o dataset não pode impedir a resolução
+            print(f"[BobbyFischer] Não foi possível salvar o print do captcha: {exc}")
+            return
+        self.bobby_captcha_captured = True
+        print(f"[BobbyFischer] Print do captcha salvo no dataset: {result['saved']} (total {result['count']}).")
 
     def _handle_bobby(self) -> None:
         if BotMode.BOBBY_FISCHER not in self.active_modes:
@@ -38,6 +51,7 @@ class BobbyModeMixin(_BobbySolveMixin):
             self.bobby_next_detect_at = now + cfg.BOBBY_DETECT_INTERVAL
             if positions.challenge is not None and self._bobby_captcha_visible(positions.challenge):
                 print("\n[BobbyFischer] Captcha detectado (região do desafio); pausando os outros modos.")
+                self._bobby_auto_capture()
                 if not self._begin_captcha():
                     print(
                         "[BobbyFischer] Não foi possível assumir a prioridade agora; "
@@ -51,6 +65,7 @@ class BobbyModeMixin(_BobbySolveMixin):
                 finally:
                     self._end_captcha()
                 if solved:
+                    self.bobby_captcha_captured = False
                     self._stop_captcha_audio()
                     print("[BobbyFischer] Captcha resolvido; retomando os outros modos.")
                     self.gatuno_next_combo_at = time.monotonic()
@@ -60,6 +75,7 @@ class BobbyModeMixin(_BobbySolveMixin):
                     print(f"[BobbyFischer] Não consegui parear as imagens; tentando de novo em {cfg.BOBBY_RETRY_INTERVAL:g}s.")
                     self.bobby_next_detect_at = time.monotonic() + cfg.BOBBY_RETRY_INTERVAL
                 return
+            self.bobby_captcha_captured = False
             if self._bobby_captcha_music:
                 self._stop_captcha_audio()
         # O Gatuno do BobbyFischer respeita a pausa pedida por outro modo.

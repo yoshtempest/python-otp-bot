@@ -45,6 +45,7 @@ class InputMixin(BotBase):
             self.gatuno_enemy_alert_after = 0.0
         if BotMode.BOBBY_FISCHER in self.active_modes:
             self.bobby_next_detect_at = 0.0
+            self.bobby_captcha_captured = False
             self.bobby_template_warned = False
             self._stop_captcha_audio()
         if BotMode.MIMIC in self.active_modes:

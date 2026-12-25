@@ -18,6 +18,7 @@ BOBBY_CAPTCHA_THRESHOLD = 0.80
 BOBBY_CAPTCHA_MATCH_MARGIN = 2.0   # diferença média mínima para desempate
 BOBBY_DATASET_MODEL_ENABLED = True
 BOBBY_DATASET_MODEL_FILE = str(ROOT / "captcha" / "dataset" / "model.npz")
+BOBBY_AUTO_CAPTURE = True          # salva um recorte no dataset a cada captcha
 BOBBY_DETECT_INTERVAL = 0.40       # intervalo entre leituras da tela
 BOBBY_RETRY_INTERVAL = 2.0         # espera quando o pareamento falha
 BOBBY_AFTER_SOLVE_DELAY = 1.0      # espera antes de voltar a observar a tela
